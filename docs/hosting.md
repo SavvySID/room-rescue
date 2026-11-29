@@ -12,6 +12,16 @@ python -m tools.build_site
 
 Upload the contents of `dist/site/`, with `index.html` at the publish root. For a Git-connected static host, use that same command as the build command and `dist/site` as the publish directory. On systems that name the interpreter `python3`, use `python3 -m tools.build_site`. The export contains five public files, including the MP4 and its poster. It works at a domain root or a path prefix. It needs no API key, worker, database or JavaScript. Publish ordinary static files with their correct MIME types and support byte-range requests for seeking in the video.
 
+### Vercel
+
+Use the repository root as the Vercel project root. The included `vercel.json` runs the Python exporter and publishes `dist/site`. For a CLI deployment, `.vercelignore` allows only the public build inputs. The standalone site includes the workflow guide, FAQs and muted video. [Vercel project configuration](https://vercel.com/docs/project-configuration/vercel-json) · [Vercel deployment exclusions](https://vercel.com/docs/deployments/vercel-ignore)
+
+To inspect a CLI upload before deploying, run `vercel deploy --dry --json` in the linked project. Its `files` list should contain nine entries: the Vercel configuration, HTML, CSS, three media files, the exporter, the public-site helper and its package initializer.
+
+Once the agent is reachable over HTTPS, set the Vercel build environment variable `ROOM_RESCUE_BACKEND_ORIGIN` to its public origin, such as `https://rooms.example.org`, and redeploy. **Start AI agent** will open its protected operator desk at `/desk/`. Set `ROOM_RESCUE_SITE_ORIGIN` on the agent to the Vercel production origin so its Home and FAQ links return there. Both origins are public. Store the operator token only on the backend and in the operator’s password manager. Leaving the backend origin unset produces a standalone guide.
+
+A temporary PC-hosted demo can use a Cloudflare Quick Tunnel pointing at a dedicated hosted listener on loopback. Give the hosted service its own database and operator token and set `ROOM_RESCUE_PUBLIC_ORIGIN` to the tunnel’s exact HTTPS origin. Keep the PC awake while the desk is in use. If the tunnel receives a new hostname, update both the hosted service’s public origin and the Vercel backend origin, redeploy the website, and refresh the private operator shortcut. [Cloudflare Quick Tunnels](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/)
+
 ## Website and live agent on a Linux host
 
 Use a Linux x86-64 host with Docker, a persistent local disk and a TLS reverse proxy. The native model runs on CPU. A host with 8 GiB available to the Linux environment is a practical starting point for the managed model and Chromium. The host also needs storage for the image, browser, approximately 1.12 GB of model weights, runtime and growing booking history. Keep one service replica per database. The service holds an exclusive ownership lock while processing the queue.

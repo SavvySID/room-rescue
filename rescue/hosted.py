@@ -19,14 +19,17 @@ def port_number(value, name):
     return int(value)
 
 
-def public_origin(value, bind, port):
+def public_origin(value, bind=None, port=None):
+    setting = "ROOM_RESCUE_SITE_ORIGIN" if bind is None else "ROOM_RESCUE_PUBLIC_ORIGIN"
     if not re.fullmatch(r"https?://(?:\[[\da-fA-F:]+\]|[a-zA-Z0-9.-]+)(?::[0-9]+)?/?", value):
-        raise ValueError("Set ROOM_RESCUE_PUBLIC_ORIGIN to the site's HTTPS origin without a path.")
+        raise ValueError(f"Set {setting} to the site's HTTPS origin without a path.")
     parts = urlsplit(value)
     hostname = parts.hostname
     if parts.port == 0:
         raise ValueError("Invalid public origin port.")
     if parts.scheme == "http":
+        if bind is None:
+            raise ValueError(f"{setting} must use HTTPS.")
         try:
             local = ip_address(bind).is_loopback and (hostname == "localhost" or ip_address(hostname).is_loopback)
         except ValueError:
@@ -64,7 +67,7 @@ async def health(request):
     return web.json_response({"status": "ok" if ready else "unavailable"}, status=200 if ready else 503)
 
 
-def build_hosted_app(origin, token, database, private_port, model, model_dir, site_dir):
+def build_hosted_app(origin, token, database, private_port, model, model_dir, site_dir, *, site_origin=None):
     if not re.fullmatch(r"[A-Za-z0-9_-]{32,128}", token):
         raise ValueError("Set ROOM_RESCUE_OPERATOR_TOKEN to a random URL-safe secret of 32 to 128 characters.")
     if model not in {"rules", "local"}:
@@ -74,6 +77,8 @@ def build_hosted_app(origin, token, database, private_port, model, model_dir, si
             f"b12845/{SERVER_BINARY}", "qwen2.5-1.5b-instruct-q4_k_m.gguf",
         )):
             raise ValueError("ROOM_RESCUE_MODEL_DIR must contain the prepared Room Rescue model cache.")
+    visitor_origin = public_origin(site_origin) if site_origin else origin
+    visitor_home = "/" if visitor_origin == origin else visitor_origin + "/"
     assets = {"/" + name: site_dir / name for name in SITE_FILES}
     if not all(path.is_file() for path in assets.values()):
         raise ValueError("Public website files are missing. Build dist/site or set ROOM_RESCUE_SITE_DIR.")
@@ -102,7 +107,7 @@ def build_hosted_app(origin, token, database, private_port, model, model_dir, si
         return web.Response(text=home, content_type="text/html")
 
     async def redirect(request):
-        raise web.HTTPFound("/desk/" if request.path == "/desk" else "/")
+        raise web.HTTPFound("/desk/" if request.path == "/desk" else visitor_home)
 
     async def asset(request):
         return web.FileResponse(assets[request.path])
@@ -132,7 +137,10 @@ def main():
         mode = os.environ.get("ROOM_RESCUE_MODEL", "local")
         model_dir = os.environ.get("ROOM_RESCUE_MODEL_DIR")
         website = Path(os.environ.get("ROOM_RESCUE_SITE_DIR", "dist/site"))
-        app = build_hosted_app(origin, token, database, private_port, mode, Path(model_dir) if model_dir else None, website)
+        app = build_hosted_app(
+            origin, token, database, private_port, mode, Path(model_dir) if model_dir else None, website,
+            site_origin=os.environ.get("ROOM_RESCUE_SITE_ORIGIN"),
+        )
     except (ValueError, OSError) as exc:
         raise SystemExit(str(exc)) from None
     web.run_app(app, host=bind, port=port, access_log=None, print=None)

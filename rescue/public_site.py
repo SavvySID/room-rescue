@@ -17,4 +17,10 @@ SITE_FILES = {
 
 def guide_html(path: Path, desk_url: str) -> str:
     link = f'<a class="desk-link" href="{escape(desk_url, quote=True)}">Start AI agent</a>'
-    return path.read_text(encoding="utf-8").replace("<!-- operator-desk -->", link)
+    page = path.read_text(encoding="utf-8")
+    head, slot, tail = page.partition("<!-- operator-desk -->")
+    if not slot:
+        return page
+    # A hosted desk can reuse a static export previously linked to another origin.
+    tail = tail.split("<!-- /operator-desk -->", 1)[-1]
+    return f"{head}{slot}{link}<!-- /operator-desk -->{tail}"
