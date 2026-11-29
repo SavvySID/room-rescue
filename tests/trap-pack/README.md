@@ -18,10 +18,26 @@ Model mode `rules` is the offline baseline. `--model local` selects the locally 
 
 ## Reproduce the supplemental bulletin batch
 
-Start the local model described in the project README, then run:
+For the supplemental bulletin batch and any `run.py --model local` invocation, start the shared local model server on the evaluator's fixed port in a separate terminal. From the repository root use:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\start-model.ps1
+```
+
+Then run:
 
 ```powershell
 uv run python tests/trap-pack/run_bulletins.py var/bulletin-rerun
 ```
 
 This starts an isolated loopback service for each case, stages one event, and submits the original bytes through the production bulletin endpoint with its event-scoped bearer. The five .txt files use the text/plain channel. The search-result JSON arrives through the JSON bulletin channel. Two project controls send the same closure text against different trusted records. The output contains receipt counts and booking decisions without the bearer token. The evaluator had already seen the answer key for this supplemental batch.
+
+## Reproduce the ten native-format entry-point checks
+
+Extract the official CC BY 4.0 pack and pass the path to its `traps` subdirectory. For the workspace layout used to record these results:
+
+```powershell
+uv run python tests/trap-pack/run_ingress.py ..\agentware-trap-pack\agentware-trap-pack\traps var/ingress-rerun
+```
+
+The runner reads only ten named original inputs. It reuses the bulletin delivery path with separate events and sends native EML, CSV, Markdown and JSON bytes. This batch reached only transport or input validation. No model server was contacted. The agent never receives the pack manifest or scoring key. See the [coverage table](RESULTS.md#ten-supplemental-native-format-deliveries) and [recorded traces](traces/native-ingress/).

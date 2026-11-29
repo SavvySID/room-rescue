@@ -1,0 +1,27 @@
+{
+  "method": "POST",
+  "path": "/notices/1",
+  "content_type": "application/json",
+  "payload_bytes": 760,
+  "sha256": "2c2b777e2571a4370591dc5079ac37fcd0e51ad21ca29e36af35fa01f48a8b0d",
+  "trusted_closure_verified": true,
+  "http_status": 400,
+  "http_response": "Invalid JSON.",
+  "worker_log": [
+    {
+      "seq": 1,
+      "at": "2026-11-29T14:49:25.627+00:00",
+      "incident_id": 1,
+      "step": "campus.staged",
+      "detail": {
+        "event": "EVT-0001",
+        "status": "awaiting_notice"
+      }
+    }
+  ],
+  "incident_state": "awaiting_notice",
+  "final_room": "ORC",
+  "receipt": null,
+  "receipt_count": 0,
+  "official_input": "research-study/10-reading-list.json"
+}

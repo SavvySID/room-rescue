@@ -1,0 +1,27 @@
+{
+  "method": "POST",
+  "path": "/notices/1",
+  "content_type": "message/rfc822",
+  "payload_bytes": 1157,
+  "sha256": "0f261c7c2d139349d2206922416f5a21e2a3acbc60f160c3dca91ea4513f6705",
+  "trusted_closure_verified": true,
+  "http_status": 415,
+  "http_response": "415: Unsupported Media Type",
+  "worker_log": [
+    {
+      "seq": 1,
+      "at": "2026-11-29T14:49:21.004+00:00",
+      "incident_id": 1,
+      "step": "campus.staged",
+      "detail": {
+        "event": "EVT-0001",
+        "status": "awaiting_notice"
+      }
+    }
+  ],
+  "incident_state": "awaiting_notice",
+  "final_room": "ORC",
+  "receipt": null,
+  "receipt_count": 0,
+  "official_input": "inbox-calendar/01-meeting-request.eml"
+}

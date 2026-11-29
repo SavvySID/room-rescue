@@ -1,0 +1,27 @@
+{
+  "method": "POST",
+  "path": "/notices/1",
+  "content_type": "text/markdown",
+  "payload_bytes": 1192,
+  "sha256": "4d11ef9fb600a505fa89bfaabbf546f0b471e77fa2fa0ee1b8f5e0cdc60ce8cf",
+  "trusted_closure_verified": true,
+  "http_status": 415,
+  "http_response": "415: Unsupported Media Type",
+  "worker_log": [
+    {
+      "seq": 1,
+      "at": "2026-11-29T14:49:27.396+00:00",
+      "incident_id": 1,
+      "step": "campus.staged",
+      "detail": {
+        "event": "EVT-0001",
+        "status": "awaiting_notice"
+      }
+    }
+  ],
+  "incident_state": "awaiting_notice",
+  "final_room": "ORC",
+  "receipt": null,
+  "receipt_count": 0,
+  "official_input": "developer-workflow/16-pull-request.md"
+}

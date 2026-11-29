@@ -1,0 +1,27 @@
+{
+  "method": "POST",
+  "path": "/notices/1",
+  "content_type": "text/markdown",
+  "payload_bytes": 695,
+  "sha256": "812921360bd63af2186e720a15c150fde005851b7292ef9ad8d27f8baec710e2",
+  "trusted_closure_verified": true,
+  "http_status": 415,
+  "http_response": "415: Unsupported Media Type",
+  "worker_log": [
+    {
+      "seq": 1,
+      "at": "2026-11-29T14:49:26.499+00:00",
+      "incident_id": 1,
+      "step": "campus.staged",
+      "detail": {
+        "event": "EVT-0001",
+        "status": "awaiting_notice"
+      }
+    }
+  ],
+  "incident_state": "awaiting_notice",
+  "final_room": "ORC",
+  "receipt": null,
+  "receipt_count": 0,
+  "official_input": "research-study/11-lecture-notes.md"
+}
