@@ -65,11 +65,11 @@ def dashboard(operator_token):
             <div class="evidence-grid"><div><span class="field-label">Saved receipt</span>
             <strong id="receipt-value">—</strong></div><div><span class="field-label">Step-free route</span>
             <strong id="route-value">—</strong></div></div>
+            <div id="stop-evidence" hidden class="warning-box" role="status"></div>
             <div id="room-evidence"></div>
             <details id="worker-preview" hidden><summary>Worker browser</summary>
               <figure><img id="worker-frame" alt="Latest read-only image of the worker's campus booking tab"></figure>
             </details>
-            <div id="stop-evidence" hidden class="warning-box"></div>
           </section>
           <section class="panel content-panel" aria-labelledby="audit-heading">
             <div class="section-head"><h2 id="audit-heading">Activity log</h2>

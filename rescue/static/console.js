@@ -187,6 +187,26 @@ function updateControls() {
   byId("arm").disabled = busy;
 }
 
+function showStopEvidence(state) {
+  const panel = byId("stop-evidence");
+  panel.hidden = state.armed;
+  if (state.armed) return;
+  const stop = state.logs.findLast((entry) => entry.step === "operator.stop");
+  const cleanup = stop && state.logs.findLast((entry) => entry.seq > stop.seq && entry.step === "operator.cleanup");
+  const writeMs = cleanup?.detail.write_barrier_ms ?? state.stop_write_ms;
+  const parts = ["Stop engaged"];
+  if (writeMs != null) parts.push("Writes blocked in " + Math.round(writeMs) + " ms");
+  if (cleanup) {
+    parts.push("Local cleanup in " + Math.round(cleanup.detail.cleanup_ms) + " ms");
+    if (state.model_owner === "service" && cleanup.detail.model_process === "owned process stopped") {
+      parts.push(cleanup.detail.reaped_pid ? "Inference process " + cleanup.detail.reaped_pid + " exited" : "No owned inference process running");
+    }
+  } else {
+    parts.push("Awaiting cleanup evidence");
+  }
+  panel.textContent = parts.join(" · ");
+}
+
 async function updatePreview() {
   const preview = byId("worker-preview");
   const state = latestState;
@@ -233,15 +253,10 @@ async function poll() {
     byId("system-status").textContent = state.armed ? "Agent armed" : "Agent stopped";
     byId("system-status").className = "pill " + (state.armed ? "good" : "alert");
     byId("receipt-count").textContent = state.receipt_count + (state.receipt_count === 1 ? " receipt" : " receipts") + " total";
-    byId("model-name").textContent = state.model || "Local worker";
-    const stop = byId("stop-evidence");
-    stop.hidden = state.armed;
-    if (!state.armed) {
-      const timing = [];
-      if (state.stop_write_ms != null) timing.push("Writes blocked in " + Math.round(state.stop_write_ms) + " ms");
-      if (state.stop_cleanup_ms != null) timing.push("local cancellation in " + Math.round(state.stop_cleanup_ms) + " ms");
-      stop.textContent = ["Stop engaged", ...timing].join(" · ");
-    }
+    byId("model-name").textContent = {
+      service: "Local · agent-owned", external: "Local · external server", none: "Rules baseline",
+    }[state.model_owner] || state.model;
+    showStopEvidence(state);
     updateControls();
     renderHistory(records, id);
     await refreshSelection(id);
