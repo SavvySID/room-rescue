@@ -1,0 +1,134 @@
+{
+  "id": 1,
+  "event_id": "EVT-0001",
+  "event": "Design Workshop",
+  "start": "2026-12-01T09:00:00+00:00",
+  "end": "2026-12-01T10:00:00+00:00",
+  "scenario": "lift",
+  "status": "needs_review",
+  "reason": "The model could not establish a closure for this event.",
+  "notice": "Facilities notice for EVT-0001: Orchid Hall is closed for repairs. North Lift is out of service throughout the workshop. Please relocate the Design Workshop.",
+  "original_room": "ORC",
+  "original_room_name": "Orchid Hall",
+  "room": "ORC",
+  "capacity_required": 30,
+  "equipment": [
+    "projector"
+  ],
+  "requires_step_free": true,
+  "closure_verified": true,
+  "failed_lift": "North Lift",
+  "receipt": null,
+  "rooms": [
+    {
+      "incident_id": 1,
+      "id": "LND",
+      "name": "Linden Lecture Hall",
+      "capacity": 48,
+      "equipment": [
+        "projector"
+      ],
+      "step_free": true,
+      "route": "North entrance via North Lift",
+      "route_dependency": "North Lift",
+      "valid_from": "2026-12-01T09:00:00+00:00",
+      "valid_until": "2026-12-01T10:00:00+00:00",
+      "distance": 35,
+      "available": true,
+      "route_verified": true
+    },
+    {
+      "incident_id": 1,
+      "id": "CDR",
+      "name": "Cedar Studio",
+      "capacity": 36,
+      "equipment": [
+        "projector"
+      ],
+      "step_free": true,
+      "route": "Level entrance from East Walk",
+      "route_dependency": null,
+      "valid_from": "2026-12-01T09:00:00+00:00",
+      "valid_until": "2026-12-01T10:00:00+00:00",
+      "distance": 70,
+      "available": true,
+      "route_verified": true
+    },
+    {
+      "incident_id": 1,
+      "id": "MPL",
+      "name": "Maple Seminar Room",
+      "capacity": 64,
+      "equipment": [
+        "projector"
+      ],
+      "step_free": true,
+      "route": "Step-free south courtyard ramp",
+      "route_dependency": null,
+      "valid_from": "2026-12-01T09:00:00+00:00",
+      "valid_until": "2026-12-01T10:00:00+00:00",
+      "distance": 110,
+      "available": true,
+      "route_verified": true
+    }
+  ],
+  "logs": [
+    {
+      "seq": 1,
+      "at": "2026-11-29T14:33:22.621+00:00",
+      "incident_id": 1,
+      "step": "notice.received",
+      "detail": {
+        "event": "EVT-0001",
+        "status": "queued"
+      }
+    },
+    {
+      "seq": 2,
+      "at": "2026-11-29T14:33:22.631+00:00",
+      "incident_id": 1,
+      "step": "worker.claim",
+      "detail": {
+        "epoch": 2
+      }
+    },
+    {
+      "seq": 3,
+      "at": "2026-11-29T14:33:23.291+00:00",
+      "incident_id": 1,
+      "step": "notice",
+      "detail": {
+        "event": "EVT-0001",
+        "characters": 157,
+        "sha256": "355f261c2c8ce15c61e02b8fc214d945b43aa872612847f03d8bda518b48e8b7",
+        "elapsed_ms": 656
+      }
+    },
+    {
+      "seq": 4,
+      "at": "2026-11-29T14:33:23.853+00:00",
+      "incident_id": 1,
+      "step": "model",
+      "detail": {
+        "action": "review",
+        "event": null,
+        "model": "room-rescue-qwen",
+        "reason": "Closure or event association needs review.",
+        "usage": {
+          "prompt_tokens": 181,
+          "completion_tokens": 28,
+          "elapsed_ms": 529,
+          "api_cost_usd": 0
+        },
+        "elapsed_ms": 1219
+      }
+    },
+    {
+      "seq": 5,
+      "at": "2026-11-29T14:33:23.968+00:00",
+      "incident_id": 1,
+      "step": "run.needs_review",
+      "detail": "The model could not establish a closure for this event."
+    }
+  ]
+}

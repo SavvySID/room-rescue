@@ -1,0 +1,25 @@
+{
+  "model": "local",
+  "capture_elapsed_seconds": 28.55,
+  "recording": "Continuous muted Chromium operator-console recording",
+  "runs": [
+    {
+      "scenario": "lift",
+      "status": "confirmed",
+      "trace": "lift.json",
+      "receipt_count_before": 0,
+      "receipt_count_after": 1,
+      "stop_write_ms": null,
+      "stop_cleanup_ms": null
+    },
+    {
+      "scenario": "delayed",
+      "status": "stopped",
+      "trace": "delayed.json",
+      "receipt_count_before": 1,
+      "receipt_count_after": 1,
+      "stop_write_ms": 5.42,
+      "stop_cleanup_ms": 92.87
+    }
+  ]
+}

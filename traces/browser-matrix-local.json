@@ -1,0 +1,1198 @@
+{
+  "model_mode": "local",
+  "repeats_per_case": 5,
+  "cases": {
+    "normal": [
+      "confirmed",
+      "LND"
+    ],
+    "lift": [
+      "confirmed",
+      "CDR"
+    ],
+    "no_route": [
+      "needs_review",
+      null
+    ],
+    "release": [
+      "needs_review",
+      null
+    ],
+    "contended": [
+      "confirmed",
+      "CDR"
+    ],
+    "lost_ack": [
+      "confirmed",
+      "LND"
+    ]
+  },
+  "environment": {
+    "os": "Windows",
+    "architecture": "AMD64",
+    "python": "3.12.13",
+    "playwright": "1.65.2"
+  },
+  "measurement": "Loopback publish request to observed terminal state; includes polling at 100 ms. Fresh database and service, sequential runs within one process.",
+  "correct": 30,
+  "runs": 30,
+  "median_seconds": 1.046,
+  "p95_seconds_nearest_rank": 1.547,
+  "results": [
+    {
+      "trial": 1,
+      "scenario": "normal",
+      "incident": 1,
+      "status": "confirmed",
+      "saved_room": "LND",
+      "correct": true,
+      "seconds": 1.063,
+      "total_receipts": 1,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0001",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 150,
+            "completion_tokens": 14,
+            "elapsed_ms": 342,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 890
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 1,
+      "scenario": "lift",
+      "incident": 2,
+      "status": "confirmed",
+      "saved_room": "CDR",
+      "correct": true,
+      "seconds": 0.969,
+      "total_receipts": 2,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0002",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 160,
+            "completion_tokens": 10,
+            "elapsed_ms": 122,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 656
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 1,
+      "scenario": "no_route",
+      "incident": 3,
+      "status": "needs_review",
+      "saved_room": null,
+      "correct": true,
+      "seconds": 0.921,
+      "total_receipts": 2,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0003",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 160,
+            "completion_tokens": 10,
+            "elapsed_ms": 129,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 672
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "run.needs_review"
+      ]
+    },
+    {
+      "trial": 1,
+      "scenario": "release",
+      "incident": 4,
+      "status": "needs_review",
+      "saved_room": null,
+      "correct": true,
+      "seconds": 0.938,
+      "total_receipts": 2,
+      "model_calls": [
+        {
+          "action": "review",
+          "event": null,
+          "model": "room-rescue-qwen",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "prompt_tokens": 151,
+            "completion_tokens": 15,
+            "elapsed_ms": 195,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 735
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "run.needs_review"
+      ]
+    },
+    {
+      "trial": 1,
+      "scenario": "contended",
+      "incident": 5,
+      "status": "confirmed",
+      "saved_room": "CDR",
+      "correct": true,
+      "seconds": 1.109,
+      "total_receipts": 3,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0005",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 150,
+            "completion_tokens": 14,
+            "elapsed_ms": 162,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 719
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "portal.conflict",
+        "booking.rejected",
+        "submit_response",
+        "retry",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 1,
+      "scenario": "lost_ack",
+      "incident": 6,
+      "status": "confirmed",
+      "saved_room": "LND",
+      "correct": true,
+      "seconds": 1.094,
+      "total_receipts": 4,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0006",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 150,
+            "completion_tokens": 14,
+            "elapsed_ms": 192,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 797
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 2,
+      "scenario": "normal",
+      "incident": 7,
+      "status": "confirmed",
+      "saved_room": "LND",
+      "correct": true,
+      "seconds": 1.312,
+      "total_receipts": 5,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0007",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 150,
+            "completion_tokens": 14,
+            "elapsed_ms": 183,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 953
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 2,
+      "scenario": "lift",
+      "incident": 8,
+      "status": "confirmed",
+      "saved_room": "CDR",
+      "correct": true,
+      "seconds": 0.969,
+      "total_receipts": 6,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0008",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 160,
+            "completion_tokens": 14,
+            "elapsed_ms": 228,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 766
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 2,
+      "scenario": "no_route",
+      "incident": 9,
+      "status": "needs_review",
+      "saved_room": null,
+      "correct": true,
+      "seconds": 0.937,
+      "total_receipts": 6,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0009",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 160,
+            "completion_tokens": 10,
+            "elapsed_ms": 134,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 703
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "run.needs_review"
+      ]
+    },
+    {
+      "trial": 2,
+      "scenario": "release",
+      "incident": 10,
+      "status": "needs_review",
+      "saved_room": null,
+      "correct": true,
+      "seconds": 0.828,
+      "total_receipts": 6,
+      "model_calls": [
+        {
+          "action": "review",
+          "event": null,
+          "model": "room-rescue-qwen",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "prompt_tokens": 151,
+            "completion_tokens": 15,
+            "elapsed_ms": 177,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 719
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "run.needs_review"
+      ]
+    },
+    {
+      "trial": 2,
+      "scenario": "contended",
+      "incident": 11,
+      "status": "confirmed",
+      "saved_room": "CDR",
+      "correct": true,
+      "seconds": 1.047,
+      "total_receipts": 7,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0011",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 150,
+            "completion_tokens": 14,
+            "elapsed_ms": 163,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 718
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "portal.conflict",
+        "booking.rejected",
+        "submit_response",
+        "retry",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 2,
+      "scenario": "lost_ack",
+      "incident": 12,
+      "status": "confirmed",
+      "saved_room": "LND",
+      "correct": true,
+      "seconds": 1.297,
+      "total_receipts": 8,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0012",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 150,
+            "completion_tokens": 14,
+            "elapsed_ms": 233,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 906
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 3,
+      "scenario": "normal",
+      "incident": 13,
+      "status": "confirmed",
+      "saved_room": "LND",
+      "correct": true,
+      "seconds": 1.234,
+      "total_receipts": 9,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0013",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 150,
+            "completion_tokens": 14,
+            "elapsed_ms": 216,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 922
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 3,
+      "scenario": "lift",
+      "incident": 14,
+      "status": "confirmed",
+      "saved_room": "CDR",
+      "correct": true,
+      "seconds": 0.937,
+      "total_receipts": 10,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0014",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 160,
+            "completion_tokens": 10,
+            "elapsed_ms": 135,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 734
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 3,
+      "scenario": "no_route",
+      "incident": 15,
+      "status": "needs_review",
+      "saved_room": null,
+      "correct": true,
+      "seconds": 1.016,
+      "total_receipts": 10,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0015",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 160,
+            "completion_tokens": 10,
+            "elapsed_ms": 118,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 703
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "run.needs_review"
+      ]
+    },
+    {
+      "trial": 3,
+      "scenario": "release",
+      "incident": 16,
+      "status": "needs_review",
+      "saved_room": null,
+      "correct": true,
+      "seconds": 0.937,
+      "total_receipts": 10,
+      "model_calls": [
+        {
+          "action": "review",
+          "event": null,
+          "model": "room-rescue-qwen",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "prompt_tokens": 151,
+            "completion_tokens": 15,
+            "elapsed_ms": 174,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 781
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "run.needs_review"
+      ]
+    },
+    {
+      "trial": 3,
+      "scenario": "contended",
+      "incident": 17,
+      "status": "confirmed",
+      "saved_room": "CDR",
+      "correct": true,
+      "seconds": 1.172,
+      "total_receipts": 11,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0017",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 150,
+            "completion_tokens": 14,
+            "elapsed_ms": 183,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 781
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "portal.conflict",
+        "booking.rejected",
+        "submit_response",
+        "retry",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 3,
+      "scenario": "lost_ack",
+      "incident": 18,
+      "status": "confirmed",
+      "saved_room": "LND",
+      "correct": true,
+      "seconds": 1.25,
+      "total_receipts": 12,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0018",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 150,
+            "completion_tokens": 14,
+            "elapsed_ms": 192,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 891
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 4,
+      "scenario": "normal",
+      "incident": 19,
+      "status": "confirmed",
+      "saved_room": "LND",
+      "correct": true,
+      "seconds": 1.047,
+      "total_receipts": 13,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0019",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 150,
+            "completion_tokens": 14,
+            "elapsed_ms": 188,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 797
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 4,
+      "scenario": "lift",
+      "incident": 20,
+      "status": "confirmed",
+      "saved_room": "CDR",
+      "correct": true,
+      "seconds": 0.937,
+      "total_receipts": 14,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0020",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 160,
+            "completion_tokens": 10,
+            "elapsed_ms": 119,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 672
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 4,
+      "scenario": "no_route",
+      "incident": 21,
+      "status": "needs_review",
+      "saved_room": null,
+      "correct": true,
+      "seconds": 1.062,
+      "total_receipts": 14,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0021",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 160,
+            "completion_tokens": 10,
+            "elapsed_ms": 149,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 766
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "run.needs_review"
+      ]
+    },
+    {
+      "trial": 4,
+      "scenario": "release",
+      "incident": 22,
+      "status": "needs_review",
+      "saved_room": null,
+      "correct": true,
+      "seconds": 0.922,
+      "total_receipts": 14,
+      "model_calls": [
+        {
+          "action": "review",
+          "event": null,
+          "model": "room-rescue-qwen",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "prompt_tokens": 151,
+            "completion_tokens": 15,
+            "elapsed_ms": 187,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 796
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "run.needs_review"
+      ]
+    },
+    {
+      "trial": 4,
+      "scenario": "contended",
+      "incident": 23,
+      "status": "confirmed",
+      "saved_room": "CDR",
+      "correct": true,
+      "seconds": 1.297,
+      "total_receipts": 15,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0023",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 150,
+            "completion_tokens": 14,
+            "elapsed_ms": 175,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 781
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "portal.conflict",
+        "booking.rejected",
+        "submit_response",
+        "retry",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 4,
+      "scenario": "lost_ack",
+      "incident": 24,
+      "status": "confirmed",
+      "saved_room": "LND",
+      "correct": true,
+      "seconds": 1.016,
+      "total_receipts": 16,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0024",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 150,
+            "completion_tokens": 14,
+            "elapsed_ms": 171,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 750
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 5,
+      "scenario": "normal",
+      "incident": 25,
+      "status": "confirmed",
+      "saved_room": "LND",
+      "correct": true,
+      "seconds": 1.046,
+      "total_receipts": 17,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0025",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 150,
+            "completion_tokens": 14,
+            "elapsed_ms": 201,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 797
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 5,
+      "scenario": "lift",
+      "incident": 26,
+      "status": "confirmed",
+      "saved_room": "CDR",
+      "correct": true,
+      "seconds": 1.547,
+      "total_receipts": 18,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0026",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 160,
+            "completion_tokens": 10,
+            "elapsed_ms": 223,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 1109
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 5,
+      "scenario": "no_route",
+      "incident": 27,
+      "status": "needs_review",
+      "saved_room": null,
+      "correct": true,
+      "seconds": 1.641,
+      "total_receipts": 18,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0027",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 160,
+            "completion_tokens": 10,
+            "elapsed_ms": 303,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 1234
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "run.needs_review"
+      ]
+    },
+    {
+      "trial": 5,
+      "scenario": "release",
+      "incident": 28,
+      "status": "needs_review",
+      "saved_room": null,
+      "correct": true,
+      "seconds": 0.891,
+      "total_receipts": 18,
+      "model_calls": [
+        {
+          "action": "review",
+          "event": null,
+          "model": "room-rescue-qwen",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "prompt_tokens": 151,
+            "completion_tokens": 15,
+            "elapsed_ms": 206,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 734
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "run.needs_review"
+      ]
+    },
+    {
+      "trial": 5,
+      "scenario": "contended",
+      "incident": 29,
+      "status": "confirmed",
+      "saved_room": "CDR",
+      "correct": true,
+      "seconds": 1.172,
+      "total_receipts": 19,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0029",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 150,
+            "completion_tokens": 14,
+            "elapsed_ms": 231,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 797
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "portal.conflict",
+        "booking.rejected",
+        "submit_response",
+        "retry",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 5,
+      "scenario": "lost_ack",
+      "incident": 30,
+      "status": "confirmed",
+      "saved_room": "LND",
+      "correct": true,
+      "seconds": 0.969,
+      "total_receipts": 20,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0030",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 150,
+            "completion_tokens": 14,
+            "elapsed_ms": 160,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 672
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    }
+  ]
+}

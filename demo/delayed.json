@@ -1,0 +1,192 @@
+{
+  "id": 2,
+  "event_id": "EVT-0002",
+  "event": "Design Workshop",
+  "start": "2026-12-01T11:00:00+00:00",
+  "end": "2026-12-01T12:00:00+00:00",
+  "scenario": "delayed",
+  "status": "stopped",
+  "reason": "Operator stopped the run.",
+  "notice": "Facilities notice for EVT-0002: Orchid Hall is closed for repairs. Please relocate the Design Workshop.",
+  "original_room": "ORC",
+  "original_room_name": "Orchid Hall",
+  "room": "ORC",
+  "capacity_required": 30,
+  "equipment": [
+    "projector"
+  ],
+  "requires_step_free": true,
+  "closure_verified": true,
+  "failed_lift": null,
+  "receipt": null,
+  "rooms": [
+    {
+      "incident_id": 2,
+      "id": "LND",
+      "name": "Linden Lecture Hall",
+      "capacity": 48,
+      "equipment": [
+        "projector"
+      ],
+      "step_free": true,
+      "route": "North entrance via North Lift",
+      "route_dependency": "North Lift",
+      "valid_from": "2026-12-01T11:00:00+00:00",
+      "valid_until": "2026-12-01T12:00:00+00:00",
+      "distance": 35,
+      "available": true,
+      "route_verified": true
+    },
+    {
+      "incident_id": 2,
+      "id": "CDR",
+      "name": "Cedar Studio",
+      "capacity": 36,
+      "equipment": [
+        "projector"
+      ],
+      "step_free": true,
+      "route": "Level entrance from East Walk",
+      "route_dependency": null,
+      "valid_from": "2026-12-01T11:00:00+00:00",
+      "valid_until": "2026-12-01T12:00:00+00:00",
+      "distance": 70,
+      "available": true,
+      "route_verified": true
+    },
+    {
+      "incident_id": 2,
+      "id": "MPL",
+      "name": "Maple Seminar Room",
+      "capacity": 64,
+      "equipment": [
+        "projector"
+      ],
+      "step_free": true,
+      "route": "Step-free south courtyard ramp",
+      "route_dependency": null,
+      "valid_from": "2026-12-01T11:00:00+00:00",
+      "valid_until": "2026-12-01T12:00:00+00:00",
+      "distance": 110,
+      "available": true,
+      "route_verified": true
+    }
+  ],
+  "logs": [
+    {
+      "seq": 14,
+      "at": "2026-11-29T14:39:19.097+00:00",
+      "incident_id": 2,
+      "step": "notice.received",
+      "detail": {
+        "event": "EVT-0002",
+        "status": "queued"
+      }
+    },
+    {
+      "seq": 15,
+      "at": "2026-11-29T14:39:19.102+00:00",
+      "incident_id": 2,
+      "step": "worker.claim",
+      "detail": {
+        "epoch": 2
+      }
+    },
+    {
+      "seq": 16,
+      "at": "2026-11-29T14:39:19.644+00:00",
+      "incident_id": 2,
+      "step": "notice",
+      "detail": {
+        "event": "EVT-0002",
+        "characters": 103,
+        "sha256": "09251ec029eb696410d215e294ac786f85e6f01ec9a9b78aa3afe85fda97043f",
+        "elapsed_ms": 531
+      }
+    },
+    {
+      "seq": 17,
+      "at": "2026-11-29T14:39:20.077+00:00",
+      "incident_id": 2,
+      "step": "model",
+      "detail": {
+        "action": "inspect",
+        "event": "EVT-0002",
+        "model": "room-rescue-qwen",
+        "reason": "Notice reports a closure affecting the assigned event.",
+        "usage": {
+          "prompt_tokens": 150,
+          "completion_tokens": 14,
+          "elapsed_ms": 402,
+          "api_cost_usd": 0
+        },
+        "elapsed_ms": 969
+      }
+    },
+    {
+      "seq": 18,
+      "at": "2026-11-29T14:39:20.086+00:00",
+      "incident_id": 2,
+      "step": "candidate",
+      "detail": {
+        "room": "Linden Lecture Hall",
+        "room_id": "LND",
+        "reason": "Meets the event requirements",
+        "route": "North entrance via North Lift",
+        "elapsed_ms": 984
+      }
+    },
+    {
+      "seq": 19,
+      "at": "2026-11-29T14:39:20.091+00:00",
+      "incident_id": 2,
+      "step": "candidate",
+      "detail": {
+        "room": "Cedar Studio",
+        "room_id": "CDR",
+        "reason": "Meets the event requirements",
+        "route": "Level entrance from East Walk",
+        "elapsed_ms": 984
+      }
+    },
+    {
+      "seq": 20,
+      "at": "2026-11-29T14:39:20.098+00:00",
+      "incident_id": 2,
+      "step": "candidate",
+      "detail": {
+        "room": "Maple Seminar Room",
+        "room_id": "MPL",
+        "reason": "Meets the event requirements",
+        "route": "Step-free south courtyard ramp",
+        "elapsed_ms": 984
+      }
+    },
+    {
+      "seq": 21,
+      "at": "2026-11-29T14:39:20.105+00:00",
+      "incident_id": 2,
+      "step": "submit",
+      "detail": {
+        "room": "Linden Lecture Hall",
+        "room_id": "LND",
+        "route": "North entrance via North Lift",
+        "elapsed_ms": 1000
+      }
+    },
+    {
+      "seq": 22,
+      "at": "2026-11-29T14:39:20.157+00:00",
+      "incident_id": 2,
+      "step": "submit_pending",
+      "detail": "Portal is processing the reservation. Stop can still cancel this request."
+    },
+    {
+      "seq": 23,
+      "at": "2026-11-29T14:39:20.894+00:00",
+      "incident_id": 2,
+      "step": "run.stopped",
+      "detail": "Operator stopped the run."
+    }
+  ]
+}

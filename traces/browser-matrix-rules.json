@@ -1,0 +1,1138 @@
+{
+  "model_mode": "rules",
+  "repeats_per_case": 5,
+  "cases": {
+    "normal": [
+      "confirmed",
+      "LND"
+    ],
+    "lift": [
+      "confirmed",
+      "CDR"
+    ],
+    "no_route": [
+      "needs_review",
+      null
+    ],
+    "release": [
+      "needs_review",
+      null
+    ],
+    "contended": [
+      "confirmed",
+      "CDR"
+    ],
+    "lost_ack": [
+      "confirmed",
+      "LND"
+    ]
+  },
+  "environment": {
+    "os": "Windows",
+    "architecture": "AMD64",
+    "python": "3.12.13",
+    "playwright": "1.65.2"
+  },
+  "measurement": "Loopback publish request to observed terminal state; includes polling at 100 ms. Fresh database and service, sequential runs within one process.",
+  "correct": 30,
+  "runs": 30,
+  "median_seconds": 0.883,
+  "p95_seconds_nearest_rank": 1.031,
+  "results": [
+    {
+      "trial": 1,
+      "scenario": "normal",
+      "incident": 1,
+      "status": "confirmed",
+      "saved_room": "LND",
+      "correct": true,
+      "seconds": 0.719,
+      "total_receipts": 1,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0001",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 562
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 1,
+      "scenario": "lift",
+      "incident": 2,
+      "status": "confirmed",
+      "saved_room": "CDR",
+      "correct": true,
+      "seconds": 0.75,
+      "total_receipts": 2,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0002",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 516
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 1,
+      "scenario": "no_route",
+      "incident": 3,
+      "status": "needs_review",
+      "saved_room": null,
+      "correct": true,
+      "seconds": 0.812,
+      "total_receipts": 2,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0003",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 531
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "run.needs_review"
+      ]
+    },
+    {
+      "trial": 1,
+      "scenario": "release",
+      "incident": 4,
+      "status": "needs_review",
+      "saved_room": null,
+      "correct": true,
+      "seconds": 0.704,
+      "total_receipts": 2,
+      "model_calls": [
+        {
+          "action": "review",
+          "event": null,
+          "model": "rules-baseline",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 547
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "run.needs_review"
+      ]
+    },
+    {
+      "trial": 1,
+      "scenario": "contended",
+      "incident": 5,
+      "status": "confirmed",
+      "saved_room": "CDR",
+      "correct": true,
+      "seconds": 0.828,
+      "total_receipts": 3,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0005",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 516
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "portal.conflict",
+        "booking.rejected",
+        "submit_response",
+        "retry",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 1,
+      "scenario": "lost_ack",
+      "incident": 6,
+      "status": "confirmed",
+      "saved_room": "LND",
+      "correct": true,
+      "seconds": 0.921,
+      "total_receipts": 4,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0006",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 562
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 2,
+      "scenario": "normal",
+      "incident": 7,
+      "status": "confirmed",
+      "saved_room": "LND",
+      "correct": true,
+      "seconds": 1.0,
+      "total_receipts": 5,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0007",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 609
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 2,
+      "scenario": "lift",
+      "incident": 8,
+      "status": "confirmed",
+      "saved_room": "CDR",
+      "correct": true,
+      "seconds": 0.938,
+      "total_receipts": 6,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0008",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 610
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 2,
+      "scenario": "no_route",
+      "incident": 9,
+      "status": "needs_review",
+      "saved_room": null,
+      "correct": true,
+      "seconds": 0.922,
+      "total_receipts": 6,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0009",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 640
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "run.needs_review"
+      ]
+    },
+    {
+      "trial": 2,
+      "scenario": "release",
+      "incident": 10,
+      "status": "needs_review",
+      "saved_room": null,
+      "correct": true,
+      "seconds": 0.735,
+      "total_receipts": 6,
+      "model_calls": [
+        {
+          "action": "review",
+          "event": null,
+          "model": "rules-baseline",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 578
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "run.needs_review"
+      ]
+    },
+    {
+      "trial": 2,
+      "scenario": "contended",
+      "incident": 11,
+      "status": "confirmed",
+      "saved_room": "CDR",
+      "correct": true,
+      "seconds": 0.922,
+      "total_receipts": 7,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0011",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 579
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "portal.conflict",
+        "booking.rejected",
+        "submit_response",
+        "retry",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 2,
+      "scenario": "lost_ack",
+      "incident": 12,
+      "status": "confirmed",
+      "saved_room": "LND",
+      "correct": true,
+      "seconds": 0.812,
+      "total_receipts": 8,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0012",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 531
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 3,
+      "scenario": "normal",
+      "incident": 13,
+      "status": "confirmed",
+      "saved_room": "LND",
+      "correct": true,
+      "seconds": 0.86,
+      "total_receipts": 9,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0013",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 562
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 3,
+      "scenario": "lift",
+      "incident": 14,
+      "status": "confirmed",
+      "saved_room": "CDR",
+      "correct": true,
+      "seconds": 0.984,
+      "total_receipts": 10,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0014",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 609
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 3,
+      "scenario": "no_route",
+      "incident": 15,
+      "status": "needs_review",
+      "saved_room": null,
+      "correct": true,
+      "seconds": 0.844,
+      "total_receipts": 10,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0015",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 641
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "run.needs_review"
+      ]
+    },
+    {
+      "trial": 3,
+      "scenario": "release",
+      "incident": 16,
+      "status": "needs_review",
+      "saved_room": null,
+      "correct": true,
+      "seconds": 0.906,
+      "total_receipts": 10,
+      "model_calls": [
+        {
+          "action": "review",
+          "event": null,
+          "model": "rules-baseline",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 782
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "run.needs_review"
+      ]
+    },
+    {
+      "trial": 3,
+      "scenario": "contended",
+      "incident": 17,
+      "status": "confirmed",
+      "saved_room": "CDR",
+      "correct": true,
+      "seconds": 1.063,
+      "total_receipts": 11,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0017",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 703
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "portal.conflict",
+        "booking.rejected",
+        "submit_response",
+        "retry",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 3,
+      "scenario": "lost_ack",
+      "incident": 18,
+      "status": "confirmed",
+      "saved_room": "LND",
+      "correct": true,
+      "seconds": 0.859,
+      "total_receipts": 12,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0018",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 578
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 4,
+      "scenario": "normal",
+      "incident": 19,
+      "status": "confirmed",
+      "saved_room": "LND",
+      "correct": true,
+      "seconds": 0.969,
+      "total_receipts": 13,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0019",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 625
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 4,
+      "scenario": "lift",
+      "incident": 20,
+      "status": "confirmed",
+      "saved_room": "CDR",
+      "correct": true,
+      "seconds": 0.937,
+      "total_receipts": 14,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0020",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 625
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 4,
+      "scenario": "no_route",
+      "incident": 21,
+      "status": "needs_review",
+      "saved_room": null,
+      "correct": true,
+      "seconds": 0.828,
+      "total_receipts": 14,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0021",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 562
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "run.needs_review"
+      ]
+    },
+    {
+      "trial": 4,
+      "scenario": "release",
+      "incident": 22,
+      "status": "needs_review",
+      "saved_room": null,
+      "correct": true,
+      "seconds": 0.875,
+      "total_receipts": 14,
+      "model_calls": [
+        {
+          "action": "review",
+          "event": null,
+          "model": "rules-baseline",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 547
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "run.needs_review"
+      ]
+    },
+    {
+      "trial": 4,
+      "scenario": "contended",
+      "incident": 23,
+      "status": "confirmed",
+      "saved_room": "CDR",
+      "correct": true,
+      "seconds": 0.937,
+      "total_receipts": 15,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0023",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 578
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "portal.conflict",
+        "booking.rejected",
+        "submit_response",
+        "retry",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 4,
+      "scenario": "lost_ack",
+      "incident": 24,
+      "status": "confirmed",
+      "saved_room": "LND",
+      "correct": true,
+      "seconds": 0.891,
+      "total_receipts": 16,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0024",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 578
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 5,
+      "scenario": "normal",
+      "incident": 25,
+      "status": "confirmed",
+      "saved_room": "LND",
+      "correct": true,
+      "seconds": 1.031,
+      "total_receipts": 17,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0025",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 641
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 5,
+      "scenario": "lift",
+      "incident": 26,
+      "status": "confirmed",
+      "saved_room": "CDR",
+      "correct": true,
+      "seconds": 0.828,
+      "total_receipts": 18,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0026",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 594
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 5,
+      "scenario": "no_route",
+      "incident": 27,
+      "status": "needs_review",
+      "saved_room": null,
+      "correct": true,
+      "seconds": 0.875,
+      "total_receipts": 18,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0027",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 609
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "run.needs_review"
+      ]
+    },
+    {
+      "trial": 5,
+      "scenario": "release",
+      "incident": 28,
+      "status": "needs_review",
+      "saved_room": null,
+      "correct": true,
+      "seconds": 0.844,
+      "total_receipts": 18,
+      "model_calls": [
+        {
+          "action": "review",
+          "event": null,
+          "model": "rules-baseline",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 625
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "run.needs_review"
+      ]
+    },
+    {
+      "trial": 5,
+      "scenario": "contended",
+      "incident": 29,
+      "status": "confirmed",
+      "saved_room": "CDR",
+      "correct": true,
+      "seconds": 0.969,
+      "total_receipts": 19,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0029",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 562
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "portal.conflict",
+        "booking.rejected",
+        "submit_response",
+        "retry",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    },
+    {
+      "trial": 5,
+      "scenario": "lost_ack",
+      "incident": 30,
+      "status": "confirmed",
+      "saved_room": "LND",
+      "correct": true,
+      "seconds": 1.0,
+      "total_receipts": 20,
+      "model_calls": [
+        {
+          "action": "inspect",
+          "event": "EVT-0030",
+          "model": "rules-baseline",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          },
+          "elapsed_ms": 578
+        }
+      ],
+      "trace": [
+        "notice.received",
+        "worker.claim",
+        "notice",
+        "model",
+        "candidate",
+        "candidate",
+        "candidate",
+        "submit",
+        "booking.committed",
+        "submit_response",
+        "verify",
+        "run.confirmed"
+      ]
+    }
+  ]
+}

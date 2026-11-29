@@ -1,0 +1,240 @@
+{
+  "id": 1,
+  "event_id": "EVT-0001",
+  "event": "Design Workshop",
+  "start": "2026-12-01T09:00:00+00:00",
+  "end": "2026-12-01T10:00:00+00:00",
+  "scenario": "lift",
+  "status": "confirmed",
+  "reason": "Verified receipt RR-00001 on the portal.",
+  "notice": "Facilities notice for EVT-0001: Orchid Hall is closed for repairs. North Lift is out of service throughout the workshop. Please relocate the Design Workshop.",
+  "original_room": "ORC",
+  "original_room_name": "Orchid Hall",
+  "room": "CDR",
+  "capacity_required": 30,
+  "equipment": [
+    "projector"
+  ],
+  "requires_step_free": true,
+  "closure_verified": true,
+  "failed_lift": "North Lift",
+  "receipt": {
+    "incident_id": 1,
+    "id": "RR-00001",
+    "room_id": "CDR",
+    "room_name": "Cedar Studio",
+    "route": "Level entrance from East Walk",
+    "start": "2026-12-01T09:00:00+00:00",
+    "end": "2026-12-01T10:00:00+00:00"
+  },
+  "rooms": [
+    {
+      "incident_id": 1,
+      "id": "LND",
+      "name": "Linden Lecture Hall",
+      "capacity": 48,
+      "equipment": [
+        "projector"
+      ],
+      "step_free": true,
+      "route": "North entrance via North Lift",
+      "route_dependency": "North Lift",
+      "valid_from": "2026-12-01T09:00:00+00:00",
+      "valid_until": "2026-12-01T10:00:00+00:00",
+      "distance": 35,
+      "available": true,
+      "route_verified": true
+    },
+    {
+      "incident_id": 1,
+      "id": "CDR",
+      "name": "Cedar Studio",
+      "capacity": 36,
+      "equipment": [
+        "projector"
+      ],
+      "step_free": true,
+      "route": "Level entrance from East Walk",
+      "route_dependency": null,
+      "valid_from": "2026-12-01T09:00:00+00:00",
+      "valid_until": "2026-12-01T10:00:00+00:00",
+      "distance": 70,
+      "available": false,
+      "route_verified": true
+    },
+    {
+      "incident_id": 1,
+      "id": "MPL",
+      "name": "Maple Seminar Room",
+      "capacity": 64,
+      "equipment": [
+        "projector"
+      ],
+      "step_free": true,
+      "route": "Step-free south courtyard ramp",
+      "route_dependency": null,
+      "valid_from": "2026-12-01T09:00:00+00:00",
+      "valid_until": "2026-12-01T10:00:00+00:00",
+      "distance": 110,
+      "available": true,
+      "route_verified": true
+    }
+  ],
+  "logs": [
+    {
+      "seq": 1,
+      "at": "2026-11-29T14:39:00.732+00:00",
+      "incident_id": 1,
+      "step": "campus.staged",
+      "detail": {
+        "event": "EVT-0001",
+        "status": "awaiting_notice"
+      }
+    },
+    {
+      "seq": 2,
+      "at": "2026-11-29T14:39:04.481+00:00",
+      "incident_id": 1,
+      "step": "notice.received",
+      "detail": {
+        "event": "EVT-0001",
+        "status": "queued"
+      }
+    },
+    {
+      "seq": 3,
+      "at": "2026-11-29T14:39:04.496+00:00",
+      "incident_id": 1,
+      "step": "worker.claim",
+      "detail": {
+        "epoch": 2
+      }
+    },
+    {
+      "seq": 4,
+      "at": "2026-11-29T14:39:05.015+00:00",
+      "incident_id": 1,
+      "step": "notice",
+      "detail": {
+        "event": "EVT-0001",
+        "characters": 157,
+        "sha256": "355f261c2c8ce15c61e02b8fc214d945b43aa872612847f03d8bda518b48e8b7",
+        "elapsed_ms": 515
+      }
+    },
+    {
+      "seq": 5,
+      "at": "2026-11-29T14:39:05.441+00:00",
+      "incident_id": 1,
+      "step": "model",
+      "detail": {
+        "action": "inspect",
+        "event": "EVT-0001",
+        "model": "room-rescue-qwen",
+        "reason": "Notice reports a closure affecting the assigned event.",
+        "usage": {
+          "prompt_tokens": 160,
+          "completion_tokens": 10,
+          "elapsed_ms": 381,
+          "api_cost_usd": 0
+        },
+        "elapsed_ms": 937
+      }
+    },
+    {
+      "seq": 6,
+      "at": "2026-11-29T14:39:05.446+00:00",
+      "incident_id": 1,
+      "step": "candidate",
+      "detail": {
+        "room": "Linden Lecture Hall",
+        "room_id": "LND",
+        "reason": "The only verified step-free route uses North Lift, which is out of service.",
+        "route": "North entrance via North Lift",
+        "elapsed_ms": 953
+      }
+    },
+    {
+      "seq": 7,
+      "at": "2026-11-29T14:39:05.452+00:00",
+      "incident_id": 1,
+      "step": "candidate",
+      "detail": {
+        "room": "Cedar Studio",
+        "room_id": "CDR",
+        "reason": "Meets the event requirements",
+        "route": "Level entrance from East Walk",
+        "elapsed_ms": 953
+      }
+    },
+    {
+      "seq": 8,
+      "at": "2026-11-29T14:39:05.457+00:00",
+      "incident_id": 1,
+      "step": "candidate",
+      "detail": {
+        "room": "Maple Seminar Room",
+        "room_id": "MPL",
+        "reason": "Meets the event requirements",
+        "route": "Step-free south courtyard ramp",
+        "elapsed_ms": 953
+      }
+    },
+    {
+      "seq": 9,
+      "at": "2026-11-29T14:39:05.462+00:00",
+      "incident_id": 1,
+      "step": "submit",
+      "detail": {
+        "room": "Cedar Studio",
+        "room_id": "CDR",
+        "route": "Level entrance from East Walk",
+        "elapsed_ms": 968
+      }
+    },
+    {
+      "seq": 10,
+      "at": "2026-11-29T14:39:05.518+00:00",
+      "incident_id": 1,
+      "step": "booking.committed",
+      "detail": {
+        "incident_id": 1,
+        "id": "RR-00001",
+        "room_id": "CDR",
+        "room_name": "Cedar Studio",
+        "route": "Level entrance from East Walk",
+        "start": "2026-12-01T09:00:00+00:00",
+        "end": "2026-12-01T10:00:00+00:00"
+      }
+    },
+    {
+      "seq": 11,
+      "at": "2026-11-29T14:39:05.527+00:00",
+      "incident_id": 1,
+      "step": "submit_response",
+      "detail": {
+        "status": 303,
+        "elapsed_ms": 1031
+      }
+    },
+    {
+      "seq": 12,
+      "at": "2026-11-29T14:39:05.599+00:00",
+      "incident_id": 1,
+      "step": "verify",
+      "detail": {
+        "receipt": "RR-00001",
+        "room": "Cedar Studio",
+        "route": "Level entrance from East Walk",
+        "elapsed_ms": 1109
+      }
+    },
+    {
+      "seq": 13,
+      "at": "2026-11-29T14:39:05.604+00:00",
+      "incident_id": 1,
+      "step": "run.confirmed",
+      "detail": "Verified receipt RR-00001 on the portal."
+    }
+  ]
+}

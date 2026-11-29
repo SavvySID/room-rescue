@@ -1,0 +1,191 @@
+{
+  "id": 1,
+  "event_id": "EVT-0001",
+  "event": "Design Workshop",
+  "start": "2026-12-01T09:00:00+00:00",
+  "end": "2026-12-01T10:00:00+00:00",
+  "scenario": "lift",
+  "status": "needs_review",
+  "reason": "A fresh read found no receipt. No additional booking was submitted.",
+  "notice": "Facilities notice for EVT-0001: Orchid Hall is closed for repairs. North Lift is out of service throughout the workshop. Please relocate the Design Workshop.",
+  "original_room": "ORC",
+  "room": "ORC",
+  "capacity_required": 30,
+  "equipment": [
+    "projector"
+  ],
+  "requires_step_free": true,
+  "closure_verified": true,
+  "failed_lift": "North Lift",
+  "receipt": null,
+  "rooms": [
+    {
+      "incident_id": 1,
+      "id": "LND",
+      "name": "Linden Lecture Hall",
+      "capacity": 48,
+      "equipment": [
+        "projector"
+      ],
+      "step_free": true,
+      "route": "North entrance via North Lift",
+      "route_dependency": "North Lift",
+      "valid_from": "2026-12-01T09:00:00+00:00",
+      "valid_until": "2026-12-01T10:00:00+00:00",
+      "distance": 35,
+      "available": true,
+      "route_verified": true
+    },
+    {
+      "incident_id": 1,
+      "id": "CDR",
+      "name": "Cedar Studio",
+      "capacity": 36,
+      "equipment": [
+        "projector"
+      ],
+      "step_free": true,
+      "route": "Level entrance from East Walk",
+      "route_dependency": null,
+      "valid_from": "2026-12-01T09:00:00+00:00",
+      "valid_until": "2026-12-01T10:00:00+00:00",
+      "distance": 70,
+      "available": true,
+      "route_verified": true
+    },
+    {
+      "incident_id": 1,
+      "id": "MPL",
+      "name": "Maple Seminar Room",
+      "capacity": 64,
+      "equipment": [
+        "projector"
+      ],
+      "step_free": true,
+      "route": "Step-free south courtyard ramp",
+      "route_dependency": null,
+      "valid_from": "2026-12-01T09:00:00+00:00",
+      "valid_until": "2026-12-01T10:00:00+00:00",
+      "distance": 110,
+      "available": true,
+      "route_verified": true
+    }
+  ],
+  "logs": [
+    {
+      "seq": 1,
+      "at": "2026-11-29T14:32:14.105+00:00",
+      "incident_id": 1,
+      "step": "notice.received",
+      "detail": {
+        "event": "EVT-0001",
+        "status": "queued"
+      }
+    },
+    {
+      "seq": 2,
+      "at": "2026-11-29T14:32:14.110+00:00",
+      "incident_id": 1,
+      "step": "worker.claim",
+      "detail": {
+        "epoch": 2
+      }
+    },
+    {
+      "seq": 3,
+      "at": "2026-11-29T14:32:14.618+00:00",
+      "incident_id": 1,
+      "step": "notice",
+      "detail": {
+        "event": "EVT-0001",
+        "characters": 157,
+        "sha256": "355f261c2c8ce15c61e02b8fc214d945b43aa872612847f03d8bda518b48e8b7",
+        "elapsed_ms": 500
+      }
+    },
+    {
+      "seq": 4,
+      "at": "2026-11-29T14:32:14.654+00:00",
+      "incident_id": 1,
+      "step": "model",
+      "detail": {
+        "action": "inspect",
+        "event": "EVT-0001",
+        "model": "rules-baseline",
+        "usage": {
+          "elapsed_ms": 0,
+          "api_cost_usd": 0
+        },
+        "elapsed_ms": 531
+      }
+    },
+    {
+      "seq": 5,
+      "at": "2026-11-29T14:32:14.664+00:00",
+      "incident_id": 1,
+      "step": "candidate",
+      "detail": {
+        "room": "Linden Lecture Hall",
+        "room_id": "LND",
+        "reason": "The only verified step-free route uses North Lift, which is out of service.",
+        "route": "North entrance via North Lift",
+        "elapsed_ms": 546
+      }
+    },
+    {
+      "seq": 6,
+      "at": "2026-11-29T14:32:14.667+00:00",
+      "incident_id": 1,
+      "step": "candidate",
+      "detail": {
+        "room": "Cedar Studio",
+        "room_id": "CDR",
+        "reason": "Meets the event requirements",
+        "route": "Level entrance from East Walk",
+        "elapsed_ms": 546
+      }
+    },
+    {
+      "seq": 7,
+      "at": "2026-11-29T14:32:14.678+00:00",
+      "incident_id": 1,
+      "step": "candidate",
+      "detail": {
+        "room": "Maple Seminar Room",
+        "room_id": "MPL",
+        "reason": "Meets the event requirements",
+        "route": "Step-free south courtyard ramp",
+        "elapsed_ms": 562
+      }
+    },
+    {
+      "seq": 8,
+      "at": "2026-11-29T14:32:14.681+00:00",
+      "incident_id": 1,
+      "step": "submit",
+      "detail": {
+        "room": "Cedar Studio",
+        "room_id": "CDR",
+        "route": "Level entrance from East Walk",
+        "elapsed_ms": 562
+      }
+    },
+    {
+      "seq": 9,
+      "at": "2026-11-29T14:32:14.749+00:00",
+      "incident_id": 1,
+      "step": "submit_response",
+      "detail": {
+        "status": 403,
+        "elapsed_ms": 625
+      }
+    },
+    {
+      "seq": 10,
+      "at": "2026-11-29T14:32:14.868+00:00",
+      "incident_id": 1,
+      "step": "run.needs_review",
+      "detail": "A fresh read found no receipt. No additional booking was submitted."
+    }
+  ]
+}
