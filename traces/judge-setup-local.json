@@ -1,0 +1,83 @@
+{
+  "kind": "fresh private GitHub clone to first real-model verified receipt",
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "cpu": "i5-13450HX",
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU"
+  },
+  "preinstalled": [
+    "Windows 11 x64",
+    "Git with read access to the private repository",
+    "uv",
+    "Vulkan-capable display driver",
+    "PowerShell and curl.exe"
+  ],
+  "cold": [
+    "checkout",
+    "project venv",
+    "uv package cache",
+    "uv-managed Python install",
+    "Playwright Chromium",
+    "llama.cpp b12845",
+    "Qwen weights",
+    "SQLite database"
+  ],
+  "warm_or_uncontrolled": [
+    "OS filesystem/DNS caches",
+    "provider/CDN/network caches",
+    "installed GPU driver"
+  ],
+  "started_utc": "2026-11-29T22:41:54.986620+00:00",
+  "stages": [
+    {
+      "name": "Clone private GitHub repository",
+      "seconds": 9.76,
+      "exit": 0
+    },
+    {
+      "name": "uv sync --frozen",
+      "seconds": 27.76,
+      "exit": 0
+    },
+    {
+      "name": "Install Chromium headless shell",
+      "seconds": 63.1,
+      "exit": 0
+    },
+    {
+      "name": "Download and SHA256-check llama.cpp and Qwen",
+      "seconds": 147.6,
+      "exit": 0
+    },
+    {
+      "name": "Live desk booking",
+      "seconds": 9.83,
+      "exit": 0
+    }
+  ],
+  "commit": "805921961f0cf0436b6c4a719429cc3f228d10f2",
+  "python": "Python 3.12.16",
+  "model_bytes": 1117320736,
+  "runtime_archive_bytes": 39399649,
+  "total_clone_to_receipt_s": 257.26,
+  "booking": {
+    "model": "room-rescue-qwen",
+    "token_usage": {
+      "prompt_tokens": 339,
+      "completion_tokens": 2,
+      "elapsed_ms": 143,
+      "api_cost_usd": 0
+    },
+    "status": "confirmed",
+    "room": "Cedar Studio",
+    "receipt": "RR-00001",
+    "route": "Level entrance from East Walk",
+    "independent_audit_step": "verify",
+    "audit_events": 15,
+    "browser_version": "159.0.8154.6",
+    "server_and_browser_to_desk_s": 2.43,
+    "publish_to_verified_receipt_s": 4.38,
+    "database_check": "one persisted booking and matching read-back audit"
+  },
+  "success": true
+}

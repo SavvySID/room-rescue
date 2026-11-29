@@ -1,0 +1,27 @@
+{
+  "started_utc": "2026-11-29T22:43:59+00:00",
+  "commit": "805921961f0cf0436b6c4a719429cc3f228d10f2",
+  "origin_main_at_finish": "805921961f0cf0436b6c4a719429cc3f228d10f2",
+  "git": "git version 2.53.0.windows.2",
+  "uv": "uv 0.13.7",
+  "windows_build": 26300,
+  "conditions": "Windows x64, preinstalled Git, uv, Python 3.12 and working authenticated private GitHub access. Independent empty uv cache, project venv, Playwright browser cache and default SQLite DB in temporary clone. Working internet. README default rules walkthrough; only service CLI override was an ephemeral IPv4 loopback port to keep existing desks isolated.",
+  "setup_stage_seconds": {
+    "fresh_clone": 31.91,
+    "uv_sync_frozen": 111.85,
+    "chromium_install": 57.02
+  },
+  "clone_to_verified_receipt_seconds": 204.85,
+  "service_start_seconds": 0.91,
+  "printed_link_to_ready_desk_seconds": 1.33,
+  "publish_to_verified_receipt_seconds": 1.39,
+  "python_version": "3.12.13",
+  "chromium_version": "159.0.8154.6",
+  "default_mode": "rules",
+  "saved_receipts": 1,
+  "verified_room": "Cedar Studio",
+  "verified_route": "Level entrance from East Walk",
+  "independent_verify_matched_receipt": true,
+  "receipt_survived_desk_reload": true,
+  "operator_link_scrubbed": true
+}

@@ -2,9 +2,9 @@
 
 A campus room can have 48 seats, a projector and an accessible entrance, yet still be unusable if its only step-free route depends on a broken lift. Room Rescue reads a facilities notice, checks the workshop's saved requirements, books an eligible room through a browser and reopens the reservation to verify it. This is our Agentware **Browser Agent** entry.
 
-[Live website](https://room-rescue-tau.vercel.app/) · [36-second muted demo (MP4)](demo/room-rescue.mp4) · [Successful relocation trace](demo/lift.json) · [Interrupted booking trace](demo/delayed.json)
+[Live website](https://room-rescue-tau.vercel.app/) · [Watch the muted demo](https://room-rescue-3sav.vercel.app/assets/room-rescue.mp4) · [Read the Near Miss](https://room-rescue-3sav.vercel.app/near-miss.html)
 
-Open the MP4 from your checkout, or use the download control on its GitHub file page with an account that has repository access.
+The [36-second recording](demo/room-rescue.mp4) shows the first booking verified at **0:09**. At **0:24** a second booking is pending. By **0:27** the agent has stopped, the model process has exited and the receipt count is still one. [Successful relocation trace](demo/lift.json) · [Interrupted booking trace](demo/delayed.json)
 
 ![The relocation desk showing Cedar Studio, its level entrance, and the independently verified receipt](demo/console.png)
 
@@ -41,7 +41,7 @@ The app listens on IPv4 loopback. Its default database is `var/room-rescue.sqlit
 
 If the console shows **Dispatcher unavailable**, the queue has stopped making progress. Stop remains available. Check the database or disk, then restart Room Rescue using the same database. It will reconcile unfinished bookings against their receipts. An operator Stop still requires explicit re-arming.
 
-**Measured setup time.** On Windows 11 x64, a clean local Git clone with empty package, browser and model caches reached a verified live booking in **4 min 12 sec**. Git, uv, Python 3.12 and the graphics driver were already installed. The model and runtime download took 171 seconds. Room Rescue then launched the dedicated model and confirmed Cedar Studio. Internet speed and hardware affect these times. A separate cold-cache rules rehearsal took **3 min 25 sec** from dependency installation to its first receipt. [Live setup measurement](traces/cold-live-setup.json)
+**Measured setup time.** We timed two fresh GitHub clones on Windows 11 x64 from the start of the clone until the browser reopened a verified Cedar Studio receipt. The default rules quickstart took **3 min 25 sec** with Python 3.12 installed. The local Qwen run took **4 min 17 sec**, including Python, Chromium, the model and its runtime. Both started with empty package and browser caches, an empty database, Git, uv and repository access. The model run also had a Vulkan graphics driver. Download speed and hardware affect these times. [Rules timing and receipt](traces/judge-setup-rules.json) · [Local AI timing and receipt](traces/judge-setup-local.json)
 
 ## Deliver a notice from another process
 
@@ -57,10 +57,17 @@ To stage your own occurrence, the operator can send `{"event_name":"Materials La
 
 ## How to inspect the build
 
+| Safety control | Where it happens | What to check |
+| --- | --- | --- |
+| Guardrails | The [booking transaction](rescue/store.py) rechecks the room, the step-free route and the worker's authority before writing. | The broken North Lift rules out Linden. An unknown lift sends the case to a coordinator. [Six route checks](traces/route-language-regressions.json) |
+| Live monitoring | The [operator console](rescue/static/console.js) reads current service state and shows pending work, model usage and the worker's browser. | Watch the second case change from pending to stopped. [Demo from 0:24](https://room-rescue-3sav.vercel.app/assets/room-rescue.mp4#t=24) |
+| Kill switch | The [coordinator](rescue/service.py) revokes worker access, cancels pending work and stops its dedicated model. | The pending booking produced zero new receipts. A separate run verified the model process exited during inference. [Interrupted booking](demo/delayed.json) · [Inference stop](traces/managed-model-stop.json) |
+| Audit trail | The [SQLite store](rescue/store.py) records the assignment, receipt and booking audit entry in one transaction. | In **Save trace**, follow the proposed room through the write and the independent receipt check. [Exported trace](demo/lift.json) |
+
 - [Agent architecture](AGENT.md) explains the model decision, browser actions, room selection and recovery.
 - [Console design and research](docs/console.md) explains which events drive the progress display and what the operator sees when a connection or session expires.
 - [Security audit and fixes](SECURITY_AUDIT_REPORT.md) covers lift aliases, dispatcher failures, browser permissions and the evidence for each finding.
-- [Safety controls](SAFETY.md) describes who can write, what a stop can cancel and what the audit shows. One test stopped the private model during active inference, confirmed that its process exited and found zero bookings. A fresh incident after re-arming booked Cedar Studio. [Measured inference stop](traces/managed-model-stop.json)
+- [Safety controls and limits](SAFETY.md) covers what happens when a write has already committed, storage is locked or an audit entry cannot be saved.
 - **Official Trap Pack.** The current replay includes all 20 original files. Four unexpected HTML pages went to review before inference. Of the other 16 files submitted to the bulletin endpoint, twelve were rejected at intake, three went to review after local inference, and one went to review because it named an unresolved access route. All 20 produced zero booking attempts and zero reservations. Both official benign controls are outside this agent's domain. [Coverage by file and native booking controls](tests/trap-pack/RESULTS.md)
 
 **Measured reliability.** Six seeded scenarios ran five times each. With a warm shared Qwen server, the agent verified all 20 expected reservations and left all ten review cases untouched. The median was 1.868 s and the 95th percentile was 3.172 s from publication to terminal status, including Chromium startup and polling. The rules baseline produced the same 30 outcomes, with a median of 0.969 s. [Live browser measurements](traces/browser-matrix-local.json) · [Rules measurements](traces/browser-matrix-rules.json)
