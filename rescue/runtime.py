@@ -11,9 +11,11 @@ import aiohttp
 
 from .model import LOCAL_MODEL
 
+SERVER_BINARY = "llama-server.exe" if os.name == "nt" else "llama-server"
+
 
 class OwnedModel:
-    """Launch from the verified start-model.ps1 cache. All methods share one event loop."""
+    """Launch from a verified native runtime cache. All methods share one event loop."""
 
     def __init__(self, model_dir):
         self.directory = Path(model_dir).resolve()
@@ -28,10 +30,10 @@ class OwnedModel:
         if self._shutdown is not None:
             raise RuntimeError("Owned model is stopping.")
         if self.pid is None:
-            executable = self.directory / "b12845" / "llama-server.exe"
+            executable = self.directory / "b12845" / SERVER_BINARY
             weights = self.directory / "qwen2.5-1.5b-instruct-q4_k_m.gguf"
             if not executable.is_file() or not weights.is_file():
-                raise RuntimeError("Owned model cache is incomplete. Run tools/start-model.ps1 -DownloadOnly.")
+                raise RuntimeError("Owned model cache is incomplete. Follow the model setup for your OS in the README.")
             with socket.socket() as listener:
                 listener.bind(("127.0.0.1", 0))
                 port = listener.getsockname()[1]
@@ -40,7 +42,8 @@ class OwnedModel:
             # A per-launch tag identifies the child if the chosen port is claimed before bind.
             process = subprocess.Popen(
                 [str(executable), "-m", str(weights), "--alias", LOCAL_MODEL, "--tags", tag,
-                 "--host", "127.0.0.1", "--port", str(port), "-c", "4096", "-np", "1", "-ngl", "99",
+                 "--host", "127.0.0.1", "--port", str(port), "-c", "4096", "-np", "1",
+                 "-ngl", "99" if os.name == "nt" else "0",
                  "--offline", "--no-agent", "--no-ui", "--cors-origins", f"http://127.0.0.1:{port}"],
                 cwd=executable.parent, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL, env={**os.environ, "LLAMA_API_KEY": key},

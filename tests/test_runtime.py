@@ -25,7 +25,7 @@ class Child:
 
 
 async def test_stop_during_model_loading_cancels_pending_starts(tmp_path, monkeypatch):
-    binary = tmp_path / "b12845" / "llama-server.exe"
+    binary = tmp_path / "b12845" / runtime.SERVER_BINARY
     binary.parent.mkdir()
     binary.touch()
     (tmp_path / "qwen2.5-1.5b-instruct-q4_k_m.gguf").touch()
