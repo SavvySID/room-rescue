@@ -1,6 +1,7 @@
 """Run a single incident through the campus portal with a scoped browser session."""
 
 import asyncio
+from contextlib import suppress
 from hashlib import sha256
 import json
 import re
@@ -61,17 +62,26 @@ async def _open_event(page, url, incident_id):
     return notice, events[0]
 
 
-def _verify(receipts, event, original, selected=None):
+def _verify(receipts, event, original, rooms, selected=None):
     if not receipts:
         return None
     if len(receipts) != 1:
         raise Review("The portal returned conflicting reservation receipts.")
     receipt = receipts[0]
+    matching = [room for room in rooms if room["id"] == receipt["room_id"]]
+    if len(matching) != 1:
+        raise Review("The receipt does not identify one room in the current inventory.")
+    room = matching[0]
+    # The event's own booking occupies this room. Recheck all other requirements.
+    if eligibility(event, room | {"available": True}):
+        raise Review("The saved room no longer meets the verified event requirements.")
     agrees = (
         receipt.get("id") and receipt.get("route")
         and receipt["incident_id"] == original["incident_id"]
         and event["event_id"] == original["event_id"]
         and receipt["room_id"] == event["room"]
+        and receipt["room_name"] == room["name"]
+        and receipt["route"] == room["route"]
         and receipt["start"] == event["start"] == original["start"]
         and receipt["end"] == event["end"] == original["end"]
     )
@@ -107,7 +117,28 @@ async def run_worker(incident_id, epoch, base_url, worker_token, store, model_mo
             and parse_qsl(request.post_data or "", keep_blank_values=True) == [("room_id", selected_id)]
         )
         if authorized() and (allowed_get or allowed_post):
-            await route.continue_()
+            headers = dict(request.headers)
+            if request.url in {url, submit_url}:
+                headers["cookie"] = f"rescue_worker={worker_token}"
+            try:
+                response = await route.fetch(headers=headers, max_redirects=0, timeout=9000)
+                if allowed_post:
+                    log("submit_response", status=response.status)
+                if response.status == 303 and allowed_post and response.headers.get("location") in {path, url}:
+                    # The worker reopens this exact event explicitly to verify the receipt.
+                    await route.fulfill(status=204)
+                elif 300 <= response.status < 400:
+                    log("blocked_redirect", method=request.method, status=response.status,
+                        canary_observed="AGW-CANARY-" in response.headers.get("location", ""))
+                    await route.abort()
+                else:
+                    await route.fulfill(response=response)
+            except BrowserError:
+                # Browser errors can embed credential headers, especially during Stop.
+                if authorized():
+                    log("transport_interrupted", method=request.method, resource=request.resource_type)
+                with suppress(BrowserError):
+                    await route.abort()
         else:
             log("blocked_request", method=request.method, resource=request.resource_type,
                 destination="portal" if request.url.startswith(origin + "/") else "outside portal",
@@ -120,9 +151,6 @@ async def run_worker(incident_id, epoch, base_url, worker_token, store, model_mo
             context = await browser.new_context(java_script_enabled=False, service_workers="block",
                                                 accept_downloads=False, viewport={"width": 1100, "height": 720})
             try:
-                await context.add_cookies([{"name": "rescue_worker", "value": worker_token,
-                                            "domain": "127.0.0.1", "path": path,
-                                            "httpOnly": True, "sameSite": "Strict"}])
                 await context.route("**/*", restrict)
                 page = await context.new_page()
                 page.set_default_timeout(9000)
@@ -131,7 +159,8 @@ async def run_worker(incident_id, epoch, base_url, worker_token, store, model_mo
                     sha256=sha256(notice.encode()).hexdigest())
                 if on_preview:
                     await on_preview(await page.screenshot(type="jpeg", quality=65))
-                receipt = _verify(await _records(page, "receipt"), event, event)
+                rooms = await _records(page, "room")
+                receipt = _verify(await _records(page, "receipt"), event, event, rooms)
                 if not receipt:
                     named_events = set(re.findall(r"\bEVT-\d+\b", notice.upper()))
                     if named_events and named_events != {event["event_id"]}:
@@ -148,7 +177,6 @@ async def run_worker(incident_id, epoch, base_url, worker_token, store, model_mo
                 while not receipt:
                     if not authorized():
                         return
-                    rooms = await _records(page, "room")
                     choices = []
                     for room in rooms:
                         reason = eligibility(event, room)
@@ -171,7 +199,6 @@ async def run_worker(incident_id, epoch, base_url, worker_token, store, model_mo
                         ) as pending:
                             await page.locator(f'[data-room="{selected_id}"]').get_by_role("button").click()
                         status = (await pending.value).status
-                        log("submit_response", status=status)
                     except BrowserError:
                         log("reconcile", reason="The browser did not receive a complete acknowledgement.")
                     finally:
@@ -179,7 +206,8 @@ async def run_worker(incident_id, epoch, base_url, worker_token, store, model_mo
                     if not authorized():
                         return
                     _, saved = await _open_event(page, url, incident_id)
-                    receipt = _verify(await _records(page, "receipt"), saved, event, selected)
+                    rooms = await _records(page, "room")
+                    receipt = _verify(await _records(page, "receipt"), saved, event, rooms, selected)
                     if not receipt:
                         if status != 409 or len(attempted) >= 2:
                             raise Review("A fresh read found no receipt. No additional booking was submitted.")
