@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="See how Room Rescue reads a facilities bulletin, books a replacement classroom with a step-free route and verifies the reservation.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Room Rescue · Campus room relocation</title>
+  <link rel="icon" type="image/webp" href="assets/campus-model.webp">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <div class="shell mast-inner">
+      <a class="brand" href="#main" aria-label="Room Rescue home"><span class="brand-symbol" aria-hidden="true"></span>Room Rescue</a>
+      <nav aria-label="Main navigation">
+        <a href="#how-it-works">How it works</a>
+        <a href="#demo">Demo</a>
+        <a href="#faq">FAQ</a>
+        <!-- operator-desk -->
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="shell hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">Campus relocation agent</p>
+          <h1 id="hero-title">When a classroom closes</h1>
+          <p class="intro">Room Rescue finds a replacement that the class can reach, books it through the campus portal and checks the saved reservation.</p>
+          <a class="watch" href="#demo"><span class="play" aria-hidden="true"></span>Watch the 36-second demo</a>
+        </div>
+        <div class="hero-art"><img src="assets/campus-model.webp" width="960" height="640" alt=""></div>
+      </div>
+    </section>
+    <section class="example" aria-labelledby="example-title">
+      <div class="shell example-grid">
+        <h2 id="example-title">From the recorded run</h2>
+        <dl>
+          <div><dt>Original room</dt><dd>Orchid Hall</dd></div>
+          <div><dt>Replacement room</dt><dd>Cedar Studio</dd></div>
+          <div><dt>Step-free route</dt><dd>Level entrance from East Walk</dd></div>
+        </dl>
+      </div>
+    </section>
+    <section class="shell content-section split" id="how-it-works" aria-labelledby="how-title">
+      <div class="section-intro">
+        <h2 id="how-title">How it works</h2>
+        <p>A room closure starts the job. A reopened booking or a referral to a coordinator ends it.</p>
+      </div>
+      <ol class="process">
+        <li><h3>Read the closure notice</h3><p>A facilities bulletin arrives for a scheduled event. The agent reads the notice and checks the event’s closure record before making a change.</p></li>
+        <li><h3>Check who can reach the room</h3><p>The browser inspects availability, seats, equipment and step-free routes. In the demo, the closest room depends on the broken North Lift.</p></li>
+        <li><h3>Reserve a replacement</h3><p>The agent submits the booking form for an eligible room. The portal checks the event’s requirements and the reservation interval again before saving.</p></li>
+        <li><h3>Reopen the receipt</h3><p>The agent reads the reservation back from the portal and checks the room, event and time. The coordinator can see the receipt and the accessible entrance.</p></li>
+      </ol>
+    </section>
+    <section class="demo-band" id="demo" aria-labelledby="demo-title">
+      <div class="shell content-section demo-grid">
+        <div class="section-intro">
+          <h2 id="demo-title">Inside the relocation desk</h2>
+          <p>Watch one class move to Cedar Studio without an operator intervening. On the second case, the coordinator presses Stop while the reservation is still pending.</p>
+          <a class="film-link" href="assets/room-rescue.mp4">Open the muted video <span aria-hidden="true">↗</span></a>
+        </div>
+        <figure>
+          <video id="run-video" width="1440" height="1000" controls muted playsinline preload="none" poster="assets/console.png" aria-label="Room Rescue demonstration" aria-describedby="demo-caption">
+            <source src="assets/room-rescue.mp4" type="video/mp4">
+            <a href="assets/room-rescue.mp4">Open the demonstration video</a>
+          </video>
+          <figcaption id="demo-caption">Recorded in the campus sandbox. The first run verifies receipt <span class="receipt">RR-00001</span>. Stopping the second run leaves the total at one reservation.</figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="shell content-section split" id="faq" aria-labelledby="faq-title">
+      <div class="section-intro"><h2 id="faq-title">Frequently asked questions</h2></div>
+      <div class="questions">
+        <details><summary>Can I use this page to book a real classroom?</summary><p>This page lets anyone watch the recorded run. Authorized operators can use a separately running relocation desk to try the agent with synthetic campus records. Booking a real classroom would require an integration with that campus’s reservation system.</p></details>
+        <details><summary>What if a room has a lift but the lift is broken?</summary><p>The agent checks the route for the event time. If the only verified step-free route uses a lift named in the bulletin, it rules out that room. A replacement must have its own verified route. An unclear access report goes to a coordinator for review.</p></details>
+        <details><summary>What if there’s no suitable room?</summary><p>The case goes to review with the reason. If no eligible replacement was reserved, the original reservation stays in place. The desk shows whether a receipt exists so the coordinator can see what happened.</p></details>
+        <details><summary>Who can stop the agent?</summary><p>An authenticated operator can press Stop on the relocation desk. Stop blocks further bookings and cancels pending work. Reservations already saved stay on record. The operator can re-arm the service when it is ready for new notices.</p></details>
+        <details><summary>What’s the difference between saved and verified?</summary><p>Saved means the portal has written the reservation. Verified means the browser reopened the portal and matched its receipt to the intended event, room and time. A lost confirmation can be checked against the saved record.</p></details>
+        <details><summary>Which AI model does it use, and what does it cost?</summary><p>The recorded run uses Qwen2.5-1.5B through a local llama.cpp process. It requires no paid model API key. Hosting and hardware costs depend on where the agent runs. There is also a rules-based mode for testing the browser workflow.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer><div class="shell foot-inner"><span class="foot-name">Room Rescue</span><a href="#main">Back to top <span aria-hidden="true">↑</span></a></div></footer>
+</body>
+</html>

@@ -8,6 +8,14 @@ Open the MP4 from your checkout, or use the download control on its GitHub file 
 
 ![The relocation desk showing Cedar Studio, its level entrance, and the independently verified receipt](demo/console.png)
 
+## Host the website
+
+The public homepage explains the workflow, shows the muted demo and answers questions about step-free routes, human review, sandbox access and Stop. Open **How it works** or **FAQs** from the relocation desk to read it locally.
+
+**Public website only.** From the repository root, run `python -m tools.build_site`. Upload the contents of `dist/site/` to a static host. The export includes the page and its four assets. It works at a domain root or a subdirectory. To preview it on this computer, run `python -m http.server 8080 --bind 127.0.0.1 --directory dist/site` and open `http://127.0.0.1:8080/`. The FAQ and video work without JavaScript. [Cloudflare Pages direct-upload guide](https://developers.cloudflare.com/pages/get-started/direct-upload/)
+
+**Full site with a working agent.** Use the container setup for the public homepage and an authenticated operator desk at `/desk/`. It requires HTTPS at the hosting proxy, a persistent volume for bookings, and a single running application instance. The browser worker and the model listen on loopback. [Full hosting instructions](docs/hosting.md)
+
 ## Run the judge sandbox on Windows
 
 Using Ubuntu x86-64? Follow the [Linux CPU setup](docs/linux.md) for the same private model and Stop control.

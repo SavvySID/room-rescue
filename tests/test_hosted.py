@@ -1,0 +1,200 @@
+"""Exercise the public listener and its separate, real loopback browser worker."""
+import os
+import secrets
+import subprocess
+import sys
+import time
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+from urllib.error import URLError
+from urllib.parse import urlsplit
+
+import pytest
+from playwright.sync_api import expect, sync_playwright
+
+from rescue.hosted import public_origin
+from tools.build_site import build_site
+from tools.local_run import LocalRun
+
+
+class HostedRun(LocalRun):
+    def __init__(self, directory, internal_port):
+        super().__init__(directory)
+        self.token = secrets.token_urlsafe(32)
+        self.log_path = directory / "hosted.log"
+        self.site_dir = directory / "site"
+        build_site(self.site_dir)
+        self.env = {
+            **os.environ,
+            "ROOM_RESCUE_PUBLIC_ORIGIN": self.url,
+            "ROOM_RESCUE_OPERATOR_TOKEN": self.token,
+            "ROOM_RESCUE_BIND": "127.0.0.1",
+            "ROOM_RESCUE_INTERNAL_PORT": str(internal_port),
+            "ROOM_RESCUE_DATABASE": str(self.database),
+            "ROOM_RESCUE_SITE_DIR": str(self.site_dir),
+            "ROOM_RESCUE_MODEL": "rules",
+            "PORT": str(self.port),
+        }
+
+    def start(self):
+        with self.log_path.open("ab") as log:
+            self.process = subprocess.Popen(
+                [sys.executable, "-m", "rescue.hosted"], cwd=Path(__file__).resolve().parents[1],
+                env=self.env, stdout=log, stderr=subprocess.STDOUT,
+            )
+        try:
+            deadline = time.monotonic() + 20
+            while time.monotonic() < deadline:
+                if self.process.poll() is not None:
+                    raise RuntimeError(f"Hosted startup failed. Inspect {self.log_path}")
+                try:
+                    with self.client.open(self.url + "/healthz", timeout=1) as response:
+                        if response.status == 200:
+                            return
+                except URLError:
+                    pass
+                time.sleep(.1)
+            raise TimeoutError(f"Hosted startup timed out. Inspect {self.log_path}")
+        except BaseException:
+            self.stop()
+            raise
+
+
+@pytest.fixture
+def host(tmp_path, unused_tcp_port_factory):
+    with HostedRun(tmp_path, unused_tcp_port_factory()) as server:
+        yield server
+    assert server.token not in server.log_path.read_text("utf-8", errors="replace")
+
+
+def test_hosted_origin_accepts_https_and_confines_development_http_to_loopback():
+    assert public_origin("https://campus.example.test:443/", "0.0.0.0", 8080) == "https://campus.example.test"
+    assert public_origin("http://127.0.0.1:8080", "127.0.0.1", 8080) == "http://127.0.0.1:8080"
+    for origin, bind in (("http://campus.example.test:8080", "0.0.0.0"), ("http://127.0.0.1:8080", "0.0.0.0"),
+                         ("http://127.0.0.1:8081", "127.0.0.1"), ("https://campus.example.test/desk/", "0.0.0.0")):
+        with pytest.raises(ValueError):
+            public_origin(origin, bind, 8080)
+
+
+def test_visitors_can_read_the_guide_and_seek_the_muted_video(host):
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page(viewport={"width": 320, "height": 800}, java_script_enabled=False)
+            requests = []
+            page.on("request", lambda req: requests.append(urlsplit(req.url).netloc))
+            response = page.goto(host.url)
+            assert response.status == 200
+            assert "media-src 'self'" in response.headers["content-security-policy"]
+            assert host.token not in response.text()
+            expect(page.get_by_role("heading", name="How it works", exact=True)).to_be_visible()
+            expect(page.get_by_role("heading", name="Frequently asked questions", exact=True)).to_be_visible()
+            expect(page.locator("a[href='/desk/']")).to_be_visible()
+            for width in (320, 1440):
+                page.set_viewport_size({"width": width, "height": 800})
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            faq = page.locator("#faq details").first
+            faq.locator("summary").press("Enter")
+            assert faq.evaluate("d => d.open")
+            assert set(requests) == {urlsplit(host.url).netloc}
+
+            video = page.request.get(host.url + "/assets/room-rescue.mp4", headers={"Range": "bytes=0-15"})
+            assert video.status == 206 and video.headers["content-type"].split(";")[0] == "video/mp4"
+            assert video.headers["content-range"].startswith("bytes 0-15/")
+            with (host.site_dir / "assets" / "room-rescue.mp4").open("rb") as original:
+                assert video.body() == original.read(16)
+        finally:
+            browser.close()
+
+
+def test_static_bundle_is_self_contained_under_a_path_prefix(tmp_path):
+    site = tmp_path / "room-rescue"
+    build_site(site)
+    assert {p.relative_to(site).as_posix() for p in site.rglob("*") if p.is_file()} == {
+        "index.html", "assets/site.css", "assets/console.png", "assets/campus-model.webp", "assets/room-rescue.mp4",
+    }
+    handler = partial(SimpleHTTPRequestHandler, directory=str(tmp_path))
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        server_thread = Thread(target=server.serve_forever, daemon=True)
+        server_thread.start()
+        try:
+            with sync_playwright() as playwright:
+                browser = playwright.chromium.launch()
+                try:
+                    page = browser.new_page(java_script_enabled=False)
+                    prefix = f"http://127.0.0.1:{server.server_port}/room-rescue/"
+                    page.goto(prefix)
+                    assert page.locator("a[href='/desk/']").count() == 0
+                    links = page.locator("link[href], a[href], img[src], video, source").evaluate_all(
+                        "nodes => nodes.flatMap(n => [n.href, n.src, n.poster].filter(Boolean))"
+                    )
+                    assert links and all(url.startswith(prefix) for url in links)
+                    assert page.locator("video").count() == 1
+                    for url in set(url.split("#", 1)[0] for url in links):
+                        assert page.request.head(url).ok
+                finally:
+                    browser.close()
+        finally:
+            server.shutdown()
+            server_thread.join()
+
+
+def test_public_listener_exposes_only_the_intended_interfaces(host):
+    with sync_playwright() as playwright:
+        http = playwright.request.new_context(base_url=host.url)
+        try:
+            health = http.get("/healthz")
+            assert health.status == 200 and health.json() == {"status": "ok"}
+            for path in ("/api/state", "/api/incidents/1", "/api/preview"):
+                denied = http.get(path)
+                assert denied.status == 403
+                assert host.token not in denied.text() and "receipt_count" not in denied.text()
+            assert http.post("/api/stop", data={}).status == 403
+            for path in ("/portal/1", "/open/unissued", "/var/hosted.log", "/.env"):
+                assert http.get(path).status == 404
+            assert http.post("/portal/1/book", data={}).status == 404
+            operator = {"X-Operator-Token": host.token}
+            assert http.post("/api/events", data={}, headers={**operator, "Origin": "https://other.example.test"}).status == 403
+            assert http.get("/api/state", headers={**operator, "Host": "other.example.test"}).status == 403
+            assert host.api("/api/state")["incidents"] == []
+        finally:
+            http.dispose()
+
+
+def test_hosted_desk_books_verifies_and_preserves_stop_across_restart(host):
+    event = host.api("/api/events", {"scenario": "normal", "event_name": "Studio workshop"})
+    assert event["notice_url"] == host.url + f"/notices/{event['id']}"
+    issued = host.api(f"/api/events/{event['id']}/delivery", {})
+    assert issued["notice_url"] == event["notice_url"]
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page()
+            page.goto(host.url + "/desk/#operator=" + host.token)
+            expect(page.locator("#system-status")).to_have_text("Agent armed")
+            assert page.url == host.url + "/desk/"
+            page.reload()
+            expect(page.locator("#incident-title")).to_have_text("Studio workshop")
+            delivered = page.request.post(
+                issued["notice_url"], headers={"Authorization": "Bearer " + issued["delivery_token"]},
+                data={"notice": "Facilities confirms Orchid Hall is closed today. The North Elevator is out of service."},
+            )
+            assert delivered.status == 202
+            expect(page.locator("#verification-label")).to_have_text("Independently verified", timeout=30000)
+            saved = host.api(f"/api/incidents/{event['id']}")
+            assert saved["status"] == "confirmed" and saved["receipt"]["room_id"] == "CDR"
+            steps = [row["step"] for row in saved["logs"]]
+            assert steps.index("submit") < steps.index("booking.committed") < steps.index("verify")
+            page.get_by_role("button", name="Stop agent").click()
+            expect(page.locator("#system-status")).to_have_text("Agent stopped")
+            host.stop()
+            host.start()
+            assert host.api("/api/state")["operator_stopped"]
+            page.reload()
+            page.get_by_role("button", name="Re-arm agent").click()
+            expect(page.locator("#system-status")).to_have_text("Agent armed")
+            assert host.api("/api/state")["receipt_count"] == 1
+        finally:
+            browser.close()

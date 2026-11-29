@@ -10,23 +10,7 @@ From the repository root, paste this block into Bash. It checks both download di
   uv sync --frozen --python 3.12
   uv run playwright install --only-shell chromium
   cache="${XDG_CACHE_HOME:-$HOME/.cache}/room-rescue/models"
-  archive="llama-b12845-bin-ubuntu-x64.tar.gz"
-  weights="qwen2.5-1.5b-instruct-q4_k_m.gguf"
-  mkdir -p "$cache/b12845"
-  (
-    cd "$cache"
-    if [ ! -f "$archive" ]; then
-      curl -fL --retry 2 "https://github.com/ggml-org/llama.cpp/releases/download/b12845/$archive" -o "$archive.part"
-      mv "$archive.part" "$archive"
-    fi
-    if [ ! -f "$weights" ]; then
-      curl -fL --retry 2 "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/$weights" -o "$weights.part"
-      mv "$weights.part" "$weights"
-    fi
-    printf '%s  %s\n' aa5efce2c045895d4df5ce053874aaffe2e3bbba93e75d0f8ba4306b87fcaffe "$archive" | sha256sum -c -
-    printf '%s  %s\n' 6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e "$weights" | sha256sum -c -
-    tar -xzf "$archive" --strip-components=1 -C b12845
-  )
+  sh tools/prepare-model-linux.sh "$cache"
   uv run python -m rescue --model-dir "$cache"
 )
 ```

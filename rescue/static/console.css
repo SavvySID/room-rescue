@@ -71,6 +71,8 @@ h2 { font-size: clamp(21px, 1.65vw, 26px); font-weight: 600; line-height: 1.18; 
 .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; padding: clamp(24px, 2.7vw, 42px) 0 23px; }
 .eyebrow { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
 .page-head h1 { margin-top: 4px; }
+.desk-guide { display: flex; gap: 18px; margin-top: 6px; }
+.desk-guide a { display: inline-flex; align-items: center; min-height: 30px; color: var(--blue); font-size: 14px; text-underline-offset: 3px; }
 .head-tools { display: flex; align-items: end; gap: 20px; }
 .model-foot { border-left: 2px solid var(--line); padding-left: 12px; font-size: 13px; }
 .model-foot strong { display: block; font-weight: 600; }

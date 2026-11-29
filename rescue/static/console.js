@@ -6,7 +6,7 @@ let operator = sessionStorage.getItem("room-rescue-operator");
   const bootstrap = location.hash.match(/^#operator=([\w-]+)$/) || location.pathname.match(/^\/open\/([\w-]+)$/);
   if (bootstrap) {
     operator = bootstrap[1];
-    history.replaceState(null, "", "/");
+    history.replaceState(null, "", location.pathname === "/desk/" ? "/desk/" : "/");
     sessionStorage.setItem("room-rescue-operator", operator);
   }
 }
@@ -39,7 +39,7 @@ let previewRequest = "";
 let previewController = null;
 let previewBlob = "";
 let previewCase = null;
-const signInMessage = "Open the private operator link printed in the local Room Rescue terminal.";
+const signInMessage = "Open your private Room Rescue operator link to sign in.";
 const staleMessage = "Live updates interrupted. Displayed case details are from the last successful update.";
 
 function element(tag, content, className) {

@@ -1,0 +1,70 @@
+# Host Room Rescue
+
+The public site explains the workflow, answers common questions and plays the recorded demonstration. A static host can serve it by itself. To run new bookings and use the operator desk, deploy the Linux service on a persistent host.
+
+## Public website on a static host
+
+From the repository root, run the following with Python 3.12 or newer.
+
+```sh
+python -m tools.build_site
+```
+
+Upload the contents of `dist/site/`, with `index.html` at the publish root. For a Git-connected static host, use that same command as the build command and `dist/site` as the publish directory. On systems that name the interpreter `python3`, use `python3 -m tools.build_site`. The export contains five public files, including the MP4 and its poster. It works at a domain root or a path prefix. It needs no API key, worker, database or JavaScript. Publish ordinary static files with their correct MIME types and support byte-range requests for seeking in the video.
+
+## Website and live agent on a Linux host
+
+Use a Linux x86-64 host with Docker, a persistent local disk and a TLS reverse proxy. The native model runs on CPU. A host with 8 GiB available to the Linux environment is a practical starting point for the managed model and Chromium. The host also needs storage for the image, browser, approximately 1.12 GB of model weights, runtime and growing booking history. Keep one service replica per database. The service holds an exclusive ownership lock while processing the queue.
+
+**1. Build the image and prepare the model.** Run these commands from the checkout on the deployment host. Choose a model-cache directory owned by the deployer and readable by UID 10001. The preparation script verifies both pinned downloads before extracting the native runtime. The service mounts the cache read-only.
+
+```sh
+docker build --platform linux/amd64 -t room-rescue:hosted .
+model_cache="$HOME/.cache/room-rescue/models"
+sh tools/prepare-model-linux.sh "$model_cache"
+```
+
+**2. Set the public address and operator secret.** Replace the example domain with your own. The secret grants control over every case in this single-operator sandbox. Save it in the host's secret manager or create the protected local environment file below. Reusing the file preserves operator and event-delivery credentials across restarts.
+
+```sh
+public_origin=https://rooms.example.org
+secret_file="$HOME/.config/room-rescue/host.env"
+install -d -m 700 "$(dirname "$secret_file")"
+if [ ! -f "$secret_file" ]; then
+  (umask 077 && python3 -c 'import secrets; print("ROOM_RESCUE_OPERATOR_TOKEN="+secrets.token_urlsafe(32))' > "$secret_file")
+fi
+```
+
+**3. Start the service.** This creates the named SQLite volume on first use. The host port is bound to loopback for the reverse proxy. Chromium reaches the worker portal on a separate loopback port inside the container.
+
+```sh
+docker run -d --name room-rescue --restart unless-stopped --init --shm-size=256m \
+  -p 127.0.0.1:8080:8080 \
+  --env-file "$secret_file" -e ROOM_RESCUE_PUBLIC_ORIGIN="$public_origin" \
+  --mount type=volume,source=room-rescue-data,target=/data \
+  --mount "type=bind,source=$model_cache,target=/opt/room-rescue-model,readonly" \
+  room-rescue:hosted
+```
+
+For the explicit rules walkthrough, skip model preparation, omit the cache mount and supply `-e ROOM_RESCUE_MODEL=rules`. This runs real Chromium and booking writes with a deterministic notice classifier. The full local-model configuration requires the model cache and reports missing files at startup.
+
+**4. Connect HTTPS.** Point your domain’s DNS at the proxy. For example, on a host running Caddy, use this site block with the same domain you set in `ROOM_RESCUE_PUBLIC_ORIGIN`. Caddy terminates TLS and passes the original Host header to the loopback backend. [Caddy reverse-proxy quick start](https://caddyserver.com/docs/quick-starts/reverse-proxy)
+
+```caddyfile
+rooms.example.org {
+    reverse_proxy 127.0.0.1:8080
+}
+```
+
+On a managed container platform, use its HTTPS endpoint and the same exact public origin, supply the secret through its secret manager, and attach a persistent disk at `/data` writable by UID 10001. The service accepts the `PORT` assigned by the platform. A custom HTTP readiness probe should request `/healthz` with the public Host header. The bundled Docker health check does this automatically. The health response describes dispatcher availability. Starting and testing the model happens on the first real case.
+
+## Check the deployment
+
+1. Open the domain in a fresh browser. Expand an FAQ and play the video. The public homepage and media are available without credentials.
+2. Visit `/healthz` through the public domain. A running dispatcher returns HTTP 200 and `{"status":"ok"}`. A 403 usually means the proxy sent a different Host or the configured origin differs from the browser’s address.
+3. Build your private desk link in your password manager using `https://YOUR-DOMAIN/desk/#operator=YOUR_PRIVATE_TOKEN`. Use the token from the protected environment file or secret manager. The browser removes the fragment from its address bar after importing it for the tab. Never include this private link in public documentation or share it with visitors.
+4. In the desk, select **Lift outage** and publish a sandbox closure. Confirm **Cedar Studio**, the reopened receipt and the recorded step-free route. Use **Stop agent** to leave dispatch disarmed if the walkthrough is finished.
+
+For an update, run `docker stop -t 30 room-rescue` before replacing the container with the same secret and volumes. Keep periodic backups of `/data`. An offline volume backup after shutdown captures the SQLite database and any pending Stop marker together. Removing the volume discards the saved reservations. Operator secret rotation requires issuing a fresh operator link and fresh credentials for outstanding bulletin deliveries. [Docker volumes](https://docs.docker.com/engine/storage/volumes/)
+
+**Deployment rehearsal.** The `room-rescue:hosted` image ran as UID 10001 on Linux amd64 behind Caddy with a temporary, locally trusted TLS certificate. The public page and video byte ranges loaded over HTTPS. Chromium and the pinned local model processed a facilities bulletin, saved Cedar Studio and independently reopened its receipt. A replacement container recovered both the receipt and the operator’s Stop from the same SQLite volume. The image’s health check passed. These checks exercised a local HTTPS deployment.

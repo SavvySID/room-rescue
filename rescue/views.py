@@ -46,7 +46,9 @@ def dashboard():
         <button id="arm" class="secondary" type="button" hidden disabled>Re-arm agent</button></div>
       </div></div></header>
     <main id="main" class="frame">
-      <div class="page-head"><h1>Relocation desk</h1>
+      <div class="page-head"><div><h1>Relocation desk</h1>
+        <nav class="desk-guide" aria-label="Room Rescue guide"><a href="/about/#how-it-works">How it works</a>
+          <a href="/about/#faq">FAQs</a></nav></div>
         <div class="head-tools"><div class="model-foot"><span class="field-label">Inference</span><strong id="model-name">—</strong></div>
         <a class="notice-jump" href="#notice-heading">Publish a notice</a></div></div>
       <div id="feedback" role="status"></div>

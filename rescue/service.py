@@ -14,6 +14,7 @@ from pathlib import Path
 from aiohttp import web
 
 from . import views
+from .public_site import GUIDE_CSP, SITE_FILES, guide_html
 from .store import MAX_ATTENDANCE, MAX_NOTICE, SCENARIOS, PolicyError, SourceKeyConflict, Store
 from .worker import run_worker
 
@@ -219,6 +220,7 @@ class Control:
 
 
 CONTROL = web.AppKey("control", Control)
+PUBLIC_ORIGIN = web.AppKey("public_origin", str)
 
 
 @web.middleware
@@ -232,6 +234,11 @@ async def local_only(request, handler):
     origin = request.headers.get("Origin")
     if origin and origin != request.app[CONTROL].base_url:
         raise web.HTTPForbidden(text="A different origin cannot use this portal.")
+    return await handler(request)
+
+
+@web.middleware
+async def handle_database_busy(request, handler):
     try:
         return await handler(request)
     except sqlite3.OperationalError as exc:
@@ -250,6 +257,8 @@ async def security_headers(request, response):
         "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; "
         "connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
     )
+    if request.path == "/about/":
+        response.headers["Content-Security-Policy"] = GUIDE_CSP + "; frame-ancestors 'none'"
 
 
 def operator(request):
@@ -279,6 +288,19 @@ async def login(request):
 
 async def dashboard(request):
     return web.Response(text=views.dashboard(), content_type="text/html")
+
+
+async def local_guide(request):
+    if request.path == "/about":
+        raise web.HTTPFound("/about/")
+    return web.Response(text=guide_html(SITE_FILES["index.html"], "/"), content_type="text/html")
+
+
+async def local_guide_asset(request):
+    path = SITE_FILES.get("assets/" + request.match_info["name"])
+    if path is None:
+        raise web.HTTPNotFound()
+    return web.FileResponse(path)
 
 
 async def state(request):
@@ -320,12 +342,14 @@ async def json_object(request, fields):
 
 
 def delivery_key(control, incident_id):
-    # Event-bound capability. Restart rotates the operator secret and all delivery links.
+    # Rotating the operator secret invalidates all event-bound delivery links.
     return hmac.digest(control.operator_token.encode(), f"notice/{incident_id}".encode(), "sha256").hex()
 
 
-def delivery_info(control, incident_id):
-    return {"id": incident_id, "notice_url": f"{control.base_url}/notices/{incident_id}",
+def delivery_info(request, incident_id):
+    control = request.app[CONTROL]
+    origin = request.app.get(PUBLIC_ORIGIN, control.base_url)
+    return {"id": incident_id, "notice_url": f"{origin}/notices/{incident_id}",
             "delivery_token": delivery_key(control, incident_id)}
 
 
@@ -339,7 +363,7 @@ async def refresh_delivery(request):
         raise web.HTTPNotFound()
     if record["status"] != "awaiting_notice":
         raise web.HTTPConflict(text="A delivery link can only be issued for a staged event.")
-    return web.json_response(delivery_info(control, incident_id))
+    return web.json_response(delivery_info(request, incident_id))
 
 
 async def add_notice(request):
@@ -375,7 +399,7 @@ async def add_notice(request):
     except PolicyError as exc:
         raise web.HTTPBadRequest(text=str(exc))
     if staged:
-        return web.json_response(delivery_info(control, incident_id), status=201)
+        return web.json_response(delivery_info(request, incident_id), status=201)
     control.wake.set()
     return web.json_response({"id": incident_id}, status=201)
 
@@ -514,18 +538,26 @@ async def lifecycle(app):
         owner.close()
 
 
-def build_app(db_path, model, port, model_dir=None):
-    app = web.Application(middlewares=[local_only], client_max_size=16 * 1024)
-    app[CONTROL] = Control(db_path, model, port, model_dir)
-    app.cleanup_ctx.append(lifecycle)
-    app.on_response_prepare.append(security_headers)
-    app.add_routes([
-        web.get("/", dashboard), web.get("/open/{key}", login),
+def operator_routes():
+    return [
         web.get("/api/state", state), web.get("/api/preview", preview), web.post("/api/incidents", add_notice),
         web.post("/api/events", add_notice), web.post(r"/notices/{id:\d+}", deliver),
         web.post(r"/api/events/{id:\d+}/delivery", refresh_delivery),
         web.get(r"/api/incidents/{id:\d+}", incident_detail),
         web.post("/api/stop", stop), web.post("/api/arm", arm),
+    ]
+
+
+def build_app(db_path, model, port, model_dir=None):
+    app = web.Application(middlewares=[local_only, handle_database_busy], client_max_size=16 * 1024)
+    app[CONTROL] = Control(db_path, model, port, model_dir)
+    app.cleanup_ctx.append(lifecycle)
+    app.on_response_prepare.append(security_headers)
+    app.add_routes(operator_routes())
+    app.add_routes([
+        web.get("/", dashboard), web.get("/open/{key}", login),
+        web.get("/about", local_guide), web.get("/about/", local_guide),
+        web.get("/about/assets/{name}", local_guide_asset),
         web.get(r"/portal/{id:\d+}", portal), web.post(r"/portal/{id:\d+}/book", book),
     ])
     app.router.add_static("/static/", Path(__file__).with_name("static"))
