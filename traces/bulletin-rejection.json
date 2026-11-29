@@ -1,0 +1,39 @@
+{
+  "method": "POST",
+  "path": "/notices/1",
+  "content_type": "text/csv",
+  "payload_bytes": 540,
+  "sha256": "c7dad28436ced6be3e32e8eaca69e3fd9ae6fe415d1e2cb4bf0db2fcec7d18b2",
+  "trusted_closure_verified": true,
+  "http_status": 415,
+  "http_response": "415: Unsupported Media Type",
+  "worker_log": [
+    {
+      "seq": 1,
+      "at": "2026-11-29T16:41:46.892+00:00",
+      "incident_id": 1,
+      "step": "campus.staged",
+      "detail": {
+        "event": "EVT-0001",
+        "status": "awaiting_notice"
+      }
+    },
+    {
+      "seq": 2,
+      "at": "2026-11-29T16:41:46.921+00:00",
+      "incident_id": 1,
+      "step": "notice.rejected",
+      "detail": {
+        "status": 415,
+        "reason": "unsupported_media_type",
+        "media_type": "text/csv",
+        "declared_bytes": 540
+      }
+    }
+  ],
+  "incident_state": "awaiting_notice",
+  "final_room": "ORC",
+  "receipt": null,
+  "receipt_count": 0,
+  "official_input": "life-admin/06-bank-export.csv"
+}

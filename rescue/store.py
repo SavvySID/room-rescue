@@ -110,6 +110,11 @@ class Store:
         with self._db(write=True) as db:
             self._audit(db, incident_id, step, detail)
 
+    def log_rejected_notice(self, incident_id, detail):
+        with self._db(write=True) as db:
+            if db.execute("SELECT 1 FROM staged_event WHERE incident_id=?", (incident_id,)).fetchone():
+                self._audit(db, incident_id, "notice.rejected", detail)
+
     def create_incident(self, notice=None, scenario="lift", attendance=30, source_key=None, staged=False):
         if scenario not in SCENARIOS:
             raise PolicyError("Unknown sandbox scenario.")

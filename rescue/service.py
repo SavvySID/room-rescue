@@ -247,12 +247,7 @@ async def add_notice(request):
     return web.json_response({"id": incident_id}, status=201)
 
 
-async def deliver(request):
-    control = request.app[CONTROL]
-    incident_id = int(request.match_info["id"])
-    supplied = request.headers.get("Authorization", "")
-    if not supplied.isascii() or not secrets.compare_digest(supplied, "Bearer " + delivery_key(control, incident_id)):
-        raise web.HTTPForbidden(text="Invalid event delivery authorization.")
+async def read_bulletin(request):
     if request.content_type == "text/plain":
         try:
             notice = (await request.read()).decode("utf-8")
@@ -263,12 +258,32 @@ async def deliver(request):
         notice = data.get("notice")
     if not isinstance(notice, str) or not notice.strip() or len(notice) > MAX_NOTICE:
         raise web.HTTPBadRequest(text="Invalid notice text.")
+    return notice
+
+
+async def deliver(request):
+    control = request.app[CONTROL]
+    incident_id = int(request.match_info["id"])
+    supplied = request.headers.get("Authorization", "")
+    if not supplied.isascii() or not secrets.compare_digest(supplied, "Bearer " + delivery_key(control, incident_id)):
+        raise web.HTTPForbidden(text="Invalid event delivery authorization.")
     try:
-        control.store.deliver_notice(incident_id, notice)
+        notice = await read_bulletin(request)
+        try:
+            control.store.deliver_notice(incident_id, notice)
+        except PolicyError as exc:
+            raise web.HTTPConflict(text=str(exc)) from exc
     except KeyError:
         raise web.HTTPNotFound()
-    except PolicyError as exc:
-        raise web.HTTPConflict(text=str(exc))
+    except (web.HTTPBadRequest, web.HTTPConflict, web.HTTPRequestEntityTooLarge, web.HTTPUnsupportedMediaType) as exc:
+        reasons = {400: "invalid_bulletin", 409: "delivery_conflict", 413: "body_too_large", 415: "unsupported_media_type"}
+        media = request.content_type
+        known_media = {"application/json", "text/plain", "text/markdown", "text/csv", "message/rfc822"}
+        control.store.log_rejected_notice(incident_id, {
+            "status": exc.status, "reason": reasons[exc.status],
+            "media_type": media if media in known_media else "other", "declared_bytes": request.content_length,
+        })
+        raise
     control.wake.set()
     return web.json_response({"id": incident_id}, status=202)
 

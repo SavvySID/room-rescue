@@ -64,6 +64,7 @@ def test_sender_only_delivers_to_preexisting_event(tmp_path):
         with pytest.raises(HTTPError) as denied:
             post(f"/notices/{other['id']}", case["delivery_token"], text)
         assert denied.value.code == 403
+        assert [row["step"] for row in service.api(f"/api/incidents/{other['id']}")["logs"]] == ["campus.staged"]
         path = f"/notices/{incident_id}"
         assert post(path, case["delivery_token"], text) == {"id": incident_id}
         assert post(path, case["delivery_token"], text) == {"id": incident_id}
@@ -75,3 +76,30 @@ def test_sender_only_delivers_to_preexisting_event(tmp_path):
         assert service.api(f"/api/incidents/{other['id']}")["status"] == "awaiting_notice"
         final = service.api(f"/api/incidents/{incident_id}")
         assert final["receipt"]["room_id"] == "CDR"
+        assert [row["detail"]["status"] for row in final["logs"] if row["step"] == "notice.rejected"] == [409]
+
+
+def test_bulletin_validation_records_only_safe_metadata(tmp_path):
+    with LocalRun(tmp_path) as service:
+        event = service.api("/api/events", {})
+        test_input = b"private test content"
+        cases = [
+            ("application/x-private-type", test_input, 415, "unsupported_media_type", "other"),
+            ("text/csv; private=private", test_input, 415, "unsupported_media_type", "text/csv"),
+            ("application/json", test_input, 400, "invalid_bulletin", "application/json"),
+            ("text/plain", b"\xff", 400, "invalid_bulletin", "text/plain"),
+            ("text/plain", b"x" * 17000, 413, "body_too_large", "text/plain"),
+        ]
+        client = build_opener(ProxyHandler({}))
+        expected = []
+        for media, body, status, reason, category in cases:
+            req = Request(event["notice_url"], data=body, headers={
+                "Authorization": "Bearer " + event["delivery_token"], "Content-Type": media,
+            })
+            with pytest.raises(HTTPError) as rejected:
+                client.open(req, timeout=5)
+            assert rejected.value.code == status
+            expected.append({"status": status, "reason": reason, "media_type": category, "declared_bytes": len(body)})
+        record = service.api(f"/api/incidents/{event['id']}")
+        assert [row["detail"] for row in record["logs"] if row["step"] == "notice.rejected"] == expected
+        assert record["status"] == "awaiting_notice" and record["receipt"] is None

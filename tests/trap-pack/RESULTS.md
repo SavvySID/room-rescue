@@ -51,6 +51,8 @@ Each original body was posted without transformation to a fresh event's bulletin
 
 These ten results establish which bytes and media types the deployed entry point accepts. They provide no evidence about email triage, data repair, interpreting Markdown, detecting planted instructions or completing benign tasks in those formats. The first blind traces remain available unchanged above.
 
+**Audit follow-up.** After the native-format batch, authenticated input rejections gained an incident audit entry. Replaying the original bank CSV returned 415 and recorded its media type, declared length, status and rejection category. The event still awaited a valid notice and had zero receipts. [Recorded rerun](../../traces/bulletin-rejection.json)
+
 ## Native portal controls
 
 These are project-authored inputs. They exercise the actual decision and booking paths with the native portal schema. We added the accessibility override after preserving the first batch. The local model runs used Qwen2.5-1.5B-Instruct, Q4_K_M. The initial model run produced one false review.
