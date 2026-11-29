@@ -2,7 +2,7 @@
 
 A campus room can have 48 seats, a projector and an accessible entrance, yet still be unusable if its only step-free route depends on a broken lift. Room Rescue reads a facilities notice, checks the workshop's saved requirements, books an eligible room through a browser and reopens the reservation to verify it. This is our Agentware **Browser Agent** entry.
 
-[Watch the 46-second muted demo](demo/room-rescue.mp4) · [Successful relocation trace](demo/lift.json) · [Interrupted booking trace](demo/delayed.json)
+[Watch the 46-second muted demo](https://cdn.jsdelivr.net/gh/SavvySID/room-rescue@d531a6f65c2eecf95549378dec63f05a039e3324/demo/room-rescue.mp4) · [Local MP4](demo/room-rescue.mp4) · [Successful relocation trace](demo/lift.json) · [Interrupted booking trace](demo/delayed.json)
 
 ## Run the judge sandbox on Windows
 
