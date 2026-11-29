@@ -24,12 +24,14 @@ A temporary PC-hosted demo can use a Cloudflare Quick Tunnel pointing at a dedic
 
 ## Website and live agent on a Linux host
 
-Use a Linux x86-64 host with Docker, a persistent local disk and a TLS reverse proxy. The native model runs on CPU. A host with 8 GiB available to the Linux environment is a practical starting point for the managed model and Chromium. The host also needs storage for the image, browser, approximately 1.12 GB of model weights, runtime and growing booking history. Keep one service replica per database. The service holds an exclusive ownership lock while processing the queue.
+Use a Linux x86-64 or Arm64 host with Docker, a persistent local disk and a TLS reverse proxy. The native model runs on CPU. A host with 8 GiB available to the Linux environment is a practical starting point for the managed model and Chromium. The host also needs storage for the image, browser, approximately 1.12 GB of model weights, runtime and growing booking history. Keep one service replica per database. The service holds an exclusive ownership lock while processing the queue.
+
+**Oracle Always Free.** In the tenancy's home region, choose an Always Free eligible Ubuntu Arm64 image and the `VM.Standard.A1.Flex` shape. One VM with 2 OCPUs, 12 GB RAM and a 50 GB boot volume fits the published free limits if that allowance is unused. Check existing allocations and capacity before creating the VM. Store the database on the persistent disk and keep backups. Oracle may reclaim idle Always Free instances. [Oracle Always Free resource limits](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)
 
 **1. Build the image and prepare the model.** Run these commands from the checkout on the deployment host. Choose a model-cache directory owned by the deployer and readable by UID 10001. The preparation script verifies both pinned downloads before extracting the native runtime. The service mounts the cache read-only.
 
 ```sh
-docker build --platform linux/amd64 -t room-rescue:hosted .
+docker build -t room-rescue:hosted .
 model_cache="$HOME/.cache/room-rescue/models"
 sh tools/prepare-model-linux.sh "$model_cache"
 ```

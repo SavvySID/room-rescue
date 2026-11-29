@@ -18,7 +18,7 @@ The public homepage explains the workflow, shows the muted demo and answers ques
 
 ## Run the judge sandbox on Windows
 
-Using Ubuntu x86-64? Follow the [Linux CPU setup](docs/linux.md) for the same private model and Stop control.
+On Ubuntu, follow the [Linux CPU setup](docs/linux.md) for the same private model and Stop control.
 
 From the repository root, paste the following block into PowerShell on Windows x64 with uv installed. It installs the browser and local model, then starts Room Rescue. The first setup needs internet access, including a 1.12 GB model download and a 39 MB runtime. No API account is needed. [Install uv](https://docs.astral.sh/uv/getting-started/installation/) · [Hardware and model details](docs/model.md)
 

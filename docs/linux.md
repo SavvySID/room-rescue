@@ -1,6 +1,6 @@
-# Run the judge sandbox on Ubuntu x86-64
+# Run the judge sandbox on Ubuntu
 
-Room Rescue can run its private inference process on a Linux CPU. You need Git, uv, curl, tar, sha256sum and the system libraries for Chromium Headless Shell. The model is 1.12 GB and the CPU runtime archive is 23.6 MB. [Install uv](https://docs.astral.sh/uv/getting-started/installation/) · [Playwright Linux prerequisites](https://playwright.dev/python/docs/browsers#install-system-dependencies)
+Room Rescue can run its private inference process on an x86-64 or Arm64 Linux CPU. The setup script selects the pinned runtime for the host architecture. Both use the same 1.12 GB model. You need Git, uv, curl, tar, sha256sum and the system libraries for Chromium Headless Shell. [Install uv](https://docs.astral.sh/uv/getting-started/installation/) · [Playwright Linux prerequisites](https://playwright.dev/python/docs/browsers#install-system-dependencies)
 
 From the repository root, paste this block into Bash. It checks both download digests before extracting or starting the model. Keep the cache on a Linux filesystem so the archive's shared-library symlinks work.
 
