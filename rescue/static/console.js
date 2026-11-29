@@ -218,6 +218,10 @@ function showStopEvidence(state) {
   }
   const stop = state.logs.findLast((entry) => entry.step === "operator.stop");
   const cleanup = stop && state.logs.findLast((entry) => entry.seq > stop.seq && entry.step === "operator.cleanup");
+  if (cleanup?.detail.recovered_marker) {
+    panel.textContent = "Recovered Stop after restart. Original Stop timing and prior inference process exit are unverified.";
+    return;
+  }
   const writeMs = cleanup?.detail.write_barrier_ms ?? state.stop_write_ms;
   const parts = ["Stop engaged"];
   if (writeMs != null) parts.push("Writes blocked in " + Math.round(writeMs) + " ms");

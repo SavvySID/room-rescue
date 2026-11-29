@@ -74,3 +74,19 @@ async def test_locked_stop_shows_retry_then_durable_disarm(tmp_path):
                 await expect(page.get_by_role("button", name="Re-arm agent")).to_be_enabled()
             finally:
                 await browser.close()
+
+
+async def test_console_identifies_unverified_prior_stop_after_restart(tmp_path):
+    (tmp_path / "bookings.sqlite.stop-pending").touch()
+    with LocalRun(tmp_path) as service:
+        async with async_playwright() as playwright:
+            browser = await playwright.chromium.launch()
+            try:
+                page = await browser.new_page()
+                await page.goto(service.login_url)
+                await expect(page.locator("#system-status")).to_have_text("Agent stopped")
+                await expect(page.locator("#stop-evidence")).to_have_text(
+                    "Recovered Stop after restart. Original Stop timing and prior inference process exit are unverified."
+                )
+            finally:
+                await browser.close()
