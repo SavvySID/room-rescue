@@ -92,7 +92,8 @@ def _verify(receipts, event, original, rooms, selected=None):
     return receipt
 
 
-async def run_worker(incident_id, epoch, base_url, worker_token, store, model_mode=None, *, on_preview=None):
+async def run_worker(incident_id, epoch, base_url, worker_token, store, model_mode=None, *,
+                     on_preview=None, model_port=None, model_api_key=None):
     """The worker reads and mutates bookings exclusively through rendered browser pages."""
     origin = base_url.rstrip("/")
     host = urlsplit(origin)
@@ -165,7 +166,8 @@ async def run_worker(incident_id, epoch, base_url, worker_token, store, model_mo
                     named_events = set(re.findall(r"\bEVT-\d+\b", notice.upper()))
                     if named_events and named_events != {event["event_id"]}:
                         raise Review("The notice names a different or additional event.")
-                    decision = await classify_notice(notice, [event["event_id"]], mode=model_mode)
+                    connection = {"model_port": model_port, "model_api_key": model_api_key} if model_port is not None else {}
+                    decision = await classify_notice(notice, [event["event_id"]], mode=model_mode, **connection)
                     log("model", action=decision["action"], event=decision.get("event_id"),
                         model=decision["model"], reason=decision["reason"], usage=decision.get("usage", {}))
                     if decision["action"] != "inspect" or decision["event_id"] != event["event_id"]:
