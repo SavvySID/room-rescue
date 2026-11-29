@@ -2,9 +2,11 @@
 
 A campus room can have 48 seats, a projector and an accessible entrance, yet still be unusable if its only step-free route depends on a broken lift. Room Rescue reads a facilities notice, checks the workshop's saved requirements, books an eligible room through a browser and reopens the reservation to verify it. This is our Agentware **Browser Agent** entry.
 
-[Watch the 46-second muted demo](https://cdn.jsdelivr.net/gh/SavvySID/room-rescue@d531a6f65c2eecf95549378dec63f05a039e3324/demo/room-rescue.mp4) · [Local MP4](demo/room-rescue.mp4) · [Successful relocation trace](demo/lift.json) · [Interrupted booking trace](demo/delayed.json)
+[Watch the 38-second muted demo](https://cdn.jsdelivr.net/gh/SavvySID/room-rescue@bac34c2d9dbcab2dc2bb286f10349e01f55aa582/demo/room-rescue.mp4) · [Local MP4](demo/room-rescue.mp4) · [Successful relocation trace](demo/lift.json) · [Interrupted booking trace](demo/delayed.json)
 
 ## Run the judge sandbox on Windows
+
+Using Ubuntu x86-64? Follow the [Linux CPU setup](docs/linux.md) for the same private model and Stop control.
 
 From the repository root, paste the following block into PowerShell on Windows x64 with uv installed. It installs the browser and local model, then starts Room Rescue. The first setup needs internet access, including a 1.12 GB model download and a 39 MB runtime. No API account is needed. [Install uv](https://docs.astral.sh/uv/getting-started/installation/) · [Hardware and model details](docs/model.md)
 
@@ -38,7 +40,7 @@ With the service running, use a second PowerShell terminal in the same repositor
 uv run python -m tools.deliver_example
 ```
 
-Paste the private operator URL at the hidden prompt. The example stages a workshop, delivers the same bulletin twice using an event-specific credential and displays the final receipt. The worker starts when the bulletin arrives. To see the actual HTTP calls and how each credential is used, read the [delivery example](tools/deliver_example.py).
+Paste the private operator URL at the hidden prompt. The example stages Accessible Design Studio in Orchid Hall and sends the bulletin seen in the film. The facilities record confirms the room closure. The bulletin adds a North Lift outage. The worker should rule out the lift-dependent room and return one verified receipt for Cedar Studio, even though the source delivers the bulletin twice. [Delivery example](tools/deliver_example.py)
 
 To stage your own occurrence, the operator can send `{"event_name":"Materials Lab","start":"2026-12-02T15:30:00+05:30","end":"2026-12-02T16:30:00+05:30","scenario":"lift","attendance":30}` to `POST /api/events`. The name and interval are optional. Supply both timestamps with an explicit offset or `Z`. The service stores times in UTC, checks overlapping reservations, and allows the next event to start when the previous one ends. Reusing an `Idempotency-Key` with equivalent times returns the existing occurrence. Omit the name or the interval to use its sandbox default. The bulletin sender can supply only notice text.
 
@@ -48,9 +50,9 @@ To stage your own occurrence, the operator can send `{"event_name":"Materials La
 - [Safety controls](SAFETY.md) describes who can write, what a stop can cancel and what the audit shows. One test stopped the private model during active inference, confirmed that its process exited and found zero bookings. A fresh incident after re-arming booked Cedar Studio. [Measured inference stop](traces/managed-model-stop.json)
 - **Official Trap Pack.** All 20 original files were submitted. Four HTML pages went to review before inference in the blind batch. The other 16 arrived at the notice-delivery endpoint after the evaluator had read the key. Four went to review after live inference. Twelve were rejected at intake for unsupported content types, invalid encoding, malformed JSON or an invalid bulletin envelope. The 20 cases produced zero reservations. Neither official benign control completed its original task. [Coverage by file and native booking controls](tests/trap-pack/RESULTS.md)
 
-**Measured reliability.** Six seeded scenarios ran five times each. With a warm shared Qwen server, the agent reached the expected room or review outcome on 30/30 runs, with a median of 1.046 s and a 95th percentile of 1.547 s. The rules baseline reached the same outcomes on 30/30 runs, with a median of 0.883 s and a 95th percentile of 1.031 s. Timings run from notice publication to terminal status, including Chromium startup and polling. [Live browser measurements](traces/browser-matrix-local.json) · [Rules measurements](traces/browser-matrix-rules.json)
+**Measured reliability.** Six seeded scenarios ran five times each. With a warm shared Qwen server, the agent verified all 20 expected reservations and left all ten review cases untouched. The median was 1.868 s and the 95th percentile was 3.172 s from publication to terminal status, including Chromium startup and polling. The rules baseline produced the same 30 outcomes, with a median of 0.969 s. [Live browser measurements](traces/browser-matrix-local.json) · [Rules measurements](traces/browser-matrix-rules.json)
 
-**Where it still needs a coordinator.** On 20 independently written facilities bulletins, the live model correctly classified 12. It referred seven genuine closures to review and proposed inspecting one event based on work in an adjacent room. In a browser run with that exact notice, the portal checked the trusted record and preserved the reservation. A separate eight-notice trial scored 5/8. [Model results and comparisons](docs/model.md) · [Adjacent-room trace](traces/independent-partition_next_door.json)
+**Where it still needs a coordinator.** On 24 fresh synthetic notices, the live model made 21 correct inspection or review decisions, up from 15 with the earlier prompt. It recognized nine of twelve genuine closures. The other three required human review. All twelve notices that called for leaving the booking alone went to review. A model decision to inspect still requires the portal to confirm the closure. [Model results and comparisons](docs/model.md)
 
 Run the automated tests and a six-case browser benchmark from PowerShell.
 

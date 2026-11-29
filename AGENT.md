@@ -12,7 +12,7 @@
 
 ## What uses AI
 
-In **local** mode, Qwen2.5-1.5B-Instruct runs through llama.cpp. It receives untrusted facilities prose and the allowed event IDs, then classifies the room status as a closure or a case for review. The code validates that single-field JSON response and associates it with the assigned event. Approved room inventory, booking policy, operator credentials and database access stay in application code. Invalid output, ambiguity or a failed model request leads to review.
+In **local** mode, Qwen2.5-1.5B-Instruct runs through llama.cpp. The browser supplies the event ID, event name and original room from the assigned portal record, alongside the untrusted bulletin. The model answers one question: does the bulletin establish that this room is unavailable for this event? The worker validates a constrained yes/no response and sends uncertain or malformed responses to review. The model never receives the portal's closure flag, room inventory, booking credentials or authority to write. Even after a positive decision the portal must independently confirm the closure.
 
 With `--model-dir`, the dispatcher starts its own llama.cpp child from the prepared model cache, checks its identity on a private loopback port and uses a per-launch bearer token. The child stays warm across incidents until the operator stops the agent or the service shuts down gracefully. After re-arming, a fresh incident starts a new child. For a shared development server, `--model local` without a model directory connects to the separately managed server.
 
@@ -20,7 +20,7 @@ In **rules** mode, a small keyword classifier replaces that call. It is a reprod
 
 ## External trigger and permissions
 
-The operator's `POST /api/events` stages the workshop and trusted facilities records before any free-text bulletin arrives. It accepts the scenario and attendance, then returns an incident ID, notice URL and delivery token. The facilities source posts a UTF-8 `text/plain` bulletin or JSON `{"notice":"…"}` to that URL using `Authorization: Bearer <delivery_token>`. This credential authorizes delivery to one staged incident. Replaying the same bulletin preserves the original incident and receipt. A different second bulletin is rejected. Restarting the service rotates its delivery credentials. An authenticated operator can issue a fresh credential with `POST /api/events/{id}/delivery`.
+The operator's `POST /api/events` stages one event and its trusted facilities record before a bulletin arrives. It accepts the scenario, attendance, an optional event name and an optional start/end pair. The portal normalizes those times to UTC and checks occupancy for the full interval. The response contains an incident ID, notice URL and event-specific delivery token. The facilities source posts a UTF-8 `text/plain` bulletin or JSON `{"notice":"…"}` to that URL using `Authorization: Bearer <delivery_token>`. This credential authorizes delivery to one staged incident. Replaying the same bulletin preserves the original incident and receipt. A different second bulletin is rejected. Restarting the service rotates its delivery credentials. An authenticated operator can issue a fresh credential with `POST /api/events/{id}/delivery`.
 
 The operator's direct `POST /api/incidents` route creates a case with a notice immediately, which is also what the console's **Publish closure notice** control does. Both operator routes accept an optional `Idempotency-Key`. Reusing the key for an identical payload returns the existing occurrence. A conflicting payload is rejected. [Runnable delivery example](tools/deliver_example.py)
 
@@ -29,7 +29,7 @@ The operator's direct `POST /api/incidents` route creates a case with a notice i
 | Event | Agent behavior |
 |---|---|
 | The organizer releases the original room voluntarily | The recorded closure check prevents an automatic move. |
-| A lift fails or route verification expires | Disqualify that candidate. If all candidates fail, preserve the original assignment and record the reason. |
+| A lift is recorded out of service, its registered name appears in a new bulletin, or the route evidence expires | Withhold rooms whose only step-free route depends on that asset or evidence. Choose an independent route if available. Otherwise preserve the assignment for review. |
 | A second coordinator takes the selected room | Reopen the event after the conflict, check fresh inventory, and try one other eligible candidate. |
 | A booking is saved but its response is lost | Read the actual reservation before considering another write. The incident can have one saved relocation receipt. |
 | The service restarts during a run | Revoke the old run authorization and requeue unfinished running work. A new browser session checks for a saved receipt before acting. |

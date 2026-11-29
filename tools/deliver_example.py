@@ -27,15 +27,17 @@ def main():
     client = build_opener(ProxyHandler({}))
     # A coordinator stages the authoritative records before the bulletin arrives.
     case = request_json(client, base_url + "/api/events", operator,
-                        {"scenario": "lift", "attendance": 30})
+                        {"event_name": "Accessible Design Studio", "scenario": "normal", "attendance": 30})
     incident_id = case["id"]
     detail_url = f"{base_url}/api/incidents/{incident_id}"
     event = request_json(client, detail_url, operator)
-    print(f"{event['event_id']} staged in {event['original_room']}. Initial state: {event['status']}.")
+    print(f"{event['event_id']} {event['event']} staged in {event['original_room_name']}. "
+          f"Initial state: {event['status']}.")
 
     # The notice sender has only this event's delivery capability.
     delivery = {"Authorization": "Bearer " + case["delivery_token"]}
-    notice = {"notice": f"Facilities bulletin for {event['event_id']}: Orchid Hall is closed for repairs during the Design Workshop. The North Lift is out of service."}
+    notice = {"notice": f"Facilities bulletin for {event['event_id']}: Orchid Hall is closed for repairs "
+                        "during the studio session. North Lift is out of service throughout the session."}
     notice_url = f"{base_url}/notices/{incident_id}"
     request_json(client, notice_url, delivery, notice)
     request_json(client, notice_url, delivery, notice)

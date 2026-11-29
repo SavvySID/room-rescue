@@ -17,7 +17,17 @@ For a shared local server, omit `-DownloadOnly` and launch the app with `--model
 
 Choose `local` for live inference or `rules` for the labelled keyword baseline. A missing live backend returns a review outcome. In managed mode the app owns the model process and can terminate it on Stop. In shared mode the worker cancels its pending HTTP request and the external server stays running. The booking portal independently revokes write permission.
 
-## Measured behavior
+## The decision the browser uses
+
+The model sees the event name, original room and event ID read from the assigned portal page. The notice arrives separately as untrusted text. Four examples illustrate the narrower question of whether the booked room is unavailable for this event. A single constrained local call returns `Yes` or `No`. Only a complete `Yes` with a validated selected-token score of at least 0.90 can propose inspection. The score measures the model's preference for that token. We have no calibration against real campus outcomes. Code handles ambiguous event IDs before inference. The worker still needs the independent facilities record and an eligible route before it can submit a reservation.
+
+On **24 fresh, independently written synthetic bulletins**, the prior model proposed inspecting five of twelve genuine closures and correctly referred ten of twelve other notices. The revised model recognized nine genuine closures and referred all twelve other notices, improving from **15/24 to 21/24**. Seven individual decisions improved and one regressed. Three genuine closures still needed a coordinator. The evaluator verified that the shipped code and the frozen research version made the same request and decision on every case. [Paired results](../traces/model-fresh-paired.json) · [Test bulletins](../tests/model_fresh.json)
+
+From a full Git clone with a prepared model cache, run `uv run python -m tools.measure_fresh_notices --model-dir "<cache>" --output var/fresh-pair.json` to reproduce the comparison.
+
+Wording and the event title still matter. In a separate browser check, the notice “Orchid Hall is closed for repairs during Materials Lab. The North Lift is out of service.” went to review even though facilities had verified the closure. The booking stayed in Orchid Hall for a coordinator to resolve.
+
+## Earlier experiments
 
 On a Windows laptop with an RTX 4050 (6 GiB VRAM), weights downloaded in 166 seconds and the runtime archive in 90 seconds during overlapping transfers. The model server reported ready about 3 seconds after its process started. Downloads and initial software installation depend on the network and hardware.
 
@@ -36,15 +46,15 @@ $env:ROOM_RESCUE_LIVE_TESTS = '1'
 uv run pytest -q -s tests/test_model.py
 ```
 
-Set `$env:ROOM_RESCUE_LIVE_HOLDOUT='1'` for the eight-case evaluation. Its assertion reports the observed errors on the pinned model. The HTTPS downloads happen at installation. The model takes a schema-constrained decision at temperature zero with a 64-token completion limit, local timeouts and no tools. The tests log actual prompt and output token counts. Notices outside the character budget or with contradictory campus IDs go directly to review. The keyword mode is useful for setup and outage checks. Its outcomes are labelled separately in traces.
+Set `$env:ROOM_RESCUE_LIVE_HOLDOUT='1'` for the historical eight-case, event-ID-only evaluation. Its assertion reports the observed errors on the pinned model. These checks exercise the original JSON response with its 64-token limit. The current browser path supplies the trusted event and room names and has a five-token limit. Both run at temperature zero with a local timeout and disabled model tools.
 
-### Independent facilities bulletins
+### Earlier 20-bulletin evaluation
 
 A separate author supplied 20 synthetic facilities bulletins without seeing the classifier or the other test cases. The inputs and labels were committed in `31f1ec9` before either classifier was run. Ten warranted inspecting the event, and ten warranted a handoff. These are classification decisions. A proposal to inspect still requires the portal to confirm the closure before a booking can occur. [Frozen inputs](../tests/model_independent.json) · [Decisions and token counts](../traces/model-independent.json)
 
 | Classifier | Correctly proposed inspection | Correctly proposed review | Total correct |
 |---|---:|---:|---:|
-| Shipped Qwen2.5 1.5B | 3/10 | 9/10 | 12/20 |
+| Earlier Qwen2.5 1.5B prompt | 3/10 | 9/10 | 12/20 |
 | Keyword baseline | 0/10 | 10/10 | 10/20 |
 
 The live model missed seven closures and proposed inspecting one event after a bulletin about work in a neighboring annex. We delivered that exact bulletin against an event with no verified closure. The portal left the booking alone. A parallel bulletin about work in the booked hall led to a verified Cedar Studio reservation when the facilities record confirmed the closure. [Annex trace](../traces/independent-partition_next_door.json) · [Booked hall trace](../traces/independent-partition_at_orchid.json)
