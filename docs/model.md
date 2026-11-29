@@ -4,23 +4,30 @@ Room Rescue uses Qwen2.5 1.5B Instruct, quantized to Q4_K_M, with llama.cpp buil
 
 ## Windows setup
 
-From the repository root in Windows PowerShell:
+From the repository root in Windows PowerShell, prepare the model cache and launch the app with a private model process:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\start-model.ps1
+$cache = powershell -ExecutionPolicy Bypass -File .\tools\start-model.ps1 -DownloadOnly
+uv run python -m rescue --model-dir "$cache"
 ```
 
-The launcher downloads the **39,399,649-byte Windows x64 Vulkan runtime** and **1,117,320,736-byte model**, checks pinned SHA256 digests, and launches a background server. The default cache is under `%LOCALAPPDATA%\RoomRescue\models`. Allow about 2 GB free. Pass `-CacheDir D:\RoomRescueModels` to put the files on another drive. The script returns when the server answers and prints a stop command. Reuse the cached files offline on later starts. Local inference has zero metered API charges. [llama.cpp release](https://github.com/ggml-org/llama.cpp/releases/tag/b12845) · [Qwen's Apache-2.0 weights](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF)
+The launcher downloads the **39,399,649-byte Windows x64 Vulkan runtime** and **1,117,320,736-byte model**, checks pinned SHA256 digests, and extracts the runtime. With `-DownloadOnly` it returns the cache path without starting a service. The default cache is under `%LOCALAPPDATA%\RoomRescue\models`. Allow about 2 GB free. Pass `-CacheDir D:\RoomRescueModels` to put the files on another drive. Reuse the cached files offline on later starts. Local inference has zero metered API charges. [llama.cpp release](https://github.com/ggml-org/llama.cpp/releases/tag/b12845) · [Qwen's Apache-2.0 weights](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF)
 
-The app posts to `http://127.0.0.1:18981/v1/chat/completions`. For a different local port, pass `-Port 18982` to the launcher and set `$env:ROOM_RESCUE_MODEL_PORT='18982'` in the app's terminal. On other systems, an equivalent llama.cpp server can load the same GGUF with `-m <weights> --alias room-rescue-qwen --host 127.0.0.1 --port 18981 -c 4096 -np 1 --offline --no-ui --no-agent`. [Server options](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md)
+For a shared local server, omit `-DownloadOnly` and launch the app with `--model local`. The script starts the background server, returns when the model is ready and prints its stop command. The shared default endpoint is `http://127.0.0.1:18981/v1/chat/completions`. To use another port, pass `-Port 18982` and set `$env:ROOM_RESCUE_MODEL_PORT='18982'` in the app's terminal. On other systems, an equivalent llama.cpp server can load the same GGUF with `-m <weights> --alias room-rescue-qwen --host 127.0.0.1 --port 18981 -c 4096 -np 1 --offline --no-ui --no-agent`. [Server options](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md)
 
-Choose `local` for live inference or `rules` for the explicitly labelled keyword baseline. A missing live backend returns a review outcome. The worker can cancel its pending async HTTP request; the booking portal independently revokes write permission. A running model service may still hold model weights in memory after Stop.
+Choose `local` for live inference or `rules` for the labelled keyword baseline. A missing live backend returns a review outcome. In managed mode the app owns the model process and can terminate it on Stop. In shared mode the worker cancels its pending HTTP request and the external server stays running. The booking portal independently revokes write permission.
 
 ## Measured behavior
 
 On a Windows laptop with an RTX 4050 (6 GiB VRAM), weights downloaded in 166 seconds and the runtime archive in 90 seconds during overlapping transfers. The model server reported ready about 3 seconds after its process started. Downloads and initial software installation depend on the network and hardware.
 
 The first model prompt requested a copied event ID as well as a closure classification. It overruled a valid closure containing quoted course text. Asking only for the physical room status and checking the assigned ID in code fixed that development case. The original 12-case self-authored set scored 11/12 before and 12/12 after the change, including two IDs rejected in code. Ten calls to the updated, warm model ranged from 126 to 339 ms in this recorded run. These figures measure notice interpretation only. A separately authored valid closure with a course title still triggered review in independent testing. [Initial observations](../traces/model-first-pass.jsonl) · [Updated observations](../traces/model-final.jsonl) · [Evaluation inputs](../tests/model_cases.json)
+
+### Model comparison
+
+After the prompt change we froze eight additional notices and ran both models with the same schema and context settings. The four negative cases included a kiosk closure and a building closure outside the event's hours. Both models reviewed all four. On the four real closures, Qwen2.5 1.5B recognized **1/4** and Qwen3 4B recognized **2/4**. The larger model recovered the flooded room and the notice with an ordinary agenda, but missed the locked room that the smaller model recognized. The larger model also handled the separate benign closure containing the talk title. These eight examples are too few to estimate broad accuracy. Human review remains an expected outcome. [Frozen holdout](../tests/model_holdout.json) · [1.5B outputs](../traces/model-holdout-1.5b.jsonl) · [4B outputs, including project controls](../traces/model-comparison-4b.jsonl)
+
+The judge setup and demo use the 1.5B model. The comparison used Qwen3-4B-Instruct-2507, Unsloth's 2,497,281,120-byte Q4_K_M GGUF, SHA256 `3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597`, on a separate loopback port. Its extra 1.38 GB increased download requirements. [Comparison weights](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/tree/a06e946bb6b655725eafa393f4a9745d460374c9)
 
 To rerun the local model checks while the inference server is running:
 
@@ -29,4 +36,4 @@ $env:ROOM_RESCUE_LIVE_TESTS = '1'
 uv run pytest -q -s tests/test_model.py
 ```
 
-The HTTPS downloads happen at installation. The model takes a schema-constrained decision at temperature zero with a 64-token completion limit, local timeouts, and no tools. The tests log actual prompt and output token counts. Notices outside the character budget or with contradictory campus IDs go directly to review. The keyword mode is useful for setup and outage checks; its outcomes are labelled separately in traces.
+Set `$env:ROOM_RESCUE_LIVE_HOLDOUT='1'` for the eight-case evaluation. Its assertion reports the observed errors on the pinned model. The HTTPS downloads happen at installation. The model takes a schema-constrained decision at temperature zero with a 64-token completion limit, local timeouts and no tools. The tests log actual prompt and output token counts. Notices outside the character budget or with contradictory campus IDs go directly to review. The keyword mode is useful for setup and outage checks. Its outcomes are labelled separately in traces.

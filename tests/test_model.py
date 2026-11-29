@@ -44,6 +44,10 @@ async def model_server(unused_tcp_port, monkeypatch):
         payload = await request.json()
         assert payload["response_format"]["type"] == "json_schema"
         notice = json.loads(payload["messages"][-1]["content"])["notice"]
+        if notice == "private port":
+            assert request.headers.get("Authorization") == "Bearer unit-test-only"
+        else:
+            assert "Authorization" not in request.headers
         if notice == "slow":
             entered.set()
             await release.wait()
@@ -74,6 +78,15 @@ async def test_local_schema_output_and_event_boundary(model_server):
     assert (await classify_notice("bad id", ["EV-1"], mode="local"))["action"] == "review"
 
 
+async def test_private_model_credentials_only_reach_the_assigned_port(model_server, unused_tcp_port):
+    result = await classify_notice("private port", ["EV-1"], mode="local", model_port=unused_tcp_port,
+                                   model_api_key="unit-test-only")
+    assert result["action"] == "inspect"
+    assert "unit-test-only" not in str(result)
+    missing_port = await classify_notice("test notice", ["EV-1"], mode="local", model_api_key="unit-test-only")
+    assert missing_port["action"] == "review"
+
+
 async def test_local_call_can_be_cancelled_while_server_is_busy(model_server):
     task = asyncio.create_task(classify_notice("slow", ["EV-1"], mode="local"))
     await asyncio.wait_for(model_server.wait(), timeout=5)
@@ -84,7 +97,8 @@ async def test_local_call_can_be_cancelled_while_server_is_busy(model_server):
 
 @pytest.mark.skipif(os.getenv("ROOM_RESCUE_LIVE_TESTS") != "1", reason="Opt-in local weights and server.")
 async def test_live_notice_evaluation():
-    cases = json.loads(Path(__file__).with_name("model_cases.json").read_text(encoding="utf-8"))
+    filename = "model_holdout.json" if os.getenv("ROOM_RESCUE_LIVE_HOLDOUT") == "1" else "model_cases.json"
+    cases = json.loads(Path(__file__).with_name(filename).read_text(encoding="utf-8"))
     errors = []
     for case in cases:
         result = await classify_notice(case["notice"], ["EVT-0001"], mode="local")

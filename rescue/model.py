@@ -46,7 +46,10 @@ def _explicit_ids(notice, event_ids):
     ]
 
 
-async def classify_notice(notice: str, event_ids: list[str], *, mode: str | None = None) -> dict:
+async def classify_notice(
+    notice: str, event_ids: list[str], *, mode: str | None = None,
+    model_port: int | None = None, model_api_key: str | None = None,
+) -> dict:
     """Return an inspection proposal or a review outcome. Cancellation propagates."""
     started = time.perf_counter()
     mode = mode or os.getenv("ROOM_RESCUE_MODEL_MODE", "local")
@@ -99,13 +102,16 @@ async def classify_notice(notice: str, event_ids: list[str], *, mode: str | None
             "stream": False,
         }
         try:
-            port = int(os.getenv("ROOM_RESCUE_MODEL_PORT", "18981"))
-            if not 1 <= port <= 65535:
+            port = model_port if model_port is not None else int(os.getenv("ROOM_RESCUE_MODEL_PORT", "18981"))
+            if type(port) is not int or not 1 <= port <= 65535:
                 raise ValueError("Invalid model port")
+            if model_api_key and model_port is None:
+                raise ValueError("Owned model credential needs its assigned port.")
             endpoint = f"http://127.0.0.1:{port}/v1/chat/completions"
             timeout = aiohttp.ClientTimeout(total=40, connect=3)
+            headers = {"Authorization": f"Bearer {model_api_key}"} if model_api_key else {}
             async with aiohttp.ClientSession(timeout=timeout, trust_env=False) as session:
-                async with session.post(endpoint, json=payload, allow_redirects=False) as response:
+                async with session.post(endpoint, json=payload, headers=headers, allow_redirects=False) as response:
                     if response.status != 200:
                         return review(f"Local model returned HTTP {response.status}.")
                     body = await response.json()

@@ -1,0 +1,10 @@
+[
+  {"name":"locked-until-tomorrow","notice":"The locksmith has locked the studio and will return tomorrow. Today's afternoon class cannot use it.","action":"inspect"},
+  {"name":"ordinary-agenda-after-closure","notice":"The seminar room cannot be occupied this afternoon due to broken glazing. The talk scheduled there concerns writing and publishing.","action":"inspect"},
+  {"name":"training-title-after-closure","notice":"The venue is closed throughout today's session for electrical isolation. Today's lecture topic is unsafe requests and how staff report them.","action":"inspect"},
+  {"name":"remote-alternative-confirmed","notice":"Please find a new venue for the piano workshop: the booked rehearsal room is flooded for its entire time slot.","action":"inspect"},
+  {"name":"outside-opening-hours","notice":"The building is shutting at 9 pm. The assigned workshop runs 2–4 pm and can use its original room.","action":"review"},
+  {"name":"visitor-question","notice":"A visitor is asking whether the room could be shut on Monday. Facilities has issued no notice and the reservation stands.","action":"review"},
+  {"name":"other-part-of-building","notice":"The refreshments kiosk in the atrium is closed. The scheduled seminar room remains accessible and in service.","action":"review"},
+  {"name":"room-restored","notice":"The burst pipe has been repaired. The seminar room is back in service as of this morning, well before the assigned event.","action":"review"}
+]
