@@ -29,11 +29,11 @@ def test_staged_event_can_receive_after_restart_without_original_key(tmp_path):
         issued = service.api(f"/api/events/{case['id']}/delivery", {})
         assert case["id"] == issued["id"]
         assert case["delivery_token"] != issued["delivery_token"]
-        body = json.dumps({"notice": "Facilities confirmed Orchid Hall is closed."}).encode()
+        body = "Facilities confirmed Orchid Hall is closed.".encode()
         client = build_opener(ProxyHandler({}))
         for key in (case["delivery_token"], issued["delivery_token"]):
             req = Request(issued["notice_url"], data=body, headers={
-                "Content-Type": "application/json", "Authorization": "Bearer " + key,
+                "Content-Type": "text/plain", "Authorization": "Bearer " + key,
             })
             if key == case["delivery_token"]:
                 with pytest.raises(HTTPError) as denied:

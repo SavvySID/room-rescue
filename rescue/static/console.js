@@ -21,7 +21,7 @@ const descriptions = {
   delayed: "The portal holds a booking request so you can stop it in flight.",
 };
 const statusNames = {
-  queued: "Queued", running: "Running", confirmed: "Confirmed", needs_review: "Needs review",
+  awaiting_notice: "Awaiting notice", queued: "Queued", running: "Running", confirmed: "Confirmed", needs_review: "Needs review",
   stopped: "Stopped", standby: "Standby", failed: "Failed",
 };
 let selection = null;
@@ -140,12 +140,13 @@ function renderCase(item) {
   byId("incident-title").textContent = item?.event || "Awaiting a closure notice";
   const lastStep = item?.logs?.at(-1);
   byId("incident-reason").textContent = item?.reason || (
+    item?.status === "awaiting_notice" ? "A facilities bulletin can now trigger this authorized event." :
     item?.status === "running" && lastStep ? humanStep(lastStep.step) : item?.notice
   ) || "Publish a campus notice to start a browser run.";
   const rooms = item?.rooms || [];
   byId("from-room").textContent = item?.original_room_name || item?.original_room || "—";
   byId("to-room").textContent = item?.receipt?.room_name || (
-    !item ? "Awaiting notice" : item.status === "running" ? "Evaluating rooms" :
+    !item || item.status === "awaiting_notice" ? "Awaiting notice" : item.status === "running" ? "Evaluating rooms" :
       item.status === "queued" ? "In queue" : "No relocation"
   );
   const requirements = item ? [

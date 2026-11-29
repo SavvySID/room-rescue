@@ -229,8 +229,14 @@ async def deliver(request):
     supplied = request.headers.get("Authorization", "")
     if not supplied.isascii() or not secrets.compare_digest(supplied, "Bearer " + delivery_key(control, incident_id)):
         raise web.HTTPForbidden(text="Invalid event delivery authorization.")
-    data = await json_object(request, {"notice"})
-    notice = data.get("notice")
+    if request.content_type == "text/plain":
+        try:
+            notice = (await request.read()).decode("utf-8")
+        except UnicodeDecodeError:
+            raise web.HTTPBadRequest(text="Not a UTF-8 bulletin.")
+    else:
+        data = await json_object(request, {"notice"})
+        notice = data.get("notice")
     if not isinstance(notice, str) or not notice.strip() or len(notice) > MAX_NOTICE:
         raise web.HTTPBadRequest(text="Invalid notice text.")
     try:
