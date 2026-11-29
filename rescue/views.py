@@ -140,7 +140,7 @@ def portal(detail):
     if receipt:
         confirmation = f"""<section id="receipt" data-testid="receipt" {_attrs(receipt)} class="receipt-card">
         <span class="eyebrow">SAVED RESERVATION</span><h2>{_value(receipt["room_name"])}</h2>
-        <p>Receipt {_value(receipt["id"])} · {_value(receipt["route"])}</p></section>"""
+        <p>{_value(receipt["event_name"])} · Receipt {_value(receipt["id"])} · {_value(receipt["route"])}</p></section>"""
     return _page("Campus booking · Incident " + incident_id, f"""
     <header class="mast"><div class="frame mast-inner">{_brand("Campus booking")}
       <span class="mast-label">Reservations</span><span class="portal-tag">Sandbox portal</span></div></header>

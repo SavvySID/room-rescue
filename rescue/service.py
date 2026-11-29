@@ -302,8 +302,12 @@ async def refresh_delivery(request):
 async def add_notice(request):
     control = operator(request)
     staged = request.path == "/api/events"
-    fields = {"scenario", "attendance"} if staged else {"scenario", "attendance", "notice"}
+    schedule_fields = {"event_name", "start", "end"}
+    fields = {"scenario", "attendance"} | schedule_fields if staged else {"scenario", "attendance", "notice"}
     data = await json_object(request, fields)
+    schedule = {key: data[key] for key in schedule_fields if key in data}
+    if any(value is None for value in schedule.values()):
+        raise web.HTTPBadRequest(text="Omit optional event fields or provide valid values.")
     scenario = data.get("scenario", "lift")
     notice = data.get("notice")
     count = data.get("attendance", 30)
@@ -319,7 +323,7 @@ async def add_notice(request):
     try:
         incident_id = control.store.create_incident(
             notice=notice, scenario=scenario, attendance=count,
-            source_key=request.headers.get("Idempotency-Key"), staged=staged,
+            source_key=request.headers.get("Idempotency-Key"), staged=staged, **schedule,
         )
     except SourceKeyConflict as exc:
         raise web.HTTPConflict(text=str(exc))

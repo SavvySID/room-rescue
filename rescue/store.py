@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS control(
 INSERT OR IGNORE INTO control VALUES(1,1,1);
 CREATE TABLE IF NOT EXISTS incident(
     id INTEGER PRIMARY KEY, scenario TEXT NOT NULL, notice TEXT NOT NULL,
+    event_name TEXT NOT NULL DEFAULT 'Design Workshop',
     start TEXT NOT NULL, end TEXT NOT NULL, attendance INTEGER NOT NULL CHECK(attendance>0),
     original_room TEXT NOT NULL DEFAULT 'ORC', room TEXT NOT NULL DEFAULT 'ORC',
     closure_verified INTEGER NOT NULL, failed_lift TEXT,
@@ -92,6 +93,10 @@ class Store:
         with closing(sqlite3.connect(self.path)) as db:
             db.execute("PRAGMA journal_mode=WAL")
             db.executescript(_SCHEMA)
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                if "event_name" not in {row[1] for row in db.execute("PRAGMA table_info(incident)")}:
+                    db.execute("ALTER TABLE incident ADD COLUMN event_name TEXT NOT NULL DEFAULT 'Design Workshop'")
 
     @contextmanager
     def _db(self, *, write=False, timeout=None):
@@ -117,13 +122,35 @@ class Store:
             if db.execute("SELECT 1 FROM staged_event WHERE incident_id=?", (incident_id,)).fetchone():
                 self._audit(db, incident_id, "notice.rejected", detail)
 
-    def create_incident(self, notice=None, scenario="lift", attendance=30, source_key=None, staged=False):
+    @staticmethod
+    def _utc_time(value):
+        # ISO text sorts chronologically in SQLite once every timestamp uses UTC.
+        pattern = (r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}"
+                   r"(?::[0-9]{2}(?:\.[0-9]{1,6})?)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])")
+        if isinstance(value, str) and len(value) <= 32 and re.fullmatch(pattern, value):
+            try:
+                return datetime.fromisoformat(value).astimezone(UTC).isoformat()
+            except (OverflowError, ValueError):
+                pass
+        raise PolicyError("Provide start and end as ISO dates and times with Z or a numeric UTC offset.")
+
+    def create_incident(self, notice=None, scenario="lift", attendance=30, source_key=None, staged=False,
+                        *, event_name="Design Workshop", start=None, end=None):
         if scenario not in SCENARIOS:
             raise PolicyError("Unknown sandbox scenario.")
         if type(attendance) is not int or not 1 <= attendance <= MAX_ATTENDANCE:
             raise PolicyError(f"Attendance must be a whole number from 1 to {MAX_ATTENDANCE}.")
         if type(staged) is not bool or (staged and notice is not None):
             raise PolicyError("Stage the campus record before supplying a notice.")
+        if not staged and (event_name != "Design Workshop" or start is not None or end is not None):
+            raise PolicyError("Only staged events accept a custom name or interval.")
+        if not isinstance(event_name, str) or not event_name.isprintable() or len(event_name) > 120 or not event_name.strip():
+            raise PolicyError("Event name must contain 1 to 120 printable characters.")
+        event_name = event_name.strip()
+        if start is not None or end is not None:
+            start, end = self._utc_time(start), self._utc_time(end)
+            if start >= end:
+                raise PolicyError("Event end must follow its start.")
         if notice is not None:
             _validate_notice(notice)
         if source_key is not None:
@@ -132,6 +159,8 @@ class Store:
             payload = [scenario, attendance, notice]
             if staged:
                 payload.append("staged")
+            if event_name != "Design Workshop" or start is not None:
+                payload.extend([event_name, start, end])
             payload_hash = sha256(json.dumps(payload).encode()).hexdigest()
         with self._db(write=True) as db:
             if source_key is not None:
@@ -143,9 +172,9 @@ class Store:
                     return previous["incident_id"]
             incident_id = db.execute("SELECT COALESCE(MAX(id),0)+1 FROM incident").fetchone()[0]
             event_id = f"EVT-{incident_id:04d}"
-            start = datetime(2026, 12, 1, 9, tzinfo=UTC) + timedelta(hours=2*(incident_id-1))
-            end = (start + timedelta(hours=1)).isoformat()
-            start = start.isoformat()
+            if start is None:
+                demo_start = datetime(2026, 12, 1, 9, tzinfo=UTC) + timedelta(hours=2*(incident_id-1))
+                start, end = demo_start.isoformat(), (demo_start + timedelta(hours=1)).isoformat()
             failed_lift = "North Lift" if scenario in ("lift", "no_route") else None
             closed = scenario != "release"
             if staged:
@@ -161,8 +190,8 @@ class Store:
                 raise PolicyError("Operator stop is engaged.")
             status = "awaiting_notice" if staged else ("queued" if armed else "stopped")
             db.execute("""INSERT INTO incident(id,scenario,notice,start,end,attendance,closure_verified,
-                          failed_lift,status,reason) VALUES(?,?,?,?,?,?,?,?,?,?)""",
-                       (incident_id, scenario, notice, start, end, attendance, closed, failed_lift,
+                          event_name,failed_lift,status,reason) VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+                       (incident_id, scenario, notice, start, end, attendance, closed, event_name, failed_lift,
                         status, "" if armed else "Operator stop is engaged."))
             if source_key is not None:
                 db.execute("INSERT INTO source_requests VALUES(?,?,?)", (source_key,payload_hash,incident_id))
@@ -202,13 +231,13 @@ class Store:
     def _summary(db, row):
         receipt = db.execute("SELECT * FROM receipt WHERE incident_id=?", (row["id"],)).fetchone()
         return {
-            "id": row["id"], "event_id": f'EVT-{row["id"]:04d}', "event": "Design Workshop",
+            "id": row["id"], "event_id": f'EVT-{row["id"]:04d}', "event": row["event_name"],
             "start": row["start"], "end": row["end"], "scenario": row["scenario"],
             "status": row["status"], "reason": row["reason"], "notice": row["notice"],
             "original_room": row["original_room"], "original_room_name": "Orchid Hall", "room": row["room"],
             "capacity_required": row["attendance"], "equipment": ["projector"],
             "requires_step_free": True, "closure_verified": bool(row["closure_verified"]),
-            "failed_lift": row["failed_lift"], "receipt": dict(receipt) if receipt else None,
+            "failed_lift": row["failed_lift"], "receipt": dict(receipt, event_name=row["event_name"]) if receipt else None,
         }
 
     @staticmethod
@@ -322,7 +351,7 @@ class Store:
         db.execute("INSERT INTO occupancy VALUES(?,?,?,?)",
                    (room_id,data["start"],data["end"],f"rescue:{incident_id}"))
         db.execute("UPDATE incident SET room=?, version=version+1 WHERE id=?", (room_id,incident_id))
-        receipt = {"incident_id": incident_id, "id": f"RR-{incident_id:05d}", "room_id": room_id,
+        receipt = {"incident_id": incident_id, "id": f"RR-{incident_id:05d}", "room_id": room_id, "event_name": data["event"],
                    "room_name": room["name"], "route": room["route"], "start": data["start"], "end": data["end"]}
         db.execute("""INSERT INTO receipt VALUES(:incident_id,:id,:room_id,:room_name,:route,:start,:end)""", receipt)
         self._audit(db, incident_id, "booking.committed", receipt)

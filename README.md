@@ -40,6 +40,8 @@ uv run python -m tools.deliver_example
 
 Paste the private operator URL at the hidden prompt. The example stages a workshop, delivers the same bulletin twice using an event-specific credential and displays the final receipt. The worker starts when the bulletin arrives. To see the actual HTTP calls and how each credential is used, read the [delivery example](tools/deliver_example.py).
 
+To stage your own occurrence, the operator can send `{"event_name":"Materials Lab","start":"2026-12-02T15:30:00+05:30","end":"2026-12-02T16:30:00+05:30","scenario":"lift","attendance":30}` to `POST /api/events`. The name and interval are optional. Supply both timestamps with an explicit offset or `Z`. The service stores times in UTC, checks overlapping reservations, and allows the next event to start when the previous one ends. Reusing an `Idempotency-Key` with equivalent times returns the existing occurrence. Omit the name or the interval to use its sandbox default. The bulletin sender can supply only notice text.
+
 ## How to inspect the build
 
 - [Agent architecture](AGENT.md) explains the model decision, browser actions, room selection and recovery.

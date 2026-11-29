@@ -1,7 +1,9 @@
+import json
 import tempfile
 import unittest
+from datetime import datetime, timedelta
 from urllib.error import HTTPError
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 from tools.local_run import LocalRun
 
@@ -33,6 +35,39 @@ class ServiceAcceptance(unittest.TestCase):
                 detail = self.service.api(f"/api/incidents/{incident}")
                 self.assertTrue(detail["logs"])
                 self.assertEqual("confirmed", detail["status"])
+
+    def test_overlapping_staged_events_keep_distinct_rooms_and_receipts_on_replay(self):
+        sessions = (
+            ("Robotics Studio", "2026-12-09T13:30:00+05:30", "2026-12-09T14:30:00+05:30"),
+            ("Ceramics Lab", "2026-12-09T09:45:00+01:00", "2026-12-09T10:45:00+01:00"),
+        )
+        rooms = []
+        for index, (name, start, end) in enumerate(sessions):
+            stage = Request(self.service.url + "/api/events", data=json.dumps({
+                "scenario": "normal", "event_name": name, "start": start, "end": end,
+            }).encode(), headers={"Content-Type": "application/json", "X-Operator-Token": self.service.token,
+                                  "Idempotency-Key": f"registrar-{index}"})
+            with urlopen(stage, timeout=10) as response:
+                case = json.load(response)
+            detail_path = f"/api/incidents/{case['id']}"
+            event = self.service.api(detail_path)
+            self.assertEqual((name, "awaiting_notice"), (event["event"], event["status"]))
+            notice = f"Facilities bulletin for {event['event_id']}: Orchid Hall is closed for repairs during {name}."
+            self.service.deliver(case, notice)
+            self.wait_status(case["id"], "confirmed")
+            receipt = self.service.api(detail_path)["receipt"]
+            self.assertEqual(name, receipt["event_name"])
+            rooms.append(receipt["room_id"])
+            for raw, saved in ((start, receipt["start"]), (end, receipt["end"])):
+                normalized = datetime.fromisoformat(saved)
+                self.assertEqual(normalized.utcoffset(), timedelta(0))
+                self.assertEqual(normalized, datetime.fromisoformat(raw))
+            with urlopen(stage, timeout=10) as response:
+                self.assertEqual(case["id"], json.load(response)["id"])
+            self.service.deliver(case, notice)
+            self.assertEqual(receipt, self.service.api(detail_path)["receipt"])
+            self.assertEqual(index + 1, self.service.api("/api/state")["receipt_count"])
+        self.assertEqual(["LND", "CDR"], rooms)
 
     def test_stop_pending_booking_blocks_commit_and_survives_restart(self):
         incident = self.publish("delayed")

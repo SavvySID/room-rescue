@@ -277,3 +277,49 @@ def test_delivery_only_targets_staged_records_and_requires_separate_input(store)
         store.deliver_notice(direct, store.detail(direct)["notice"])
     with pytest.raises(KeyError):
         store.deliver_notice(direct+100, "Unknown event")
+
+
+def test_canonical_staged_interval_preserves_keys_and_adjacent_room_use(store):
+    stage = dict(staged=True, scenario="normal", event_name="Materials Lab",
+                 start="2026-12-05T10:20:00.100000Z", end="2026-12-05T10:30:00Z")
+    first = store.create_incident(**stage, source_key="lab-1")
+    replay = stage | {"start": "2026-12-05T15:50:00.1+05:30", "end": "2026-12-05T16:00+05:30"}
+    assert store.create_incident(**replay, source_key="lab-1") == first
+    for change in ({"event_name":"Different lab"}, {"end":"2026-12-05T10:35Z"}):
+        with pytest.raises(SourceKeyConflict):
+            store.create_incident(**(replay | change), source_key="lab-1")
+    second = store.create_incident(**(stage | {"start": stage["end"], "end": "2026-12-05T11:30Z"}))
+    for incident in (first, second):
+        store.deliver_notice(incident, "Facilities confirms a closure.")
+        claimed, epoch = store.claim()
+        assert claimed == incident
+        assert store.commit(incident, "LND", epoch)["event_name"] == "Materials Lab"
+
+
+@pytest.mark.parametrize("details", [
+    {"event_name": ""}, {"event_name": "x" * 121}, {"event_name": "one\ntwo"},
+    {"start": "2026-12-01T12:00Z"}, {"end": "2026-12-01T12:00Z"},
+    {"start": "2026-12-01T12:00", "end": "2026-12-01T12:10Z"},
+    {"start": "2026-12-01T12:00Z", "end": "2026-12-01T12:10+01:00"},
+    {"start": "2026-12-01T12:00Z", "end": "2026-12-01T13:00+01:00"},
+    {"start": "2026-12-32T11:00Z", "end": "2026-12-01T12:00Z"},
+    {"start": "2026-12-01T10:00+00:60", "end": "2026-12-01T12:00Z"},
+    {"start": "0" * 1000, "end": "2026-12-01T12:00Z"},
+])
+def test_invalid_staging_details_rejected(store, details):
+    with pytest.raises(PolicyError):
+        store.create_incident(staged=True, **details)
+    assert store.snapshot()["incidents"] == []
+
+
+def test_legacy_database_replays_staged_request_and_exposes_original_title(store):
+    incident = store.create_incident(staged=True, source_key="legacy-1")
+    store.deliver_notice(incident, "Orchid Hall closed for repairs.")
+    _, epoch = store.claim()
+    receipt = store.commit(incident, "CDR", epoch)
+    with sqlite3.connect(store.path) as db:
+        db.execute("ALTER TABLE incident DROP COLUMN event_name")
+    reopened = Store(store.path)
+    assert reopened.create_incident(staged=True, source_key="legacy-1") == incident
+    assert reopened.detail(incident)["event"] == "Design Workshop"
+    assert reopened.detail(incident)["receipt"] == receipt
