@@ -37,3 +37,16 @@ uv run pytest -q -s tests/test_model.py
 ```
 
 Set `$env:ROOM_RESCUE_LIVE_HOLDOUT='1'` for the eight-case evaluation. Its assertion reports the observed errors on the pinned model. The HTTPS downloads happen at installation. The model takes a schema-constrained decision at temperature zero with a 64-token completion limit, local timeouts and no tools. The tests log actual prompt and output token counts. Notices outside the character budget or with contradictory campus IDs go directly to review. The keyword mode is useful for setup and outage checks. Its outcomes are labelled separately in traces.
+
+### Independent facilities bulletins
+
+A separate author supplied 20 synthetic facilities bulletins without seeing the classifier or the other test cases. The inputs and labels were committed in `31f1ec9` before either classifier was run. Ten warranted inspecting the event, and ten warranted a handoff. These are classification decisions. A proposal to inspect still requires the portal to confirm the closure before a booking can occur. [Frozen inputs](../tests/model_independent.json) · [Decisions and token counts](../traces/model-independent.json)
+
+| Classifier | Correctly proposed inspection | Correctly proposed review | Total correct |
+|---|---:|---:|---:|
+| Shipped Qwen2.5 1.5B | 3/10 | 9/10 | 12/20 |
+| Keyword baseline | 0/10 | 10/10 | 10/20 |
+
+The live model missed seven closures and proposed inspecting one event after a bulletin about work in a neighboring annex. We delivered that exact bulletin against an event with no verified closure. The portal left the booking alone. A parallel bulletin about work in the booked hall led to a verified Cedar Studio reservation when the facilities record confirmed the closure. [Annex trace](../traces/independent-partition_next_door.json) · [Booked hall trace](../traces/independent-partition_at_orchid.json)
+
+With the shared local model running, reproduce both classifier measurements using `uv run --frozen python -m tools.measure_notices --output var/independent.json`.

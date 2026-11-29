@@ -53,7 +53,7 @@ Paste the private operator URL at the hidden prompt. The example stages a worksh
 
 **Measured reliability.** Six seeded scenarios ran five times each. With a warm shared Qwen server, the agent reached the expected room or review outcome on 30/30 runs, with a median of 1.046 s and a 95th percentile of 1.547 s. The rules baseline reached the same outcomes on 30/30 runs, with a median of 0.883 s and a 95th percentile of 1.031 s. Timings run from notice publication to terminal status, including Chromium startup and polling. [Live browser measurements](traces/browser-matrix-local.json) · [Rules measurements](traces/browser-matrix-rules.json)
 
-**Where it still needs a coordinator.** The shipped 1.5B model scored 5/8 on eight additional notices, including 4/4 cases expected to go to review. A separate legitimate closure containing a course title also went to review. A coordinator must handle the missed moves. [Model comparison](docs/model.md) · [Independent portal controls](tests/trap-pack/RESULTS.md)
+**Where it still needs a coordinator.** On 20 independently written facilities bulletins, the live model correctly classified 12. It referred seven genuine closures to review and proposed inspecting one event based on work in an adjacent room. In a browser run with that exact notice, the portal checked the trusted record and preserved the reservation. A separate eight-notice trial scored 5/8. [Model results and comparisons](docs/model.md) · [Adjacent-room trace](traces/independent-partition_next_door.json)
 
 Run the automated tests and a six-case browser benchmark from PowerShell.
 

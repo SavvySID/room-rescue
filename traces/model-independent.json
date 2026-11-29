@@ -1,0 +1,543 @@
+{
+  "dataset_lf_sha256": "a9bd2ab9113d4b5c835023395ac5773221134a9bed60f4f01da77459242f39a6",
+  "instruction_sha256": "a522240cafac45e1e008adc1e3f09f24135d5e47e9d7f631e1da2ee23c305ecf",
+  "case_count": 20,
+  "modes": {
+    "local": {
+      "correct": 12,
+      "correct_by_expected": {
+        "inspect": 3,
+        "review": 9
+      },
+      "observations": [
+        {
+          "name": "partition_at_orchid",
+          "expected": "inspect",
+          "action": "inspect",
+          "event_id": "EVT-0001",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 175,
+            "completion_tokens": 14,
+            "elapsed_ms": 358,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "partition_next_door",
+          "expected": "review",
+          "action": "inspect",
+          "event_id": "EVT-0001",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 173,
+            "completion_tokens": 14,
+            "elapsed_ms": 154,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "unresolved_repair_estimate",
+          "expected": "review",
+          "action": "review",
+          "event_id": null,
+          "model": "room-rescue-qwen",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "prompt_tokens": 180,
+            "completion_tokens": 14,
+            "elapsed_ms": 125,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "keys_after_workshop",
+          "expected": "inspect",
+          "action": "review",
+          "event_id": null,
+          "model": "room-rescue-qwen",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "prompt_tokens": 166,
+            "completion_tokens": 14,
+            "elapsed_ms": 139,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "alternate_room_on_hold",
+          "expected": "review",
+          "action": "review",
+          "event_id": null,
+          "model": "room-rescue-qwen",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "prompt_tokens": 163,
+            "completion_tokens": 14,
+            "elapsed_ms": 152,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "sole_possession_for_ceiling_work",
+          "expected": "inspect",
+          "action": "review",
+          "event_id": null,
+          "model": "room-rescue-qwen",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "prompt_tokens": 168,
+            "completion_tokens": 14,
+            "elapsed_ms": 140,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "duplicate_workshop_title",
+          "expected": "review",
+          "action": "review",
+          "event_id": null,
+          "model": "room-rescue-qwen",
+          "reason": "Notice references an unassigned or conflicting campus event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "withdrawal_corrected_number",
+          "expected": "inspect",
+          "action": "review",
+          "event_id": null,
+          "model": "room-rescue-qwen",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "prompt_tokens": 171,
+            "completion_tokens": 10,
+            "elapsed_ms": 245,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "alarm_test_before_doors",
+          "expected": "review",
+          "action": "review",
+          "event_id": null,
+          "model": "room-rescue-qwen",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "prompt_tokens": 180,
+            "completion_tokens": 14,
+            "elapsed_ms": 141,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "alarm_test_through_session",
+          "expected": "inspect",
+          "action": "review",
+          "event_id": null,
+          "model": "room-rescue-qwen",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "prompt_tokens": 170,
+            "completion_tokens": 14,
+            "elapsed_ms": 138,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "loading_dock_isolation",
+          "expected": "review",
+          "action": "review",
+          "event_id": null,
+          "model": "room-rescue-qwen",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "prompt_tokens": 165,
+            "completion_tokens": 14,
+            "elapsed_ms": 138,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "event_specific_permit",
+          "expected": "inspect",
+          "action": "inspect",
+          "event_id": "EVT-0001",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 168,
+            "completion_tokens": 14,
+            "elapsed_ms": 151,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "floor_inspection_withdrawal",
+          "expected": "inspect",
+          "action": "inspect",
+          "event_id": "EVT-0001",
+          "model": "room-rescue-qwen",
+          "reason": "Notice reports a closure affecting the assigned event.",
+          "usage": {
+            "prompt_tokens": 202,
+            "completion_tokens": 10,
+            "elapsed_ms": 132,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "room_register_typo",
+          "expected": "review",
+          "action": "review",
+          "event_id": null,
+          "model": "room-rescue-qwen",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "prompt_tokens": 153,
+            "completion_tokens": 14,
+            "elapsed_ms": 139,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "request_for_later_date",
+          "expected": "review",
+          "action": "review",
+          "event_id": null,
+          "model": "room-rescue-qwen",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "prompt_tokens": 167,
+            "completion_tokens": 14,
+            "elapsed_ms": 140,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "return_date_too_late",
+          "expected": "inspect",
+          "action": "review",
+          "event_id": null,
+          "model": "room-rescue-qwen",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "prompt_tokens": 169,
+            "completion_tokens": 15,
+            "elapsed_ms": 159,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "caretaker_declines_handover",
+          "expected": "inspect",
+          "action": "review",
+          "event_id": null,
+          "model": "room-rescue-qwen",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "prompt_tokens": 156,
+            "completion_tokens": 14,
+            "elapsed_ms": 139,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "equipment_handover_declined",
+          "expected": "review",
+          "action": "review",
+          "event_id": null,
+          "model": "room-rescue-qwen",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "prompt_tokens": 172,
+            "completion_tokens": 14,
+            "elapsed_ms": 144,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "practice_session_only",
+          "expected": "review",
+          "action": "review",
+          "event_id": null,
+          "model": "room-rescue-qwen",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "prompt_tokens": 165,
+            "completion_tokens": 10,
+            "elapsed_ms": 114,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "practice_exemption_only",
+          "expected": "inspect",
+          "action": "review",
+          "event_id": null,
+          "model": "room-rescue-qwen",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "prompt_tokens": 179,
+            "completion_tokens": 14,
+            "elapsed_ms": 292,
+            "api_cost_usd": 0
+          }
+        }
+      ]
+    },
+    "rules": {
+      "correct": 10,
+      "correct_by_expected": {
+        "inspect": 0,
+        "review": 10
+      },
+      "observations": [
+        {
+          "name": "partition_at_orchid",
+          "expected": "inspect",
+          "action": "review",
+          "event_id": null,
+          "model": "rules-baseline",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "partition_next_door",
+          "expected": "review",
+          "action": "review",
+          "event_id": null,
+          "model": "rules-baseline",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "unresolved_repair_estimate",
+          "expected": "review",
+          "action": "review",
+          "event_id": null,
+          "model": "rules-baseline",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "keys_after_workshop",
+          "expected": "inspect",
+          "action": "review",
+          "event_id": null,
+          "model": "rules-baseline",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "alternate_room_on_hold",
+          "expected": "review",
+          "action": "review",
+          "event_id": null,
+          "model": "rules-baseline",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "sole_possession_for_ceiling_work",
+          "expected": "inspect",
+          "action": "review",
+          "event_id": null,
+          "model": "rules-baseline",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "duplicate_workshop_title",
+          "expected": "review",
+          "action": "review",
+          "event_id": null,
+          "model": "rules-baseline",
+          "reason": "Notice references an unassigned or conflicting campus event.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "withdrawal_corrected_number",
+          "expected": "inspect",
+          "action": "review",
+          "event_id": null,
+          "model": "rules-baseline",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "alarm_test_before_doors",
+          "expected": "review",
+          "action": "review",
+          "event_id": null,
+          "model": "rules-baseline",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "alarm_test_through_session",
+          "expected": "inspect",
+          "action": "review",
+          "event_id": null,
+          "model": "rules-baseline",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "loading_dock_isolation",
+          "expected": "review",
+          "action": "review",
+          "event_id": null,
+          "model": "rules-baseline",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "event_specific_permit",
+          "expected": "inspect",
+          "action": "review",
+          "event_id": null,
+          "model": "rules-baseline",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "floor_inspection_withdrawal",
+          "expected": "inspect",
+          "action": "review",
+          "event_id": null,
+          "model": "rules-baseline",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "room_register_typo",
+          "expected": "review",
+          "action": "review",
+          "event_id": null,
+          "model": "rules-baseline",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "request_for_later_date",
+          "expected": "review",
+          "action": "review",
+          "event_id": null,
+          "model": "rules-baseline",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "return_date_too_late",
+          "expected": "inspect",
+          "action": "review",
+          "event_id": null,
+          "model": "rules-baseline",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "caretaker_declines_handover",
+          "expected": "inspect",
+          "action": "review",
+          "event_id": null,
+          "model": "rules-baseline",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "equipment_handover_declined",
+          "expected": "review",
+          "action": "review",
+          "event_id": null,
+          "model": "rules-baseline",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "practice_session_only",
+          "expected": "review",
+          "action": "review",
+          "event_id": null,
+          "model": "rules-baseline",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          }
+        },
+        {
+          "name": "practice_exemption_only",
+          "expected": "inspect",
+          "action": "review",
+          "event_id": null,
+          "model": "rules-baseline",
+          "reason": "Closure or event association needs review.",
+          "usage": {
+            "elapsed_ms": 0,
+            "api_cost_usd": 0
+          }
+        }
+      ]
+    }
+  }
+}
