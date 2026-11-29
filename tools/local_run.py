@@ -8,7 +8,7 @@ import time
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import URLError
-from urllib.request import Request, urlopen
+from urllib.request import ProxyHandler, Request, build_opener
 
 
 class OperatorToken(HTMLParser):
@@ -29,6 +29,7 @@ class LocalRun:
         self.process = None
         self.token = None
         self.login_url = None
+        self.client = build_opener(ProxyHandler({}))
         with socket.socket() as port:
             port.bind(("127.0.0.1", 0))
             self.port = port.getsockname()[1]
@@ -68,7 +69,7 @@ class LocalRun:
                     time.sleep(0.1)
                     continue
                 try:
-                    with urlopen(self.login_url, timeout=2) as response:
+                    with self.client.open(self.login_url, timeout=2) as response:
                         parser = OperatorToken()
                         parser.feed(response.read().decode())
                         self.token = parser.value
@@ -102,7 +103,7 @@ class LocalRun:
             "X-Operator-Token": self.token, "Content-Type": "application/json",
             "Origin": self.url,
         })
-        with urlopen(request, timeout=20) as response:
+        with self.client.open(request, timeout=20) as response:
             return json.load(response)
 
     def deliver(self, event, notice):
@@ -110,7 +111,7 @@ class LocalRun:
         request = Request(self.url + path, data=json.dumps({"notice": notice}).encode(),
                           headers={"Content-Type": "application/json",
                                    "Authorization": "Bearer " + event["delivery_token"]})
-        with urlopen(request, timeout=10) as response:
+        with self.client.open(request, timeout=10) as response:
             return json.load(response)
 
     def wait_state(self, predicate, timeout=60):
