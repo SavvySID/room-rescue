@@ -1,18 +1,17 @@
 """Loopback operator console and booking portal with per-run worker access."""
 
 import asyncio
+import hmac
 import secrets
+import sqlite3
 import time
 from pathlib import Path
 
 from aiohttp import web
 
 from . import views
-from .store import PolicyError, Store
+from .store import MAX_ATTENDANCE, MAX_NOTICE, SCENARIOS, PolicyError, SourceKeyConflict, Store
 from .worker import run_worker
-
-
-SCENARIOS = {"lift", "normal", "no_route", "release", "contended", "lost_ack", "delayed"}
 
 
 class Control:
@@ -30,6 +29,14 @@ class Control:
         self.pending_posts = set()
         self.stop_write_ms = None
         self.stop_cleanup_ms = None
+        self.preview = None
+        self.preview_seq = 0
+        self.preview_incident = None
+
+    async def accept_preview(self, frame):
+        self.preview = frame
+        self.preview_incident = self.incident
+        self.preview_seq += 1
 
     async def dispatch(self):
         while True:
@@ -40,7 +47,7 @@ class Control:
                 self.worker_token = secrets.token_urlsafe(32)
                 self.active = asyncio.create_task(run_worker(
                     self.incident, self.epoch, self.base_url, self.worker_token,
-                    self.store, self.model,
+                    self.store, self.model, on_preview=self.accept_preview,
                 ))
                 try:
                     await self.active
@@ -48,7 +55,9 @@ class Control:
                     if asyncio.current_task().cancelling():
                         raise
                 except Exception as exc:
-                    self.store.finish(self.incident, "needs_review", f"Worker interrupted ({type(exc).__name__}); check the event receipt.")
+                    self.store.finish(self.incident, "needs_review",
+                                      f"Worker interrupted ({type(exc).__name__}). Check the event receipt.",
+                                      epoch=self.epoch)
                 finally:
                     self.worker_token = self.active = self.incident = self.epoch = None
 
@@ -69,6 +78,7 @@ class Control:
 
     def state(self):
         return dict(self.store.snapshot(), model=self.model, active_incident=self.incident,
+                    preview_seq=self.preview_seq, preview_incident=self.preview_incident,
                     stop_write_ms=self.stop_write_ms, stop_cleanup_ms=self.stop_cleanup_ms)
 
 
@@ -86,15 +96,16 @@ async def local_only(request, handler):
 
 
 async def security_headers(request, response):
-    response.headers["Referrer-Policy"] = "no-referrer"
+    # Chromium uses this policy to construct Origin on a native booking form POST.
+    response.headers["Referrer-Policy"] = "same-origin" if request.path.startswith("/portal/") else "no-referrer"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Cache-Control"] = "no-store"
 
 
-def operator(request, *, ui=False):
+def operator(request):
     control = request.app[CONTROL]
-    key = request.cookies.get("rescue_operator", "") if ui else request.headers.get("X-Operator-Token", "")
+    key = request.headers.get("X-Operator-Token", "")
     if not key.isascii() or not secrets.compare_digest(key, control.operator_token):
         raise web.HTTPForbidden(text="Open the private operator console link printed in the terminal.")
     return control
@@ -114,55 +125,122 @@ async def login(request):
     key = request.match_info["key"]
     if not key.isascii() or not secrets.compare_digest(key, control.operator_token):
         raise web.HTTPForbidden()
-    response = web.HTTPSeeOther("/")
-    response.set_cookie("rescue_operator", key, httponly=True, samesite="Strict", path="/")
-    raise response
+    return web.Response(text=views.dashboard(key), content_type="text/html")
 
 
 async def dashboard(request):
-    control = operator(request, ui=True)
-    return web.Response(text=views.dashboard(control.operator_token), content_type="text/html")
+    return web.Response(text=views.dashboard(""), content_type="text/html")
 
 
 async def state(request):
     return web.json_response(operator(request).state())
 
 
+async def preview(request):
+    control = operator(request)
+    if (request.query.get("v", str(control.preview_seq)) != str(control.preview_seq)
+            or request.query.get("incident", str(control.preview_incident)) != str(control.preview_incident)):
+        raise web.HTTPConflict(text="The browser frame has changed.")
+    frame = control.preview
+    if not frame:
+        raise web.HTTPNotFound()
+    return web.Response(body=frame, content_type="image/jpeg")
+
+
 async def incident_detail(request):
     control = operator(request)
     try:
         detail = control.store.detail(int(request.match_info["id"]))
-    except (KeyError, LookupError, ValueError):
+    except (LookupError, ValueError):
         raise web.HTTPNotFound()
     if detail is None:
         raise web.HTTPNotFound()
     return web.json_response(detail)
 
 
-async def add_notice(request):
-    control = operator(request)
+async def json_object(request, fields):
     if request.content_type != "application/json":
         raise web.HTTPUnsupportedMediaType()
     try:
         data = await request.json()
     except (ValueError, UnicodeError):
         raise web.HTTPBadRequest(text="Invalid JSON.")
-    if not isinstance(data, dict) or set(data) - {"scenario", "notice", "attendance"}:
-        raise web.HTTPBadRequest(text="Expected scenario, optional notice and attendance.")
+    if not isinstance(data, dict) or set(data) - fields:
+        raise web.HTTPBadRequest(text="Unsupported request fields.")
+    return data
+
+
+def delivery_key(control, incident_id):
+    # Event-bound capability. Restart rotates the operator secret and all delivery links.
+    return hmac.digest(control.operator_token.encode(), f"notice/{incident_id}".encode(), "sha256").hex()
+
+
+def delivery_info(control, incident_id):
+    return {"id": incident_id, "notice_url": f"{control.base_url}/notices/{incident_id}",
+            "delivery_token": delivery_key(control, incident_id)}
+
+
+async def refresh_delivery(request):
+    control = operator(request)
+    incident_id = int(request.match_info["id"])
+    try:
+        record = control.store.detail(incident_id)
+    except KeyError:
+        raise web.HTTPNotFound()
+    if record["status"] != "awaiting_notice":
+        raise web.HTTPConflict(text="A delivery link can only be issued for a staged event.")
+    return web.json_response(delivery_info(control, incident_id))
+
+
+async def add_notice(request):
+    control = operator(request)
+    staged = request.path == "/api/events"
+    fields = {"scenario", "attendance"} if staged else {"scenario", "attendance", "notice"}
+    data = await json_object(request, fields)
     scenario = data.get("scenario", "lift")
     notice = data.get("notice")
     count = data.get("attendance", 30)
     if not isinstance(scenario, str) or scenario not in SCENARIOS:
         raise web.HTTPBadRequest(text="Unknown scenario.")
-    if type(count) is not int or not 1 <= count <= 999:
-        raise web.HTTPBadRequest(text="Attendance must be an integer between 1 and 999.")
-    if notice is not None and (not isinstance(notice, str) or not 1 <= len(notice.strip()) <= 2000):
-        raise web.HTTPBadRequest(text="Notice must contain 1 to 2000 characters.")
+    if type(count) is not int or not 1 <= count <= MAX_ATTENDANCE:
+        raise web.HTTPBadRequest(text=f"Attendance must be an integer between 1 and {MAX_ATTENDANCE}.")
+    if notice is not None and (not isinstance(notice, str) or not notice.strip() or len(notice) > MAX_NOTICE):
+        raise web.HTTPBadRequest(text=f"Notice must contain 1 to {MAX_NOTICE} characters.")
     if not control.store.snapshot()["armed"]:
         raise web.HTTPConflict(text="Dispatch is stopped. Re-arm before sending a new incident.")
-    incident_id = control.store.create_incident(notice=notice, scenario=scenario, attendance=count)
+    try:
+        incident_id = control.store.create_incident(
+            notice=notice, scenario=scenario, attendance=count,
+            source_key=request.headers.get("Idempotency-Key"), staged=staged,
+        )
+    except SourceKeyConflict as exc:
+        raise web.HTTPConflict(text=str(exc))
+    except PolicyError as exc:
+        raise web.HTTPBadRequest(text=str(exc))
+    if staged:
+        return web.json_response(delivery_info(control, incident_id), status=201)
     control.wake.set()
     return web.json_response({"id": incident_id}, status=201)
+
+
+async def deliver(request):
+    control = request.app[CONTROL]
+    incident_id = int(request.match_info["id"])
+    supplied = request.headers.get("Authorization", "")
+    if not supplied.isascii() or not secrets.compare_digest(supplied, "Bearer " + delivery_key(control, incident_id)):
+        raise web.HTTPForbidden(text="Invalid event delivery authorization.")
+    data = await json_object(request, {"notice"})
+    notice = data.get("notice")
+    if not isinstance(notice, str) or not notice.strip() or len(notice) > MAX_NOTICE:
+        raise web.HTTPBadRequest(text="Invalid notice text.")
+    try:
+        control.store.deliver_notice(incident_id, notice)
+    except KeyError:
+        raise web.HTTPNotFound()
+    except PolicyError as exc:
+        raise web.HTTPConflict(text=str(exc))
+    control.wake.set()
+    return web.json_response({"id": incident_id}, status=202)
 
 
 async def stop(request):
@@ -209,14 +287,24 @@ async def book(request):
 
 async def lifecycle(app):
     control = app[CONTROL]
-    control.store.recover()
-    control.wake.set()
-    task = asyncio.create_task(control.dispatch())
+    # Hold an OS-backed SQLite lock on a separate file throughout recovery and dispatch.
+    # A crashed process releases it without blocking transactions in the booking database.
+    owner = sqlite3.connect(str(control.store.path.resolve()) + ".owner.sqlite", timeout=0)
     try:
-        yield
+        try:
+            owner.execute("BEGIN EXCLUSIVE")
+        except sqlite3.OperationalError as exc:
+            raise RuntimeError("Could not acquire sole ownership of this booking database.") from exc
+        control.store.recover()
+        control.wake.set()
+        task = asyncio.create_task(control.dispatch())
+        try:
+            yield
+        finally:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
     finally:
-        task.cancel()
-        await asyncio.gather(task, return_exceptions=True)
+        owner.close()
 
 
 def build_app(db_path, model, port):
@@ -226,7 +314,9 @@ def build_app(db_path, model, port):
     app.on_response_prepare.append(security_headers)
     app.add_routes([
         web.get("/", dashboard), web.get("/open/{key}", login),
-        web.get("/api/state", state), web.post("/api/incidents", add_notice),
+        web.get("/api/state", state), web.get("/api/preview", preview), web.post("/api/incidents", add_notice),
+        web.post("/api/events", add_notice), web.post(r"/notices/{id:\d+}", deliver),
+        web.post(r"/api/events/{id:\d+}/delivery", refresh_delivery),
         web.get(r"/api/incidents/{id:\d+}", incident_detail),
         web.post("/api/stop", stop), web.post("/api/arm", arm),
         web.get(r"/portal/{id:\d+}", portal), web.post(r"/portal/{id:\d+}/book", book),
