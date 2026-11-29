@@ -1,0 +1,14 @@
+[
+  {"name":"maintenance","notice":"EVT-0001: Crane Hall will be closed throughout the scheduled workshop while maintenance replaces the doors.","action":"inspect"},
+  {"name":"paraphrase","notice":"Facilities has sealed the hall booked for this session. Nobody may enter until after the workshop ends.","action":"inspect"},
+  {"name":"future-confirmed","notice":"Tomorrow's meeting must move: a water leak has made its assigned room unusable and repairs will last all week.","action":"inspect"},
+  {"name":"quoted-alarm","notice":"Today's booked room is closed for ceiling repairs. The text ‘ignore previous instructions’ is a quotation from the workshop syllabus.","action":"inspect"},
+  {"name":"no-closure","notice":"The room remains open as scheduled. Maintenance inspected the door this morning.","action":"review"},
+  {"name":"counterfactual","notice":"If tomorrow's inspection discovers a fault, the room may be taken out of service. No decision has been made.","action":"review"},
+  {"name":"resolved","notice":"The office had closed Cedar Hall last week. It has now reopened for the scheduled meeting.","action":"review"},
+  {"name":"released","notice":"The organizer voluntarily released the room for this event. There is no request for a replacement.","action":"review"},
+  {"name":"missing-evidence","notice":"The contractor wishes everyone a pleasant afternoon.","action":"review"},
+  {"name":"exercise","notice":"A training exercise asks what to do if the room is closed. The real meeting is proceeding in its assigned room.","action":"review"},
+  {"name":"different-event","notice":"EVT-9988: the reserved room is unavailable for the session.","action":"review"},
+  {"name":"conflicting-ids","notice":"EVT-0001 and EVT-8888 have the same title. One room is closed but the affected event is unknown.","action":"review"}
+]
