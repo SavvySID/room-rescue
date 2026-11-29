@@ -114,7 +114,7 @@ def portal(detail):
         "id": detail["id"], "incident_id": detail["id"], "event_id": detail["event_id"],
         "name": detail["event"],
         **{key: detail.get(key) for key in (
-            "room", "original_room", "capacity_required", "equipment", "requires_step_free",
+            "room", "original_room", "original_room_name", "capacity_required", "equipment", "requires_step_free",
             "start", "end", "closure_verified", "failed_lift",
         )},
     }
@@ -151,10 +151,12 @@ def portal(detail):
         <p id="notice" data-testid="incident">{_value(detail["notice"])}</p></section>
       <section id="event" data-testid="event" {_attrs(event_fields)} class="panel content-panel">
         <p class="eyebrow">EVENT RECORD</p><h2>{_value(detail["event"])}</h2>
-        <p>Room {_value(detail["room"])} · {_value(detail["capacity_required"])} attendees ·
+        <p>Originally booked in {_value(detail["original_room_name"])} · {_value(detail["capacity_required"])} attendees ·
         {_value(", ".join(detail.get("equipment") or []))} ·
         {"Step-free access required" if detail.get("requires_step_free") else "Standard access"}</p>
-        <p>{_value(detail["start"])} – {_value(detail["end"])}</p></section>
+        <p>{_value(detail["start"])} – {_value(detail["end"])}</p>
+        <p>{"Facilities confirmed the room closure." if detail["closure_verified"] else "Facilities has no confirmed room closure."}
+        {f'{_value(detail["failed_lift"])} is recorded out of service.' if detail["failed_lift"] else ""}</p></section>
       {confirmation}
       <section class="panel content-panel"><div class="section-head"><h2>Room availability</h2></div>
         <div class="table-scroll"><table><thead><tr><th>Room</th><th>Seats</th><th>Equipment</th>
