@@ -1,0 +1,49 @@
+{
+  "git_head": "3f1476c",
+  "model_source_sha256": "6fc3274a7658a4dc37a54c396e52fd4c429cff585e789325b3518884ca88a78c",
+  "mode": "local",
+  "cases": [
+    {
+      "event": "Design Workshop A",
+      "status": "confirmed",
+      "classifier": [
+        "inspect"
+      ],
+      "room": "CDR",
+      "declined_linden": "The bulletin names North Lift. This route needs an independent all-clear for that asset.",
+      "new_notices": 1,
+      "new_commits": 1,
+      "trusted_lift_failure": null
+    },
+    {
+      "event": "Design Workshop B",
+      "status": "confirmed",
+      "classifier": [
+        "inspect"
+      ],
+      "room": "MPL",
+      "declined_linden": "The bulletin names North Lift. This route needs an independent all-clear for that asset.",
+      "new_notices": 1,
+      "new_commits": 1,
+      "trusted_lift_failure": null
+    }
+  ],
+  "overlap_conflicts_in_saved_occupancy": 0,
+  "duplicates_produced_new_receipt": false,
+  "changed_source_replay": "409",
+  "stopped_incidents": [
+    "stopped",
+    "stopped"
+  ],
+  "receipts_before_and_after_stop": [
+    2,
+    2
+  ],
+  "cleanup": {
+    "write_barrier_ms": 7.9,
+    "cleanup_ms": 223.24,
+    "model_process": "owned process stopped",
+    "reaped_pid": 31900
+  },
+  "http_stop_ms": 236.2
+}
