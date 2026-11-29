@@ -1,2 +1,2 @@
 track = "Browser Agent"
-pitch = "Room Rescue moves a campus event when its step-free route closes and independently verifies the replacement booking."
+pitch = "When a campus room closes, Room Rescue books a replacement with a verified step-free route and reopens the reservation to check it."
