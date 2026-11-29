@@ -39,6 +39,31 @@ def _asset_words(value):
     return " " + " ".join(words) + " "
 
 
+_NORTH_LIFT = re.compile(
+    r"\b(?:north (?:entrance )?(?:lift|elevator)|(?:lift|elevator) at (?:the )?north entrance)\b"
+)
+_ACCESS_REFERENCE = re.compile(
+    r"\b(?:lifts?|elevators?|stairlifts?|ramps?|entrances?|routes?|paths?|walkways?|"
+    r"passages?|corridors?|step free|(?:wheelchair|disabled|accessible) (?:access|entry|way in)|"
+    r"access (?:is |remains )?(?:unavailable|blocked|restricted|uncertain|unknown)|east walk|south courtyard)\b"
+)
+_OTHER_LIFT = re.compile(
+    r"\b(?:south|east|west) (?:and|or) (?:the )?@|@ (?:and|or) (?:the )?(?:south|east|west|other|another)\b"
+)
+
+
+def bulletin_route_restriction(notice, dependency=None):
+    """A bulletin may restrict access; it can never certify a route."""
+    words = _asset_words(notice)
+    remaining, named = _NORTH_LIFT.subn("@", words)
+    # Check unrecognized references even when the same bulletin also names a known asset.
+    if _ACCESS_REFERENCE.search(remaining) or _OTHER_LIFT.search(remaining):
+        return "The bulletin contains an unresolved access-route reference. A coordinator must verify the affected route."
+    if dependency and ((named and dependency == "North Lift") or _asset_words(dependency) in words):
+        return f"The bulletin names {dependency}. This route needs an independent all-clear for that asset."
+    return None
+
+
 def eligibility(event: dict, room: dict) -> str | None:
     if not event["closure_verified"]:
         return "No active facilities closure is verified for this occurrence."
@@ -54,8 +79,7 @@ def eligibility(event: dict, room: dict) -> str | None:
         dependency = room["route_dependency"]
         if dependency and dependency == event["failed_lift"]:
             return f"The only verified step-free route uses {dependency}, which is out of service."
-        if dependency and _asset_words(dependency) in _asset_words(event["notice"]):
-            return f"The bulletin names {dependency}. This route needs an independent all-clear for that asset."
+        return bulletin_route_restriction(event.get("notice", ""), dependency)
     return None
 
 

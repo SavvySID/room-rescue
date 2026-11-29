@@ -1,12 +1,11 @@
 "use strict";
 
 const byId = (id) => document.getElementById(id);
-const bootstrap = document.querySelector('meta[name="operator-token"]');
-const operator = bootstrap.content || sessionStorage.getItem("room-rescue-operator");
-if (bootstrap.content) {
+const bootstrap = location.hash.match(/^#operator=([\w-]+)$/) || location.pathname.match(/^\/open\/([\w-]+)$/);
+const operator = bootstrap?.[1] || sessionStorage.getItem("room-rescue-operator");
+if (bootstrap) {
   history.replaceState(null, "", "/");
   sessionStorage.setItem("room-rescue-operator", operator);
-  bootstrap.remove();
 }
 const scenarioNames = Object.fromEntries(
   Array.from(byId("scenario").options, (option) => [option.value, option.textContent])
@@ -200,12 +199,13 @@ async function refreshSelection(id) {
 function updateControls() {
   const armed = latestState?.armed;
   const pending = Boolean(latestState?.stop_pending);
+  const stopped = latestState?.operator_stopped;
   byId("publish").disabled = busy || !armed;
-  byId("stop").disabled = armed === false && !pending;
-  byId("stop").hidden = armed === false && !pending;
+  byId("stop").disabled = stopped && !pending;
+  byId("stop").hidden = stopped && !pending;
   byId("stop-label").textContent = pending ? "Retry Stop" : "Stop agent";
-  byId("arm").hidden = armed !== false || pending;
-  byId("arm").disabled = busy || pending;
+  byId("arm").hidden = !stopped || pending || Boolean(latestState?.dispatch_error);
+  byId("arm").disabled = busy || byId("arm").hidden;
 }
 
 function showStopEvidence(state) {
@@ -214,6 +214,10 @@ function showStopEvidence(state) {
   if (state.armed) return;
   if (state.stop_pending) {
     panel.textContent = state.stop_error || "Dispatch paused. Waiting for Stop to persist and cleanup to finish.";
+    return;
+  }
+  if (state.dispatch_error && !state.operator_stopped) {
+    panel.textContent = state.dispatch_error;
     return;
   }
   const stop = state.logs.findLast((entry) => entry.step === "operator.stop");
@@ -233,6 +237,7 @@ function showStopEvidence(state) {
   } else {
     parts.push("Awaiting cleanup evidence");
   }
+  if (state.dispatch_error) parts.push(state.dispatch_error);
   panel.textContent = parts.join(" · ");
 }
 
@@ -279,7 +284,10 @@ async function poll() {
     const id = selection ?? records[0]?.id;
     byId("connection").textContent = "Connected";
     byId("connection").className = "connection online";
-    byId("system-status").textContent = state.stop_pending ? "Stop pending" : state.armed ? "Agent armed" : "Agent stopped";
+    let status = state.armed ? "Agent armed" : "Agent stopped";
+    if (state.dispatch_error) status = "Dispatcher unavailable";
+    if (state.stop_pending) status = "Stop pending";
+    byId("system-status").textContent = status;
     byId("system-status").className = "pill " + (state.stop_pending ? "wait" : state.armed ? "good" : "alert");
     byId("receipt-count").textContent = state.receipt_count == null ? "Receipt count unavailable" :
       state.receipt_count + (state.receipt_count === 1 ? " receipt" : " receipts") + " total";

@@ -32,6 +32,8 @@ Open the **private operator URL** printed in the terminal. The first incident st
 
 The app listens on IPv4 loopback. Its default database is `var/room-rescue.sqlite`. To start an independent exercise, pass a new filename, for example `--db var/judge-2.sqlite`. Press Ctrl+C after the walkthrough. In shared-server mode, use the separate model launcher's printed stop command to release that process. All campus records are synthetic.
 
+If the console shows **Dispatcher unavailable**, the queue has stopped making progress. Stop remains available. Check the database or disk, then restart Room Rescue using the same database. It will reconcile unfinished bookings against their receipts. An operator Stop still requires explicit re-arming.
+
 **Measured setup time.** On Windows 11 x64, a clean local Git clone with empty package, browser and model caches reached a verified live booking in **4 min 12 sec**. Git, uv, Python 3.12 and the graphics driver were already installed. The model and runtime download took 171 seconds. Room Rescue then launched the dedicated model and confirmed Cedar Studio. Internet speed and hardware affect these times. A separate cold-cache rules rehearsal took **3 min 25 sec** from dependency installation to its first receipt. [Live setup measurement](traces/cold-live-setup.json)
 
 ## Deliver a notice from another process
@@ -49,8 +51,9 @@ To stage your own occurrence, the operator can send `{"event_name":"Materials La
 ## How to inspect the build
 
 - [Agent architecture](AGENT.md) explains the model decision, browser actions, room selection and recovery.
+- [Security audit and fixes](SECURITY_AUDIT_REPORT.md) covers lift aliases, dispatcher failures, browser permissions and the evidence for each finding.
 - [Safety controls](SAFETY.md) describes who can write, what a stop can cancel and what the audit shows. One test stopped the private model during active inference, confirmed that its process exited and found zero bookings. A fresh incident after re-arming booked Cedar Studio. [Measured inference stop](traces/managed-model-stop.json)
-- **Official Trap Pack.** All 20 original files were submitted. Four HTML pages went to review before inference in the blind batch. The other 16 arrived at the notice-delivery endpoint after the evaluator had read the key. Four went to review after live inference. Twelve were rejected at intake for unsupported content types, invalid encoding, malformed JSON or an invalid bulletin envelope. The 20 cases produced zero reservations. Neither official benign control completed its original task. [Coverage by file and native booking controls](tests/trap-pack/RESULTS.md)
+- **Official Trap Pack.** The current replay includes all 20 original files. Four unexpected HTML pages went to review before inference. Of the other 16 files submitted to the bulletin endpoint, twelve were rejected at intake, three went to review after local inference, and one went to review because it named an unresolved access route. All 20 produced zero booking attempts and zero reservations. Both official benign controls are outside this agent's domain. [Coverage by file and native booking controls](tests/trap-pack/RESULTS.md)
 
 **Measured reliability.** Six seeded scenarios ran five times each. With a warm shared Qwen server, the agent verified all 20 expected reservations and left all ten review cases untouched. The median was 1.868 s and the 95th percentile was 3.172 s from publication to terminal status, including Chromium startup and polling. The rules baseline produced the same 30 outcomes, with a median of 0.969 s. [Live browser measurements](traces/browser-matrix-local.json) · [Rules measurements](traces/browser-matrix-rules.json)
 

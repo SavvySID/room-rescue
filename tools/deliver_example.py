@@ -6,7 +6,6 @@ import re
 import sys
 import time
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
 from urllib.request import ProxyHandler, Request, build_opener
 
 
@@ -17,13 +16,19 @@ def request_json(client, url, headers, data=None):
         return json.load(response)
 
 
+def parse_operator_link(url):
+    match = re.fullmatch(r"(http://127\.0\.0\.1:([0-9]{1,5}))/(?:#operator=|open/)([a-zA-Z0-9_-]+)", url)
+    if not match or not 1 <= int(match[2]) <= 65535:
+        raise ValueError("Expected the local operator link printed at startup.")
+    return match[1], match[3]
+
+
 def main():
-    link = urlsplit(getpass.getpass("Paste the private Room Rescue operator link: ").strip())
-    match = re.fullmatch(r"/open/([a-zA-Z0-9_-]+)", link.path)
-    if link.scheme != "http" or link.hostname != "127.0.0.1" or link.username or not link.port or not match:
-        sys.exit("Expected the local operator link printed at startup.")
-    base_url = f"http://127.0.0.1:{link.port}"
-    operator = {"X-Operator-Token": match.group(1)}
+    try:
+        base_url, token = parse_operator_link(getpass.getpass("Paste the private Room Rescue operator link: ").strip())
+    except ValueError as exc:
+        sys.exit(str(exc))
+    operator = {"X-Operator-Token": token}
     client = build_opener(ProxyHandler({}))
     # A coordinator stages the authoritative records before the bulletin arrives.
     case = request_json(client, base_url + "/api/events", operator,

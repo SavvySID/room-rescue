@@ -5,19 +5,11 @@ import socket
 import subprocess
 import sys
 import time
-from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import URLError
 from urllib.request import ProxyHandler, Request, build_opener
 
-
-class OperatorToken(HTMLParser):
-    value = None
-
-    def handle_starttag(self, tag, attrs):
-        attributes = dict(attrs)
-        if tag == "meta" and attributes.get("name") == "operator-token":
-            self.value = attributes.get("content")
+from tools.deliver_example import parse_operator_link
 
 
 class LocalRun:
@@ -65,18 +57,16 @@ class LocalRun:
                 for line in log_path.read_text(encoding="utf-8", errors="replace").splitlines():
                     if line.startswith("Operator console: "):
                         self.login_url = line.removeprefix("Operator console: ").strip()
-                if not self.login_url or not self.login_url.startswith(self.url + "/open/"):
+                if not self.login_url:
                     time.sleep(0.1)
                     continue
                 try:
-                    with self.client.open(self.login_url, timeout=2) as response:
-                        parser = OperatorToken()
-                        parser.feed(response.read().decode())
-                        self.token = parser.value
-                        if not self.token:
-                            raise RuntimeError("Operator page is missing its token")
-                        return
-                except URLError:
+                    origin, self.token = parse_operator_link(self.login_url)
+                    if origin != self.url:
+                        raise RuntimeError("Operator link belongs to a different service")
+                    self.api("/api/state")
+                    return
+                except (URLError, ValueError):
                     time.sleep(0.15)
             raise TimeoutError(f"Service startup timed out. Inspect {log_path}")
         except BaseException:

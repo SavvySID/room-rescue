@@ -13,7 +13,7 @@ from playwright.async_api import Error as BrowserError, async_playwright
 
 from .evidence import read_notice
 from .model import classify_notice
-from .store import eligibility
+from .store import bulletin_route_restriction, eligibility
 
 
 class Review(Exception):
@@ -74,8 +74,9 @@ def _verify(receipts, event, original, rooms, selected=None):
         raise Review("The receipt does not identify one room in the current inventory.")
     room = matching[0]
     # The event's own booking occupies this room. Recheck all other requirements.
-    if eligibility(event, room | {"available": True}):
-        raise Review("The saved room no longer meets the verified event requirements.")
+    reason = eligibility(event, room | {"available": True})
+    if reason:
+        raise Review(f"The saved room no longer meets the verified event requirements. {reason}")
     agrees = (
         receipt.get("id") and receipt.get("route")
         and receipt["incident_id"] == original["incident_id"]
@@ -165,6 +166,10 @@ async def run_worker(incident_id, epoch, base_url, worker_token, store, model_mo
                 rooms = await _records(page, "room")
                 receipt = _verify(await _records(page, "receipt"), event, event, rooms)
                 if not receipt:
+                    if event["requires_step_free"]:
+                        reason = bulletin_route_restriction(notice)
+                        if reason:
+                            raise Review(reason)
                     named_events = set(re.findall(r"\bEVT-\d+\b", notice.upper()))
                     if named_events and named_events != {event["event_id"]}:
                         raise Review("The notice names a different or additional event.")

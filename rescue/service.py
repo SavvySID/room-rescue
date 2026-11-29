@@ -2,9 +2,13 @@
 
 import asyncio
 import hmac
+import logging
 import secrets
 import sqlite3
 import time
+from collections import deque
+from ipaddress import ip_address
+from math import ceil
 from pathlib import Path
 
 from aiohttp import web
@@ -14,9 +18,27 @@ from .store import MAX_ATTENDANCE, MAX_NOTICE, SCENARIOS, PolicyError, SourceKey
 from .worker import run_worker
 
 
+INGRESS_PER_MINUTE = 60
+
+
+def admit_ingress(recent):
+    now = time.monotonic()
+    while recent and recent[0] <= now - 60:
+        recent.popleft()
+    if len(recent) == recent.maxlen:
+        delay = ceil(recent[0] + 60 - now)
+        raise web.HTTPTooManyRequests(text=f"Work intake is busy. Retry in {delay} seconds.",
+                                      headers={"Retry-After": str(delay)})
+    recent.append(now)
+
+
 def database_busy(error):
     primary_code = getattr(error, "sqlite_errorcode", 0) & 255
     return primary_code in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED)
+
+
+DISPATCH_FAILURE = ("Dispatcher unavailable. Check the booking database and restart Room Rescue "
+                    "with the same database to recover unfinished work.")
 
 
 class Control:
@@ -25,7 +47,10 @@ class Control:
         self.model = model
         self.base_url = f"http://127.0.0.1:{port}"
         self.operator_token = secrets.token_urlsafe(32)
+        self.operator_ingress = deque(maxlen=INGRESS_PER_MINUTE)
+        self.bulletin_ingress = deque(maxlen=INGRESS_PER_MINUTE)
         self.wake = asyncio.Event()
+        self.dispatch_task = None
         self.stop_marker = Path(str(self.store.path.resolve()) + ".stop-pending")
         self.recovered_stop = self.stop_marker.exists()
         self.store.stop_pending = self.recovered_stop
@@ -91,9 +116,17 @@ class Control:
                 finally:
                     self.worker_token = self.active = self.incident = self.epoch = None
 
+    @property
+    def dispatch_error(self):
+        if self.dispatch_task is not None and self.dispatch_task.done():
+            return DISPATCH_FAILURE
+        return None
+
     def require_accepting_work(self):
         if self.store.stop_pending:
             raise web.HTTPConflict(text="Stop is pending. Retry Stop before re-arming.")
+        if self.dispatch_error:
+            raise web.HTTPServiceUnavailable(text=self.dispatch_error)
 
     async def halt(self):
         if self.stop_task is not None and self.stop_task.done() and not self.store.stop_pending:
@@ -171,12 +204,14 @@ class Control:
         try:
             snapshot = self.store.snapshot()
         except sqlite3.Error:
-            if not self.store.stop_pending:
+            if not self.store.stop_pending and not self.dispatch_error:
                 raise
-            snapshot = dict(armed=False, epoch=None, receipt_count=None, incidents=[], logs=[])
-        if self.store.stop_pending:
+            snapshot = dict(armed=None, epoch=None, receipt_count=None, incidents=[], logs=[])
+        operator_stopped = None if snapshot["armed"] is None else not snapshot["armed"]
+        if self.store.stop_pending or self.dispatch_error:
             snapshot["armed"] = False
         return dict(snapshot, model=self.model, active_incident=self.incident,
+                    operator_stopped=operator_stopped, dispatch_error=self.dispatch_error,
                     model_owner="service" if self.runtime is not None else "external" if self.model == "local" else "none",
                     preview_seq=self.preview_seq, preview_incident=self.preview_incident,
                     stop_write_ms=self.stop_write_ms, stop_cleanup_ms=self.stop_cleanup_ms,
@@ -188,7 +223,11 @@ CONTROL = web.AppKey("control", Control)
 
 @web.middleware
 async def local_only(request, handler):
-    if "http://" + request.host != request.app[CONTROL].base_url:
+    try:
+        peer_is_local = ip_address(request.remote).is_loopback
+    except ValueError:
+        peer_is_local = False
+    if not peer_is_local or "http://" + request.host != request.app[CONTROL].base_url:
         raise web.HTTPForbidden(text="Open the loopback address printed by Room Rescue.")
     origin = request.headers.get("Origin")
     if origin and origin != request.app[CONTROL].base_url:
@@ -207,6 +246,10 @@ async def security_headers(request, response):
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Cache-Control"] = "no-store"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; "
+        "connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
+    )
 
 
 def operator(request):
@@ -231,11 +274,11 @@ async def login(request):
     key = request.match_info["key"]
     if not key.isascii() or not secrets.compare_digest(key, control.operator_token):
         raise web.HTTPForbidden()
-    return web.Response(text=views.dashboard(key), content_type="text/html")
+    return await dashboard(request)
 
 
 async def dashboard(request):
-    return web.Response(text=views.dashboard(""), content_type="text/html")
+    return web.Response(text=views.dashboard(), content_type="text/html")
 
 
 async def state(request):
@@ -301,6 +344,8 @@ async def refresh_delivery(request):
 
 async def add_notice(request):
     control = operator(request)
+    control.require_accepting_work()
+    admit_ingress(control.operator_ingress)
     staged = request.path == "/api/events"
     schedule_fields = {"event_name", "start", "end"}
     fields = {"scenario", "attendance"} | schedule_fields if staged else {"scenario", "attendance", "notice"}
@@ -356,6 +401,7 @@ async def deliver(request):
     if not supplied.isascii() or not secrets.compare_digest(supplied, "Bearer " + delivery_key(control, incident_id)):
         raise web.HTTPForbidden(text="Invalid event delivery authorization.")
     control.require_accepting_work()
+    admit_ingress(control.bulletin_ingress)
     try:
         notice = await read_bulletin(request)
         control.require_accepting_work()
@@ -401,6 +447,8 @@ async def portal(request):
 
 async def book(request):
     control = worker(request)
+    if request.headers.getall("Origin", []) != [control.base_url]:
+        raise web.HTTPForbidden(text="The booking form must be submitted from its campus portal.")
     incident_id, epoch = control.incident, control.epoch
     task = asyncio.current_task()
     control.pending_posts.add(task)
@@ -419,6 +467,7 @@ async def finish_booking(request, control, incident_id, epoch):
     if detail["scenario"] == "delayed":
         control.store.log(incident_id, "submit_pending", "Portal is processing the reservation. Stop can still cancel this request.")
         await asyncio.sleep(5)
+    control.require_accepting_work()
     try:
         control.store.commit(incident_id, room_id, epoch)
     except PolicyError:
@@ -426,6 +475,12 @@ async def finish_booking(request, control, incident_id, epoch):
     if detail["scenario"] == "lost_ack" and not detail["receipt"]:
         raise web.HTTPServiceUnavailable(text="The reservation response was interrupted. Reopen the event.")
     raise web.HTTPSeeOther(f"/portal/{incident_id}")
+
+
+def log_dispatch_exit(task):
+    if not task.cancelled():
+        error = task.exception()
+        logging.getLogger(__name__).error("%s (%s)", DISPATCH_FAILURE, type(error).__name__ if error else "early exit")
 
 
 async def lifecycle(app):
@@ -444,12 +499,13 @@ async def lifecycle(app):
             await control.halt()
         control.store.recover()
         control.wake.set()
-        task = asyncio.create_task(control.dispatch())
+        control.dispatch_task = asyncio.create_task(control.dispatch())
+        control.dispatch_task.add_done_callback(log_dispatch_exit)
         try:
             yield
         finally:
-            task.cancel()
-            await asyncio.gather(task, return_exceptions=True)
+            control.dispatch_task.cancel()
+            await asyncio.gather(control.dispatch_task, return_exceptions=True)
             if control.stop_task is not None:
                 await asyncio.shield(control.stop_task)
             if control.runtime is not None:

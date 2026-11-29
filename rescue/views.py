@@ -20,12 +20,11 @@ def _attrs(values):
     )
 
 
-def _page(title, body, token=None):
-    meta = "" if token is None else f'<meta name="operator-token" content="{_value(token)}">'
-    script = "" if token is None else '<script src="/static/console.js" defer></script>'
+def _page(title, body, *, console=False):
+    script = '<script src="/static/console.js" defer></script>' if console else ""
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{_value(title)}</title>{meta}<link rel="stylesheet" href="/static/console.css">
+    <title>{_value(title)}</title><link rel="stylesheet" href="/static/console.css">
     {script}</head><body>{body}</body></html>"""
 
 
@@ -33,7 +32,7 @@ def _brand(name):
     return f'<div class="brand"><span class="brand-symbol" aria-hidden="true"></span>{name}</div>'
 
 
-def dashboard(operator_token):
+def dashboard():
     return _page("Room Rescue · Operations", f"""
     <a class="skip" href="#main">Skip to operations</a>
     <header class="mast"><div class="frame mast-inner">{_brand("Room Rescue")}
@@ -106,7 +105,7 @@ def dashboard(operator_token):
           <div class="model-foot"><span class="field-label">Inference</span><strong id="model-name">—</strong></div>
         </aside>
       </div>
-    </main>""", operator_token)
+    </main>""", console=True)
 
 
 def portal(detail):

@@ -22,7 +22,7 @@ def main():
     args.db.parent.mkdir(parents=True, exist_ok=True)
     app = build_app(args.db, args.model, args.port, args.model_dir)
     control = app[CONTROL]
-    print(f"Operator console: {control.base_url}/open/{control.operator_token}", flush=True)
+    print(f"Operator console: {control.base_url}/#operator={control.operator_token}", flush=True)
     web.run_app(app, host="127.0.0.1", port=args.port, access_log=None, print=None)
 
 

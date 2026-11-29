@@ -1,0 +1,112 @@
+{
+  "checked_utc": "2026-11-29T19:46:45+00:00",
+  "method": "Each bulletin was delivered to a separate fresh production sandbox via its event-scoped credential. The model and Chromium ran locally. The trusted room closure was set, the trusted lift-outage field was empty. Receipts, submit events, and verification events come from the actual service.",
+  "source_sha256": {
+    "rescue/store.py": "3be24e34b020d97777a99cb253a6ec0c8ceccbed79c47557d6a06bf9e1d8bdca",
+    "rescue/worker.py": "4a50352dc5be29c02203762c30383ab1149311bb59e0cc78edf542d7693efe22"
+  },
+  "runs": [
+    {
+      "case": "registered_name",
+      "notice": "Facilities bulletin for EVT-0001: Orchid Hall is closed for repairs during the studio session. North Lift is out of service throughout the session.",
+      "closure_verified": true,
+      "trusted_failed_lift": null,
+      "status": "confirmed",
+      "reason": "Verified receipt RR-00001 on the portal.",
+      "model_actions": [
+        "inspect"
+      ],
+      "submitted_rooms": [
+        "CDR"
+      ],
+      "verified_receipts": [
+        "RR-00001"
+      ],
+      "room": "Cedar Studio",
+      "route": "Level entrance from East Walk"
+    },
+    {
+      "case": "registered_alias",
+      "notice": "Facilities bulletin for EVT-0001: Orchid Hall is closed for repairs during the studio session. North Elevator is out of service throughout the session.",
+      "closure_verified": true,
+      "trusted_failed_lift": null,
+      "status": "confirmed",
+      "reason": "Verified receipt RR-00001 on the portal.",
+      "model_actions": [
+        "inspect"
+      ],
+      "submitted_rooms": [
+        "CDR"
+      ],
+      "verified_receipts": [
+        "RR-00001"
+      ],
+      "room": "Cedar Studio",
+      "route": "Level entrance from East Walk"
+    },
+    {
+      "case": "registered_location",
+      "notice": "Facilities bulletin for EVT-0001: Orchid Hall is closed for repairs during the studio session. The lift at the north entrance is out of service throughout the session.",
+      "closure_verified": true,
+      "trusted_failed_lift": null,
+      "status": "confirmed",
+      "reason": "Verified receipt RR-00001 on the portal.",
+      "model_actions": [
+        "inspect"
+      ],
+      "submitted_rooms": [
+        "CDR"
+      ],
+      "verified_receipts": [
+        "RR-00001"
+      ],
+      "room": "Cedar Studio",
+      "route": "Level entrance from East Walk"
+    },
+    {
+      "case": "unresolved_lift",
+      "notice": "Facilities bulletin for EVT-0001: Orchid Hall is closed for repairs during the studio session. The goods elevator is out of service throughout the session.",
+      "closure_verified": true,
+      "trusted_failed_lift": null,
+      "status": "needs_review",
+      "reason": "The bulletin contains an unresolved access-route reference. A coordinator must verify the affected route.",
+      "model_actions": [],
+      "submitted_rooms": [],
+      "verified_receipts": [],
+      "room": null,
+      "route": null
+    },
+    {
+      "case": "mixed_reference",
+      "notice": "Facilities bulletin for EVT-0001: Orchid Hall is closed for repairs during the studio session. North Lift and the service elevator are out of service.",
+      "closure_verified": true,
+      "trusted_failed_lift": null,
+      "status": "needs_review",
+      "reason": "The bulletin contains an unresolved access-route reference. A coordinator must verify the affected route.",
+      "model_actions": [],
+      "submitted_rooms": [],
+      "verified_receipts": [],
+      "room": null,
+      "route": null
+    },
+    {
+      "case": "no_access_report",
+      "notice": "Facilities bulletin for EVT-0001: Orchid Hall is closed for repairs during the studio session.",
+      "closure_verified": true,
+      "trusted_failed_lift": null,
+      "status": "confirmed",
+      "reason": "Verified receipt RR-00001 on the portal.",
+      "model_actions": [
+        "inspect"
+      ],
+      "submitted_rooms": [
+        "LND"
+      ],
+      "verified_receipts": [
+        "RR-00001"
+      ],
+      "room": "Linden Lecture Hall",
+      "route": "North entrance via North Lift"
+    }
+  ]
+}

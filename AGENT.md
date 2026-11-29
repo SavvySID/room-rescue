@@ -29,10 +29,12 @@ The operator's direct `POST /api/incidents` route creates a case with a notice i
 | Event | Agent behavior |
 |---|---|
 | The organizer releases the original room voluntarily | The recorded closure check prevents an automatic move. |
-| A lift is recorded out of service, its registered name appears in a new bulletin, or the route evidence expires | Withhold rooms whose only step-free route depends on that asset or evidence. Choose an independent route if available. Otherwise preserve the assignment for review. |
+| A new bulletin identifies a known lift by name, alias or registered location | Exclude rooms dependent on that lift. Choose an independently verified route if available. An unresolved access reference goes to review before submission. |
+| Route evidence expires or the campus record lists a failed lift | Withhold rooms whose only step-free route depends on that evidence or lift. |
 | A second coordinator takes the selected room | Reopen the event after the conflict, check fresh inventory, and try one other eligible candidate. |
 | A booking is saved but its response is lost | Read the actual reservation before considering another write. The incident can have one saved relocation receipt. |
 | The service restarts during a run | Revoke the old run authorization and requeue unfinished running work. A new browser session checks for a saved receipt before acting. |
+| The dispatcher exits while claiming an incident | Display **Dispatcher unavailable**, refuse new work and keep Stop available. Restart with the same database to reconcile the queue after inspecting storage. |
 | The operator stops dispatch | Revoke worker authority, cancel pending work, mark affected runs stopped and keep any earlier committed receipt visible. |
 
 ## Implementation map
