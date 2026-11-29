@@ -107,7 +107,7 @@ def test_stop_during_database_lock_saves_marker_and_recovers(tmp_path):
         result = service.api("/api/stop", {})
         assert result["stop_pending"] is True
         assert result["armed"] is False
-        assert "SQLite" in result.get("stop_error", "")
+        assert "Retry Stop" in result["stop_error"] and "SQLite" not in result["stop_error"]
         # New publishes are rejected while stopped.
         with pytest.raises(Exception):
             service.api("/api/incidents", {"scenario": "normal"})
