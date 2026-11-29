@@ -14,6 +14,8 @@
 
 In **local** mode, Qwen2.5-1.5B-Instruct runs through llama.cpp. It receives untrusted facilities prose and the allowed event IDs, then classifies the room status as a closure or a case for review. The code validates that single-field JSON response and associates it with the assigned event. Approved room inventory, booking policy, operator credentials and database access stay in application code. Invalid output, ambiguity or a failed model request leads to review.
 
+With `--model-dir`, the dispatcher starts its own llama.cpp child from the prepared model cache, checks its identity on a private loopback port and uses a per-launch bearer token. The child stays warm across incidents until the operator stops the agent or the service shuts down gracefully. After re-arming, a fresh incident starts a new child. For a shared development server, `--model local` without a model directory connects to the separately managed server.
+
 In **rules** mode, a small keyword classifier replaces that call. It is a reproducible comparison for browser and safety checks. Both modes use the same worker, eligibility logic and portal. Model usage records elapsed time and any prompt/completion counts returned by the local server. Local inference incurs $0 in metered API charges. Runtime, electricity and the initial download still have costs. [Model setup and evaluation](docs/model.md)
 
 ## External trigger and permissions
@@ -40,6 +42,7 @@ The operator's direct `POST /api/incidents` route creates a case with a notice i
 | [Service](rescue/service.py) | Operator endpoints, incident queue, worker session, stop and re-arm. |
 | [Browser worker](rescue/worker.py) | Page reads, network restrictions, bounded candidate selection, submit and independent read-back. |
 | [Model](rescue/model.py) | Local inference, schema validation and the separately selected rules baseline. |
+| [Model runtime](rescue/runtime.py) | Start, authenticate and terminate the inference process owned by this service. |
 | [Portal store](rescue/store.py) | Authoritative facility records, interval conflicts, transactional commit, durable stop and ordered audit. |
 | [Views](rescue/views.py) | Operator console and the separately authorized campus portal. |
 

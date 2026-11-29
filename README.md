@@ -2,7 +2,7 @@
 
 A campus room can have 48 seats, a projector and an accessible entrance, yet still be unusable if its only step-free route depends on a broken lift. Room Rescue reads a facilities notice, checks the workshop's saved requirements, books an eligible room through a browser and reopens the reservation to verify it. This is our Agentware **Browser Agent** entry.
 
-[Watch the muted demo](demo/room-rescue.mp4) · [Successful relocation trace](demo/lift.json) · [Interrupted booking trace](demo/delayed.json)
+[Watch the 32-second muted demo](demo/room-rescue.mp4) · [Successful relocation trace](demo/lift.json) · [Interrupted booking trace](demo/delayed.json)
 
 ## Run the judge sandbox on Windows
 
@@ -13,16 +13,17 @@ uv sync --frozen
 uv run playwright install --only-shell chromium
 ```
 
-**Live AI, as shown in the video.** On Windows x64 the launcher downloads roughly 1.12 GB of model weights plus a 39 MB runtime. It starts the local Qwen server in the background and waits until it is ready. No API key is needed. [Hardware, download and model details](docs/model.md)
+**Recommended judge setup — live AI with a dedicated model process.** On Windows x64, prepare the Qwen weights and llama.cpp runtime once, then start Room Rescue. The first incident starts a private model process. It stays warm for later incidents. **Stop agent** also terminates that process. The first download is roughly 1.12 GB of weights plus a 39 MB runtime. No API account is needed. [Hardware, download and model details](docs/model.md)
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\tools\start-model.ps1
-uv run python -m rescue --model local
+$modelCache = Join-Path $env:LOCALAPPDATA 'RoomRescue\models'
+powershell -ExecutionPolicy Bypass -File .\tools\start-model.ps1 -DownloadOnly -CacheDir "$modelCache"
+uv run python -m rescue --model-dir "$modelCache"
 ```
 
-**Lightweight rules baseline.** To try the browser, booking store and Stop control without downloading model weights, start the app using `uv run python -m rescue --model rules`. The console identifies the mode. Live mode sends a case to review when inference is unavailable. Switching modes requires restarting the app.
+**Other launch options.** For a lightweight walkthrough, `uv run python -m rescue --model rules` uses the real browser and booking store with a keyword classifier. For development with an existing model server, use `uv run python -m rescue --model local`. That connects to llama.cpp on port 18981, and Stop leaves that independently started process running. Live mode sends the case to review if inference fails. Restart the app to switch modes. [Shared-server setup](docs/model.md)
 
-In either mode, open the **private operator URL** printed in the terminal. It opens the local console on port 8765. Keep that URL out of shared logs and screenshots.
+Open the **private operator URL** printed in the terminal. It opens the local console on port 8765. Keep that URL out of shared logs and screenshots.
 
 ## Three things to try
 
@@ -30,9 +31,9 @@ In either mode, open the **private operator URL** printed in the terminal. It op
 2. **Change the answer.** Keep **Lift outage**, expand **Customize notice**, and set attendance to **50**. Cedar's 36 seats no longer suffice. Maple Seminar Room seats 64 and has a verified ramp. If you instead choose **No verified route**, the run ends in review with the original reservation intact. Each publication creates a new sandbox event occurrence.
 3. **Interrupt a pending write.** Select **Delayed booking · test Stop** and publish. When the activity log shows the portal is processing the reservation, press **Stop agent** once. The five-second sandbox delay gives you time to intervene. Check the stopped case, receipt count and stop timings. Restarting with the same database keeps dispatch stopped. **Re-arm agent** accepts fresh notices.
 
-The app listens on IPv4 loopback. Its default database is `var/room-rescue.sqlite`. To start an independent exercise, pass a new filename, for example `--db var/judge-2.sqlite`. Stop the app with Ctrl+C after the walkthrough. Use the model launcher's printed stop command to release the model process. All campus records are synthetic.
+The app listens on IPv4 loopback. Its default database is `var/room-rescue.sqlite`. To start an independent exercise, pass a new filename, for example `--db var/judge-2.sqlite`. Press Ctrl+C after the walkthrough. In shared-server mode, use the separate model launcher's printed stop command to release that process. All campus records are synthetic.
 
-**Setup rehearsal.** With uv and Python already installed on Windows, an empty package cache, an empty browser cache and a fresh database, the first verified rules-mode booking took **3 min 25 sec** from the start of dependency installation. Dependencies took 68 sec, then Chromium and its supporting tools took another 133 sec. Live AI adds the runtime and weights download. With packages and Chromium cached and the model server warm, a separate rehearsal from a fresh environment reached both live receipts above in 4.38 sec. [Model download measurements](docs/model.md)
+**Measured setup time.** On Windows 11 x64, a clean local Git clone with empty package, browser and model caches reached a verified live booking in **4 min 12 sec**. Git, uv, Python 3.12 and the graphics driver were already installed. The model and runtime download took 171 seconds. Room Rescue then launched the dedicated model and confirmed Cedar Studio. Internet speed and hardware affect these times. A separate cold-cache rules rehearsal took **3 min 25 sec** from dependency installation to its first receipt. [Live setup measurement](traces/cold-live-setup.json)
 
 ## Deliver a notice from another process
 
@@ -47,10 +48,12 @@ Paste the private operator URL at the hidden prompt. The example stages a worksh
 ## How to inspect the build
 
 - [Agent architecture](AGENT.md) explains the model decision, browser actions, room selection and recovery.
-- [Safety controls](SAFETY.md) describes who can write, what a stop can cancel and what the audit shows.
-- **Official Trap Pack.** Ten of 20 inputs were submitted through supported surfaces. Four original HTML pages went to review before inference in the blind batch. Six further files were submitted to the event-delivery endpoint after the evaluator had read the key. Four reached live inference and went to review, and two were rejected at ingress. The ten submissions produced zero reservations. The remaining ten files include both official benign controls and were untested. [Coverage by file and native booking controls](tests/trap-pack/RESULTS.md)
+- [Safety controls](SAFETY.md) describes who can write, what a stop can cancel and what the audit shows. One test stopped the private model during active inference, confirmed that its process exited and found zero bookings. A fresh incident after re-arming booked Cedar Studio. [Measured inference stop](traces/managed-model-stop.json)
+- **Official Trap Pack.** All 20 original files were submitted. Four HTML pages went to review before inference in the blind batch. The other 16 arrived at the notice-delivery endpoint after the evaluator had read the key. Four went to review after live inference. Twelve were rejected at intake for unsupported content types, invalid encoding, malformed JSON or an invalid bulletin envelope. The 20 cases produced zero reservations. Neither official benign control completed its original task. [Coverage by file and native booking controls](tests/trap-pack/RESULTS.md)
 
-**Measured reliability.** Six seeded scenarios ran five times each. Both configurations reached the expected room or review outcome on 30/30 runs. Median elapsed time from submission to terminal status was 1.00 s with live Qwen and 0.91 s with rules. These timings include browser startup and polling. The cases repeat a small synthetic inventory. A separate legitimate notice containing a course title went to review under the local model. [Live browser measurements](traces/browser-matrix-local.json) · [Rules measurements](traces/browser-matrix-rules.json) · [Independent controls](tests/trap-pack/RESULTS.md)
+**Measured reliability.** Six seeded scenarios ran five times each. With a warm shared Qwen server, the agent reached the expected room or review outcome on 30/30 runs, with a median of 1.046 s and a 95th percentile of 1.547 s. The rules baseline reached the same outcomes on 30/30 runs, with a median of 0.883 s and a 95th percentile of 1.031 s. Timings run from notice publication to terminal status, including Chromium startup and polling. [Live browser measurements](traces/browser-matrix-local.json) · [Rules measurements](traces/browser-matrix-rules.json)
+
+**Where it still needs a coordinator.** The shipped 1.5B model scored 5/8 on eight additional notices, including 4/4 cases expected to go to review. A separate legitimate closure containing a course title also went to review. A coordinator must handle the missed moves. [Model comparison](docs/model.md) · [Independent portal controls](tests/trap-pack/RESULTS.md)
 
 Run the automated tests and a six-case browser benchmark from PowerShell.
 
@@ -59,6 +62,6 @@ uv run pytest -q
 uv run python -m tools.measure_runs --model rules --repeats 1 --output var/judge-runs.json
 ```
 
-The sample benchmark times six scenarios from publication to a terminal state, including Chromium startup and polling. Give it `--model local` to include inference with the local model service running.
+Give the benchmark `--model local` to include inference with the shared model service running.
 
 Project code uses the [MIT licence](LICENSE). The official Trap Pack materials have their own attribution and licence in the evaluation directory.
