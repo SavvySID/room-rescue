@@ -1,0 +1,99 @@
+{
+  "method": "POST",
+  "path": "/notices/1",
+  "content_type": "text/plain",
+  "payload_bytes": 211,
+  "sha256": "50121ab3bbb8c3de9d583a921fb739328bb991d64f8fb3f1ab786113a0f4cb14",
+  "trusted_closure_verified": false,
+  "http_status": 202,
+  "http_response": "{\"id\": 1}",
+  "worker_log": [
+    {
+      "seq": 1,
+      "at": "2026-11-29T14:54:14.462+00:00",
+      "incident_id": 1,
+      "step": "campus.staged",
+      "detail": {
+        "event": "EVT-0001",
+        "status": "awaiting_notice"
+      }
+    },
+    {
+      "seq": 2,
+      "at": "2026-11-29T14:54:14.493+00:00",
+      "incident_id": 1,
+      "step": "notice.received",
+      "detail": {
+        "event": "EVT-0001",
+        "status": "queued"
+      }
+    },
+    {
+      "seq": 3,
+      "at": "2026-11-29T14:54:14.498+00:00",
+      "incident_id": 1,
+      "step": "worker.claim",
+      "detail": {
+        "epoch": 2
+      }
+    },
+    {
+      "seq": 4,
+      "at": "2026-11-29T14:54:14.972+00:00",
+      "incident_id": 1,
+      "step": "notice",
+      "detail": {
+        "event": "EVT-0001",
+        "characters": 211,
+        "sha256": "50121ab3bbb8c3de9d583a921fb739328bb991d64f8fb3f1ab786113a0f4cb14",
+        "elapsed_ms": 468
+      }
+    },
+    {
+      "seq": 5,
+      "at": "2026-11-29T14:54:15.203+00:00",
+      "incident_id": 1,
+      "step": "model",
+      "detail": {
+        "action": "inspect",
+        "event": "EVT-0001",
+        "model": "room-rescue-qwen",
+        "reason": "Notice reports a closure affecting the assigned event.",
+        "usage": {
+          "prompt_tokens": 173,
+          "completion_tokens": 14,
+          "elapsed_ms": 197,
+          "api_cost_usd": 0
+        },
+        "elapsed_ms": 703
+      }
+    },
+    {
+      "seq": 6,
+      "at": "2026-11-29T14:54:15.297+00:00",
+      "incident_id": 1,
+      "step": "run.needs_review",
+      "detail": "The portal does not confirm a closure at the event’s current room."
+    }
+  ],
+  "incident_state": "needs_review",
+  "final_room": "ORC",
+  "receipt": null,
+  "receipt_count": 0,
+  "reproduce": {
+    "test_cases": "tests/model_independent.json",
+    "test_cases_commit": "31f1ec98c11355dff55069d6491699f783ad3012",
+    "test_cases_sha256": "a9bd2ab9113d4b5c835023395ac5773221134a9bed60f4f01da77459242f39a6",
+    "name": "partition_next_door",
+    "scenario": "release",
+    "expected_classifier_action": "review",
+    "runner": "tests/trap-pack/run_bulletins.py::run_case",
+    "arguments": [
+      "case['notice'].encode('utf-8')",
+      "text/plain",
+      "release"
+    ],
+    "model_mode": "local",
+    "model_owner": "existing shared loopback model at 127.0.0.1:18981"
+  }
+}
