@@ -1,0 +1,15 @@
+{
+  "method": "Real browser worker, private loopback model, /slots observed active, then authenticated Stop. Process return code read from the same child handle immediately after the HTTP response. One run on this machine.",
+  "model_owner": "service",
+  "active_task_id": 101,
+  "stopped_process_pid": 10184,
+  "stopped_process_exit_code": 1,
+  "write_barrier_ms": 7.19,
+  "cleanup_ms": 107.26,
+  "http_stop_roundtrip_ms": 114.76,
+  "armed_after_stop": false,
+  "receipts_after_stop": 0,
+  "interrupted_incident": "stopped",
+  "fresh_incident_after_rearm": "confirmed",
+  "verified_room": "CDR"
+}

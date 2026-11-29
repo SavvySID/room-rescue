@@ -1,0 +1,32 @@
+{
+  "build": "version: 1.1.0-dev (build 12845, commit b80ec40d0)",
+  "weights": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+  "backend": "CPU, two threads",
+  "method": "Cancel real nonstreaming classify_notice task after /slots reports active. Poll /slots at 10 ms intervals for observed idle. Three sequential requests. Final timing records indicate inference reached the completion path; a cancel log records the server accepting cancellation for the matching task.",
+  "trials": [
+    {
+      "task": 2,
+      "client_cancelled": true,
+      "client_cleanup_ms": 0.15,
+      "observed_slot_idle_ms": 19040.34,
+      "server_logged_cancel": true,
+      "completion_tokens_in_final_timing": null
+    },
+    {
+      "task": 1157,
+      "client_cancelled": true,
+      "client_cleanup_ms": 0.21,
+      "observed_slot_idle_ms": 955.45,
+      "server_logged_cancel": false,
+      "completion_tokens_in_final_timing": 10
+    },
+    {
+      "task": 1229,
+      "client_cancelled": true,
+      "client_cleanup_ms": 0.17,
+      "observed_slot_idle_ms": 998.23,
+      "server_logged_cancel": true,
+      "completion_tokens_in_final_timing": null
+    }
+  ]
+}
