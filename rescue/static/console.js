@@ -1,7 +1,13 @@
 "use strict";
 
 const byId = (id) => document.getElementById(id);
-const operator = document.querySelector('meta[name="operator-token"]').content;
+const bootstrap = document.querySelector('meta[name="operator-token"]');
+const operator = bootstrap.content || sessionStorage.getItem("room-rescue-operator");
+if (bootstrap.content) {
+  history.replaceState(null, "", "/");
+  sessionStorage.setItem("room-rescue-operator", operator);
+  bootstrap.remove();
+}
 const scenarioNames = Object.fromEntries(
   Array.from(byId("scenario").options, (option) => [option.value, option.textContent])
 );
@@ -25,6 +31,10 @@ let polling = false;
 let busy = false;
 let historySignature = "";
 let auditSignature = "";
+let previewRequest = "";
+let previewController = null;
+let previewBlob = "";
+let previewCase = null;
 
 function element(tag, content, className) {
   const result = document.createElement(tag);
@@ -44,7 +54,7 @@ function badge(target, status, dark = false) {
 
 async function request(path, options = {}) {
   const response = await fetch(path, {
-    ...options, cache: "no-store",
+    ...options, cache: "no-store", credentials: "omit", mode: "same-origin", redirect: "error",
     headers: {"X-Operator-Token": operator, ...options.headers},
   });
   if (!response.ok) {
@@ -56,7 +66,9 @@ async function request(path, options = {}) {
     } catch { if (response.headers.get("content-type")?.includes("text/plain")) reason = body.slice(0, 250); }
     throw new Error(reason || ("Request failed (" + response.status + ")"));
   }
-  return response.headers.get("content-type")?.includes("json") ? response.json() : null;
+  const type = response.headers.get("content-type");
+  if (type?.startsWith("image/jpeg")) return response.blob();
+  return type?.includes("json") ? response.json() : null;
 }
 
 function briefDetail(detail) {
@@ -89,6 +101,7 @@ function renderHistory(items, currentId) {
     button.append(label, state);
     button.onclick = async () => {
       selection = item.id;
+      updatePreview();
       try { await refreshSelection(item.id); } catch (error) { byId("feedback").textContent = error.message; }
     };
     li.append(button);
@@ -173,15 +186,36 @@ function updateControls() {
   byId("arm").disabled = busy;
 }
 
-function updatePreview() {
+async function updatePreview() {
   const preview = byId("worker-preview");
   const state = latestState;
-  const visible = Boolean(state?.preview_seq && latestCase && state.preview_incident === latestCase.id);
+  const id = selection ?? latestCase?.id;
+  const visible = Boolean(state?.preview_seq && id === latestCase?.id && state.preview_incident === id);
   preview.hidden = !visible;
   const image = byId("worker-frame");
-  const next = visible && preview.open ? "/api/preview?v=" + encodeURIComponent(state.preview_seq) : "";
-  if (next && image.getAttribute("src") !== next) image.src = next;
-  if (!visible) image.removeAttribute("src");
+  const next = visible && preview.open ? "/api/preview?" + new URLSearchParams({v: state.preview_seq, incident: id}) : "";
+  if (!next || id !== previewCase) {
+    image.removeAttribute("src");
+    if (previewBlob) URL.revokeObjectURL(previewBlob);
+    previewBlob = "";
+  }
+  if (next === previewRequest) return;
+  previewController?.abort();
+  previewRequest = next;
+  if (!next) return;
+  previewCase = id;
+  const controller = new AbortController();
+  previewController = controller;
+  try {
+    const frame = await request(next, {signal: controller.signal});
+    if (controller.signal.aborted) return;
+    const previous = previewBlob;
+    previewBlob = URL.createObjectURL(frame);
+    image.src = previewBlob;
+    if (previous) URL.revokeObjectURL(previous);
+  } catch {
+    if (!controller.signal.aborted) previewRequest = "";
+  }
 }
 
 async function poll() {
@@ -267,5 +301,11 @@ byId("export").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
-void poll();
-setInterval(poll, 600);
+if (operator) {
+  void poll();
+  setInterval(poll, 600);
+} else {
+  byId("feedback").textContent = "Open the private operator link printed in the local Room Rescue terminal.";
+  byId("connection").textContent = "Signed out";
+  byId("system-status").textContent = "Operator sign-in required";
+}
