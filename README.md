@@ -30,7 +30,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\start-model.ps1 -DownloadOnly -
 uv run python -m rescue --model-dir "$modelCache"
 ```
 
-Open the **private operator URL** printed in the terminal. The first incident starts a dedicated model process. It stays warm for later incidents, and **Stop agent** terminates it. Keep the URL out of shared logs and screenshots.
+Open the **private operator URL** printed in the terminal, or select **Operator sign in** on the desk and paste that URL. The first incident starts a dedicated model process. It stays warm for later incidents, and **Stop agent** terminates it. Keep the URL out of shared logs and screenshots.
 
 **Other launch options.** For a lightweight walkthrough, run the first two setup commands above followed by `uv run python -m rescue --model rules`. This uses the real browser and booking store with a keyword classifier. For development with an existing model server on port 18981, use `uv run python -m rescue --model local`. Stop leaves that independently started process running. [Shared-server setup](docs/model.md)
 

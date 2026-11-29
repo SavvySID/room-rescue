@@ -39,7 +39,7 @@ let previewRequest = "";
 let previewController = null;
 let previewBlob = "";
 let previewCase = null;
-const signInMessage = "Open your private Room Rescue operator link to sign in.";
+const signInMessage = "Sign in with your private operator link to publish notices and control the agent.";
 const staleMessage = "Live updates interrupted. Displayed case details are from the last successful update.";
 
 function element(tag, content, className) {
@@ -62,13 +62,17 @@ function badge(target, status, dark = false) {
   setText(target, statusNames[status] || status);
 }
 
-async function request(path, options = {}) {
-  if (!operator) throw new Error(signInMessage);
-  const response = await fetch(path, {
+function fetchFromDesk(path, key, options = {}) {
+  return fetch(path, {
     signal: options.method ? undefined : AbortSignal.timeout(6000),
     ...options, cache: "no-store", credentials: "omit", mode: "same-origin", redirect: "error",
-    headers: {"X-Operator-Token": operator, ...options.headers},
+    headers: {"X-Operator-Token": key, ...options.headers},
   });
+}
+
+async function request(path, options = {}) {
+  if (!operator) throw new Error(signInMessage);
+  const response = await fetchFromDesk(path, operator, options);
   if (response.status === 403) {
     signOut();
     throw new Error(signInMessage);
@@ -264,7 +268,7 @@ function updateControls() {
   const stopped = latestState?.operator_stopped;
   byId("publish").disabled = busy || !armed;
   byId("stop").disabled = !authenticated || (stopped && !pending);
-  byId("stop").hidden = stopped && !pending;
+  byId("stop").hidden = !operator || (stopped && !pending);
   byId("stop-label").textContent = pending ? "Retry Stop" : "Stop agent";
   byId("arm").hidden = !stopped || pending || Boolean(latestState?.dispatch_error);
   byId("arm").disabled = busy || byId("arm").hidden;
@@ -323,8 +327,70 @@ function signOut() {
   byId("connection").textContent = "Signed out";
   byId("system-status").className = "pill";
   setText(byId("system-status"), "Operator sign-in required");
+  byId("system-status").hidden = true;
+  byId("operator-sign-in").hidden = false;
   setText(byId("feedback"), signInMessage);
 }
+
+function keyFromPrivateLink(value) {
+  let link;
+  try { link = new URL(value); } catch { return null; }
+  if (link.origin !== location.origin || link.username || link.password || link.search) return null;
+  if (link.pathname === location.pathname) return link.hash.match(/^#operator=([\w-]{32,128})$/)?.[1];
+  if (location.pathname === "/" && !link.hash) return link.pathname.match(/^\/open\/([\w-]{32,128})$/)?.[1];
+  return null;
+}
+
+const signInDialog = byId("sign-in-dialog");
+const signInField = byId("operator-link");
+let signInCheck;
+byId("operator-sign-in").onclick = () => signInDialog.showModal();
+byId("sign-in-cancel").onclick = () => signInDialog.close();
+signInDialog.addEventListener("close", () => {
+  signInCheck?.abort();
+  signInCheck = null;
+  signInField.value = "";
+  setText(byId("sign-in-error"), "");
+  byId("sign-in-submit").disabled = false;
+});
+byId("sign-in-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (signInCheck) return;
+  const key = keyFromPrivateLink(signInField.value.trim());
+  signInField.value = "";
+  const error = byId("sign-in-error");
+  if (!key) {
+    setText(error, "Paste the full private operator link for this desk.");
+    signInField.focus();
+    return;
+  }
+  const check = new AbortController();
+  signInCheck = check;
+  byId("sign-in-submit").disabled = true;
+  setText(error, "");
+  try {
+    const response = await fetchFromDesk("/api/state", key, {
+      signal: AbortSignal.any([check.signal, AbortSignal.timeout(6000)]),
+    });
+    if (response.status === 403) {
+      setText(error, "This link was not accepted. Use the current private operator link.");
+    } else if (!response.ok || typeof (await response.json())?.armed !== "boolean") {
+      setText(error, "The desk is unavailable. Try again.");
+    } else if (signInDialog.open && !check.signal.aborted) {
+      sessionStorage.setItem("room-rescue-operator", key);
+      location.reload();
+      return;
+    }
+  } catch {
+    if (!check.signal.aborted) setText(error, "Could not sign in. Try again.");
+  } finally {
+    if (signInCheck === check) {
+      signInCheck = null;
+      byId("sign-in-submit").disabled = false;
+      signInField.focus();
+    }
+  }
+});
 
 async function updatePreview() {
   const preview = byId("worker-preview");

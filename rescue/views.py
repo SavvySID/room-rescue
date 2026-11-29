@@ -42,9 +42,21 @@ def dashboard():
       <span class="mast-label">Campus operations</span>
       <div class="mast-controls"><span class="connection" id="connection">Connecting</span>
         <div class="system-controls"><span id="system-status" class="pill" role="status">Connecting</span>
+        <button id="operator-sign-in" type="button" class="sign-in-button" aria-haspopup="dialog" hidden>Operator sign in</button>
         <button id="stop" class="danger" type="button" disabled><i class="stop-icon" aria-hidden="true"></i><span id="stop-label">Stop agent</span></button>
         <button id="arm" class="secondary" type="button" hidden disabled>Re-arm agent</button></div>
       </div></div></header>
+    <dialog id="sign-in-dialog" aria-labelledby="sign-in-title">
+      <form id="sign-in-form" method="dialog">
+        <h2 id="sign-in-title">Operator sign in</h2>
+        <label for="operator-link">Private operator link</label>
+        <input id="operator-link" type="password" required autocomplete="off" spellcheck="false" aria-describedby="sign-in-help" autofocus>
+        <p class="input-help" id="sign-in-help">Paste the link issued for this desk. On Windows, right-click your operator shortcut and copy the URL from Properties.</p>
+        <p id="sign-in-error" role="alert"></p>
+        <div class="sign-in-actions"><button type="button" class="outline" id="sign-in-cancel">Cancel</button>
+          <button type="submit" class="primary" id="sign-in-submit">Sign in</button></div>
+      </form>
+    </dialog>
     <main id="main" class="frame">
       <div class="page-head"><div><h1>Relocation desk</h1>
         <nav class="desk-guide" aria-label="Room Rescue guide"><a href="/about/#how-it-works">How it works</a>

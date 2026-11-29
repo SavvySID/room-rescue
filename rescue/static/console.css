@@ -62,6 +62,13 @@ a.brand:hover { text-decoration: underline; text-underline-offset: .18em; }
 .secondary:hover:enabled, .outline:hover:enabled { background: #e9edf0; }
 .mast button { min-height: 38px; font-size: 13px; white-space: nowrap; }
 .mast button:disabled { color: #d9dcde; background: #41494e; border-color: #677378; }
+.sign-in-button { background: var(--orange); color: var(--night); }
+.sign-in-button:hover { background: #ffab81; }
+#sign-in-dialog { width: min(26rem, calc(100% - 2rem)); padding: 24px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; }
+#sign-in-dialog::backdrop { background: rgb(23 32 38 / 65%); }
+.sign-in-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.sign-in-actions .primary { width: auto; }
+#sign-in-error:not(:empty) { margin-top: 10px; color: #982f26; }
 .skip { position: fixed; z-index: 10; top: 6px; left: 10px; transform: translateY(-160%); padding: 10px; background: white; color: var(--ink); }
 .skip:focus { transform: none; }
 

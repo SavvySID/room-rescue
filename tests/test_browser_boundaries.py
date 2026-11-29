@@ -28,8 +28,25 @@ async def test_operator_can_open_the_guide_and_return_to_the_same_session(tmp_pa
                 await expect(page.locator("#system-status")).to_have_text("Operator sign-in required")
                 await home.click()
                 assert page.url == service.url + "/about/"
-                await page.goto(service.login_url)
+                await launch.click()
+                sign_in = page.get_by_role("banner").get_by_role("button", name=re.compile("^Operator sign in$", re.I))
+                await expect(sign_in).to_be_in_viewport(ratio=1)
+                await sign_in.focus()
+                await page.keyboard.press("Enter")
+                dialog = page.get_by_role("dialog", name=re.compile("sign in", re.I))
+                field = dialog.get_by_label("Private operator link", exact=True)
+                await expect(field).to_be_focused()
+                await expect(field).to_have_attribute("type", "password")
+                await expect(field).to_be_in_viewport(ratio=1)
+                await page.keyboard.press("Escape")
+                await expect(dialog).to_be_hidden()
+                await expect(sign_in).to_be_focused()
+                await sign_in.click()
+                await field.fill(service.login_url)
+                await field.press("Enter")
                 await expect(page.locator("#system-status")).to_have_text("Agent stopped")
+                await expect(dialog).to_be_hidden()
+                assert page.url == service.url + "/"
                 await page.get_by_role("link", name="FAQs", exact=True).click()
                 assert page.url == service.url + "/about/#faq"
                 question = page.locator("#faq summary").first

@@ -167,6 +167,79 @@ def test_public_listener_exposes_only_the_intended_interfaces(host):
             http.dispose()
 
 
+def test_operator_dialog_checks_private_links_on_the_current_desk(host):
+    host.api("/api/stop", {})
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        try:
+            page = browser.new_page()
+            foreign_requests = []
+            mutations = []
+            saved_at_check = []
+
+            def observe_request(route):
+                request = route.request
+                target = urlsplit(request.url)
+                if target.netloc != urlsplit(host.url).netloc:
+                    foreign_requests.append(target.netloc)
+                    route.abort()
+                    return
+                if request.method not in {"GET", "HEAD"}:
+                    mutations.append(target.path)
+                if target.path == "/api/state":
+                    saved_at_check.append(page.evaluate("Boolean(sessionStorage.getItem('room-rescue-operator'))"))
+                route.continue_()
+
+            page.route("**/*", observe_request)
+            page.goto(host.url + "/desk/")
+            status = page.locator("#system-status")
+            expect(status).to_have_text("Operator sign-in required")
+            launch = page.get_by_role("banner").get_by_role("button", name=re.compile("^Operator sign in$", re.I))
+            dialog = page.get_by_role("dialog", name=re.compile("sign in", re.I))
+            field = dialog.get_by_label("Private operator link", exact=True)
+            submit = dialog.get_by_role("button", name=re.compile("^Sign in$", re.I))
+            error = dialog.get_by_role("alert")
+            launch.click()
+            field.fill("https://other.example.test/desk/#operator=" + secrets.token_urlsafe(32))
+            submit.click()
+            expect(error).to_have_text(re.compile(r"\S"))
+            field.fill(host.url + "/about/#operator=" + host.token)
+            submit.click()
+            expect(error).to_be_visible()
+            assert not saved_at_check and not foreign_requests
+
+            candidate = secrets.token_urlsafe(32)
+            field.fill(host.url + "/desk/#operator=" + candidate)
+            with page.expect_response(lambda response: response.url == host.url + "/api/state") as checked:
+                submit.click()
+            assert checked.value.status == 403 and checked.value.request.method == "GET"
+            expect(error).to_have_text(re.compile(r"\S"))
+            assert candidate not in error.inner_text()
+            assert saved_at_check == [False]
+            assert page.evaluate("sessionStorage.getItem('room-rescue-operator')") is None
+            expect(status).to_have_text("Operator sign-in required")
+            dialog.get_by_role("button", name=re.compile("^Cancel$", re.I)).click()
+            expect(dialog).to_be_hidden()
+            expect(launch).to_be_focused()
+
+            launch.click()
+            expect(field).to_have_value("")
+            field.fill(host.url + "/desk/#operator=" + host.token)
+            with page.expect_response(lambda response: response.url == host.url + "/api/state") as checked:
+                submit.click()
+            assert checked.value.status == 200 and saved_at_check[:2] == [False, False]
+            expect(status).to_have_text("Agent stopped")
+            expect(dialog).to_be_hidden()
+            assert page.url == host.url + "/desk/"
+            page.reload()
+            expect(status).to_have_text("Agent stopped")
+            assert not mutations and not foreign_requests
+            state = host.api("/api/state")
+            assert state["operator_stopped"] and state["incidents"] == []
+        finally:
+            browser.close()
+
+
 def test_hosted_desk_books_verifies_and_preserves_stop_across_restart(host):
     event = host.api("/api/events", {"scenario": "normal", "event_name": "Studio workshop"})
     assert event["notice_url"] == host.url + f"/notices/{event['id']}"
