@@ -1,12 +1,13 @@
 """Record two real incidents on the operator console; no audio or editing."""
 import argparse
 import json
+import re
 import tempfile
 import time
 from datetime import datetime
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 from tools.local_run import LocalRun
 
@@ -126,8 +127,10 @@ def record(output, model, model_dir=None):
                     if scenario == "normal":
                         preview = page.locator("#worker-preview")
                         preview.locator("summary").click()
-                        page.wait_for_function("document.querySelector('#worker-preview img').naturalWidth > 0")
-                        preview.locator("img").scroll_into_view_if_needed()
+                        frame = preview.locator("img")
+                        expect(frame).to_have_attribute("src", re.compile("^blob:"))
+                        frame.evaluate("(image) => image.decode()")
+                        frame.scroll_into_view_if_needed()
                         page.wait_for_timeout(4500)
                         preview.locator("summary").click()
                         page.locator("#audit-list").scroll_into_view_if_needed()

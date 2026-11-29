@@ -1,6 +1,6 @@
 {
   "model": "local",
-  "capture_elapsed_seconds": 36.77,
+  "capture_elapsed_seconds": 36.11,
   "recording": "Continuous muted Chromium operator-console recording",
   "runs": [
     {
@@ -39,10 +39,10 @@
       "inventory_failed_lift_before_notice": null,
       "receipt_count_before": 1,
       "receipt_count_after": 1,
-      "stop_write_ms": 6.52,
-      "stop_cleanup_ms": 351.29,
+      "stop_write_ms": 6.98,
+      "stop_cleanup_ms": 687.85,
       "model_owner": "service",
-      "reaped_pid": 26612,
+      "reaped_pid": 33248,
       "reported_model_tokens": 331
     }
   ]

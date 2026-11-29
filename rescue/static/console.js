@@ -1,11 +1,14 @@
 "use strict";
 
 const byId = (id) => document.getElementById(id);
-const bootstrap = location.hash.match(/^#operator=([\w-]+)$/) || location.pathname.match(/^\/open\/([\w-]+)$/);
-const operator = bootstrap?.[1] || sessionStorage.getItem("room-rescue-operator");
-if (bootstrap) {
-  history.replaceState(null, "", "/");
-  sessionStorage.setItem("room-rescue-operator", operator);
+let operator = sessionStorage.getItem("room-rescue-operator");
+{
+  const bootstrap = location.hash.match(/^#operator=([\w-]+)$/) || location.pathname.match(/^\/open\/([\w-]+)$/);
+  if (bootstrap) {
+    operator = bootstrap[1];
+    history.replaceState(null, "", "/");
+    sessionStorage.setItem("room-rescue-operator", operator);
+  }
 }
 const scenarioNames = Object.fromEntries(
   Array.from(byId("scenario").options, (option) => [option.value, option.textContent])
@@ -27,6 +30,8 @@ let selection = null;
 let latestCase = null;
 let latestState = null;
 let polling = false;
+let pollTimer;
+let authenticated = false;
 let busy = false;
 let historySignature = "";
 let auditSignature = "";
@@ -34,6 +39,8 @@ let previewRequest = "";
 let previewController = null;
 let previewBlob = "";
 let previewCase = null;
+const signInMessage = "Open the private operator link printed in the local Room Rescue terminal.";
+const staleMessage = "Live updates interrupted. Displayed case details are from the last successful update.";
 
 function element(tag, content, className) {
   const result = document.createElement(tag);
@@ -42,20 +49,30 @@ function element(tag, content, className) {
   return result;
 }
 
+function setText(target, value) {
+  if (target.textContent !== value) target.textContent = value;
+}
+
 function badge(target, status, dark = false) {
   let shade = "dark";
   if (status === "confirmed" || status === "running") shade = "good";
   if (status === "queued" || status === "needs_review") shade = "wait";
   if (status === "stopped" || status === "failed") shade = "alert";
   target.className = "pill " + (shade === "dark" && !dark ? "" : shade);
-  target.textContent = statusNames[status] || status;
+  setText(target, statusNames[status] || status);
 }
 
 async function request(path, options = {}) {
+  if (!operator) throw new Error(signInMessage);
   const response = await fetch(path, {
+    signal: options.method ? undefined : AbortSignal.timeout(6000),
     ...options, cache: "no-store", credentials: "omit", mode: "same-origin", redirect: "error",
     headers: {"X-Operator-Token": operator, ...options.headers},
   });
+  if (response.status === 403) {
+    signOut();
+    throw new Error(signInMessage);
+  }
   if (!response.ok) {
     const body = await response.text();
     let reason = "";
@@ -66,8 +83,10 @@ async function request(path, options = {}) {
     throw new Error(reason || ("Request failed (" + response.status + ")"));
   }
   const type = response.headers.get("content-type");
-  if (type?.startsWith("image/jpeg")) return response.blob();
-  return type?.includes("json") ? response.json() : null;
+  const result = type?.startsWith("image/jpeg") ? await response.blob() :
+    type?.includes("json") ? await response.json() : null;
+  if (!operator) throw new Error(signInMessage);
+  return result;
 }
 
 function briefDetail(detail) {
@@ -92,15 +111,20 @@ function humanStep(step, detail) {
 }
 
 function renderHistory(items, currentId) {
-  const sig = JSON.stringify(items.map((item) => [item.id, item.status, item.scenario])) + ":" + currentId;
+  const sig = JSON.stringify(items.map((item) => [item.id, item.status, item.event, item.scenario])) + ":" + currentId;
   if (sig === historySignature) return;
   historySignature = sig;
+  const list = byId("history-list");
+  const focusedId = list.contains(document.activeElement) ? document.activeElement.dataset.caseId : null;
+  let restoreFocus;
   const nodes = items.map((item) => {
     const li = element("li");
     const button = element("button", undefined, "history-btn");
     button.type = "button";
+    button.dataset.caseId = String(item.id);
+    if (button.dataset.caseId === focusedId) restoreFocus = button;
     button.setAttribute("aria-current", String(item.id === currentId));
-    const label = element("span", scenarioNames[item.scenario] || "Room relocation");
+    const label = element("span", item.event || scenarioNames[item.scenario] || "Room relocation");
     label.prepend(element("small", "#" + item.id + " · "));
     const state = element("span");
     badge(state, item.status);
@@ -108,12 +132,13 @@ function renderHistory(items, currentId) {
     button.onclick = async () => {
       selection = item.id;
       updatePreview();
-      try { await refreshSelection(item.id); } catch (error) { byId("feedback").textContent = error.message; }
+      try { await refreshSelection(item.id); } catch (error) { if (operator) byId("feedback").textContent = error.message; }
     };
     li.append(button);
     return li;
   });
-  byId("history-list").replaceChildren(...(nodes.length ? nodes : [element("li", "No incidents yet.", "empty")]));
+  list.replaceChildren(...(nodes.length ? nodes : [element("li", "No incidents yet.", "empty")]));
+  restoreFocus?.focus({preventScroll: true});
 }
 
 function renderLogs(detail) {
@@ -139,13 +164,50 @@ function roomReason(item, room) {
   return decision?.detail?.reason || "Awaiting inspection";
 }
 
+function renderPhases(item) {
+  const logs = item?.logs || [];
+  const steps = new Set(logs.map((entry) => entry.step));
+  const receipt = item?.receipt;
+  const verified = Boolean(receipt && logs.some((entry) => entry.step === "verify" && entry.detail?.receipt === receipt.id));
+  const held = item?.status === "needs_review" || item?.status === "stopped";
+  const terminal = held || item?.status === "confirmed";
+  function phase(name, done, underway, pending, complete, active) {
+    let state = "idle", label = pending;
+    if (done) { state = "done"; label = complete; }
+    else if (underway) {
+      state = terminal ? "held" : "current";
+      label = terminal ? ({stopped: "Stopped", needs_review: "Needs review", confirmed: "Unverified"})[item.status] : active;
+    }
+    const node = byId("phase-" + name);
+    node.dataset.state = state;
+    setText(node.querySelector(".phase-state"), label);
+  }
+  phase("notice", steps.has("notice.received") || steps.has("notice"), item?.status === "awaiting_notice",
+    "Waiting", "Received", "Awaiting bulletin");
+  phase("inspect", steps.has("candidate"), steps.has("worker.claim"),
+    "Waiting", "Rooms checked", steps.has("notice") ? "Checking" : "Assigned");
+  phase("book", Boolean(receipt), steps.has("submit") || (held && steps.has("candidate")),
+    "Waiting", "Saved", "Submitted");
+  phase("verify", verified, Boolean(receipt),
+    "Waiting", "Reopened", "Awaiting readback");
+  const label = byId("verification-label");
+  label.dataset.state = verified ? "done" : receipt ? (terminal ? "held" : "current") : "idle";
+  setText(label, verified ? "Independently verified" : receipt ?
+    (terminal ? "Saved · verification incomplete" : "Saved · verification pending") : "No saved reservation");
+  return verified;
+}
+
 function renderCase(item) {
   latestCase = item;
+  const verified = renderPhases(item);
   badge(byId("incident-status"), item?.status || "standby", true);
+  const currentId = latestState?.active_incident ?? latestState?.incidents?.[0]?.id;
+  setText(byId("case-label"), item && item.id !== currentId ? "Selected case" : "Case file");
   byId("incident-id").textContent = item ? " / " + String(item.id).padStart(3, "0") : "";
   byId("incident-title").textContent = item?.event || "Awaiting a closure notice";
   const lastStep = item?.logs?.at(-1);
-  byId("incident-reason").textContent = item?.reason || (
+  byId("incident-reason").textContent = verified && item.status === "confirmed" ?
+    "Moved to " + item.receipt.room_name + ". " + item.receipt.route : item?.reason || (
     item?.status === "awaiting_notice" ? "A facilities bulletin can now trigger this authorized event." :
     item?.status === "running" && lastStep ? humanStep(lastStep.step, lastStep.detail) : item?.notice
   ) || "Publish a campus notice to start a browser run.";
@@ -170,7 +232,7 @@ function renderCase(item) {
       tokens += (usage.prompt_tokens ?? 0) + (usage.completion_tokens ?? 0);
     }
     usageLine.textContent = "Case API cost $" + cost.toFixed(2) + " · " + tokens.toLocaleString() + " tokens reported";
-  }
+  } else usageLine.textContent = "";
   byId("receipt-value").textContent = item?.receipt?.id || (item ? "No receipt issued" : "—");
   byId("route-value").textContent = item?.receipt?.route || "—";
   const evidence = element("div", undefined, "room-list");
@@ -191,7 +253,7 @@ async function refreshSelection(id) {
   }
   const detail = await request("/api/incidents/" + encodeURIComponent(id));
   const displayedId = selection ?? latestState?.incidents?.[0]?.id;
-  if (id !== displayedId) return;
+  if (!latestState || id !== displayedId) return;
   renderCase(detail);
   renderHistory(latestState?.incidents || [], id);
 }
@@ -201,7 +263,7 @@ function updateControls() {
   const pending = Boolean(latestState?.stop_pending);
   const stopped = latestState?.operator_stopped;
   byId("publish").disabled = busy || !armed;
-  byId("stop").disabled = stopped && !pending;
+  byId("stop").disabled = !authenticated || (stopped && !pending);
   byId("stop").hidden = stopped && !pending;
   byId("stop-label").textContent = pending ? "Retry Stop" : "Stop agent";
   byId("arm").hidden = !stopped || pending || Boolean(latestState?.dispatch_error);
@@ -213,17 +275,17 @@ function showStopEvidence(state) {
   panel.hidden = state.armed;
   if (state.armed) return;
   if (state.stop_pending) {
-    panel.textContent = state.stop_error || "Dispatch paused. Waiting for Stop to persist and cleanup to finish.";
+    setText(panel, state.stop_error || "Dispatch paused. Waiting for Stop to persist and cleanup to finish.");
     return;
   }
   if (state.dispatch_error && !state.operator_stopped) {
-    panel.textContent = state.dispatch_error;
+    setText(panel, state.dispatch_error);
     return;
   }
   const stop = state.logs.findLast((entry) => entry.step === "operator.stop");
   const cleanup = stop && state.logs.findLast((entry) => entry.seq > stop.seq && entry.step === "operator.cleanup");
   if (cleanup?.detail.recovered_marker) {
-    panel.textContent = "Recovered Stop after restart. Original Stop timing and prior inference process exit are unverified.";
+    setText(panel, "Recovered Stop after restart. Original Stop timing and prior inference process exit are unverified.");
     return;
   }
   const writeMs = cleanup?.detail.write_barrier_ms ?? state.stop_write_ms;
@@ -238,7 +300,30 @@ function showStopEvidence(state) {
     parts.push("Awaiting cleanup evidence");
   }
   if (state.dispatch_error) parts.push(state.dispatch_error);
-  panel.textContent = parts.join(" · ");
+  setText(panel, parts.join(" · "));
+}
+
+function signOut() {
+  operator = null;
+  authenticated = false;
+  clearInterval(pollTimer);
+  sessionStorage.removeItem("room-rescue-operator");
+  latestState = null;
+  selection = null;
+  renderCase(null);
+  renderHistory([], null);
+  updatePreview();
+  updateControls();
+  byId("stop-evidence").hidden = true;
+  byId("stop-evidence").textContent = "";
+  byId("receipt-count").textContent = "—";
+  byId("model-name").textContent = "—";
+  byId("verification-label").textContent = "Sign in to view";
+  byId("connection").className = "connection";
+  byId("connection").textContent = "Signed out";
+  byId("system-status").className = "pill";
+  setText(byId("system-status"), "Operator sign-in required");
+  setText(byId("feedback"), signInMessage);
 }
 
 async function updatePreview() {
@@ -274,20 +359,21 @@ async function updatePreview() {
 }
 
 async function poll() {
-  if (polling) return;
+  if (!operator || polling) return;
   polling = true;
   try {
     const state = await request("/api/state");
     latestState = state;
+    authenticated = true;
     const records = state.incidents || [];
     if (selection !== null && !records.some((item) => item.id === selection)) selection = null;
     const id = selection ?? records[0]?.id;
-    byId("connection").textContent = "Connected";
+    setText(byId("connection"), "Connected");
     byId("connection").className = "connection online";
     let status = state.armed ? "Agent armed" : "Agent stopped";
     if (state.dispatch_error) status = "Dispatcher unavailable";
     if (state.stop_pending) status = "Stop pending";
-    byId("system-status").textContent = status;
+    setText(byId("system-status"), status);
     byId("system-status").className = "pill " + (state.stop_pending ? "wait" : state.armed ? "good" : "alert");
     byId("receipt-count").textContent = state.receipt_count == null ? "Receipt count unavailable" :
       state.receipt_count + (state.receipt_count === 1 ? " receipt" : " receipts") + " total";
@@ -299,23 +385,26 @@ async function poll() {
     renderHistory(records, id);
     await refreshSelection(id);
     updatePreview();
+    if (byId("feedback").textContent === staleMessage) setText(byId("feedback"), "");
   } catch (error) {
+    if (!operator) return;
     latestState = null;
-    byId("connection").textContent = "Connection lost";
+    setText(byId("connection"), "Connection lost");
     byId("connection").className = "connection offline";
-    byId("system-status").textContent = "Status unknown";
+    setText(byId("system-status"), "Status unknown");
     byId("system-status").className = "pill wait";
-    byId("feedback").textContent = error.message;
-    byId("publish").disabled = true;
-    // Stop stays callable when monitoring is interrupted.
-    byId("stop").hidden = false;
-    byId("stop").disabled = false;
+    byId("stop-evidence").hidden = true;
+    if (latestCase) setText(byId("case-label"), "Last known case");
+    if (!byId("feedback").textContent) setText(byId("feedback"), staleMessage);
+    updatePreview();
+    updateControls();
   } finally {
     polling = false;
   }
 }
 
 async function send(path, payload) {
+  if (!authenticated || (path !== "/api/stop" && (busy || !latestState))) return;
   busy = true;
   updateControls();
   byId("feedback").textContent = "";
@@ -324,7 +413,7 @@ async function send(path, payload) {
     if (path === "/api/incidents") selection = null;
     await poll();
   } catch (error) {
-    byId("feedback").textContent = error.message;
+    if (operator) byId("feedback").textContent = error.message;
   } finally {
     busy = false;
     updateControls();
@@ -333,6 +422,7 @@ async function send(path, payload) {
 
 byId("notice-form").addEventListener("submit", (event) => {
   event.preventDefault();
+  if (byId("publish").disabled) return;
   const body = {scenario: byId("scenario").value, attendance: Number(byId("attendance").value)};
   const notice = byId("notice-text").value.trim();
   if (notice) body.notice = notice;
@@ -357,9 +447,7 @@ byId("export").onclick = () => {
 
 if (operator) {
   void poll();
-  setInterval(poll, 600);
+  pollTimer = setInterval(poll, 600);
 } else {
-  byId("feedback").textContent = "Open the private operator link printed in the local Room Rescue terminal.";
-  byId("connection").textContent = "Signed out";
-  byId("system-status").textContent = "Operator sign-in required";
+  signOut();
 }

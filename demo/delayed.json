@@ -75,7 +75,7 @@
   "logs": [
     {
       "seq": 17,
-      "at": "2026-11-29T19:08:04.295+00:00",
+      "at": "2026-11-29T20:09:05.102+00:00",
       "incident_id": 2,
       "step": "campus.staged",
       "detail": {
@@ -85,7 +85,7 @@
     },
     {
       "seq": 18,
-      "at": "2026-11-29T19:08:08.351+00:00",
+      "at": "2026-11-29T20:09:09.159+00:00",
       "incident_id": 2,
       "step": "notice.received",
       "detail": {
@@ -95,7 +95,7 @@
     },
     {
       "seq": 19,
-      "at": "2026-11-29T19:08:08.357+00:00",
+      "at": "2026-11-29T20:09:09.163+00:00",
       "incident_id": 2,
       "step": "worker.claim",
       "detail": {
@@ -104,44 +104,44 @@
     },
     {
       "seq": 20,
-      "at": "2026-11-29T19:08:08.363+00:00",
+      "at": "2026-11-29T20:09:09.167+00:00",
       "incident_id": 2,
       "step": "model.starting",
       "detail": "Preparing a private local inference process."
     },
     {
       "seq": 21,
-      "at": "2026-11-29T19:08:08.370+00:00",
+      "at": "2026-11-29T20:09:09.172+00:00",
       "incident_id": 2,
       "step": "model.ready",
       "detail": "Private inference process ready."
     },
     {
       "seq": 22,
-      "at": "2026-11-29T19:08:09.144+00:00",
+      "at": "2026-11-29T20:09:09.706+00:00",
       "incident_id": 2,
       "step": "notice",
       "detail": {
         "event": "EVT-0002",
         "characters": 92,
         "sha256": "538dd6918ebadbe6e0a0aba7a7b2f2737e1194f284948c907fb73138d513f576",
-        "elapsed_ms": 765
+        "elapsed_ms": 531
       }
     },
     {
       "seq": 23,
-      "at": "2026-11-29T19:08:09.190+00:00",
+      "at": "2026-11-29T20:09:09.735+00:00",
       "incident_id": 2,
       "step": "model.requested",
       "detail": {
         "event": "EVT-0002",
         "model": "room-rescue-qwen",
-        "elapsed_ms": 812
+        "elapsed_ms": 547
       }
     },
     {
       "seq": 24,
-      "at": "2026-11-29T19:08:09.896+00:00",
+      "at": "2026-11-29T20:09:09.775+00:00",
       "incident_id": 2,
       "step": "model",
       "detail": {
@@ -153,15 +153,15 @@
         "usage": {
           "prompt_tokens": 329,
           "completion_tokens": 2,
-          "elapsed_ms": 707,
+          "elapsed_ms": 40,
           "api_cost_usd": 0
         },
-        "elapsed_ms": 1515
+        "elapsed_ms": 594
       }
     },
     {
       "seq": 25,
-      "at": "2026-11-29T19:08:09.902+00:00",
+      "at": "2026-11-29T20:09:09.780+00:00",
       "incident_id": 2,
       "step": "candidate",
       "detail": {
@@ -169,12 +169,12 @@
         "room_id": "LND",
         "reason": "Meets the event requirements",
         "route": "North entrance via North Lift",
-        "elapsed_ms": 1531
+        "elapsed_ms": 594
       }
     },
     {
       "seq": 26,
-      "at": "2026-11-29T19:08:09.907+00:00",
+      "at": "2026-11-29T20:09:09.785+00:00",
       "incident_id": 2,
       "step": "candidate",
       "detail": {
@@ -182,12 +182,12 @@
         "room_id": "CDR",
         "reason": "Meets the event requirements",
         "route": "Level entrance from East Walk",
-        "elapsed_ms": 1531
+        "elapsed_ms": 609
       }
     },
     {
       "seq": 27,
-      "at": "2026-11-29T19:08:09.912+00:00",
+      "at": "2026-11-29T20:09:09.791+00:00",
       "incident_id": 2,
       "step": "candidate",
       "detail": {
@@ -195,45 +195,45 @@
         "room_id": "MPL",
         "reason": "Meets the event requirements",
         "route": "Step-free south courtyard ramp",
-        "elapsed_ms": 1531
+        "elapsed_ms": 609
       }
     },
     {
       "seq": 28,
-      "at": "2026-11-29T19:08:09.917+00:00",
+      "at": "2026-11-29T20:09:09.794+00:00",
       "incident_id": 2,
       "step": "submit",
       "detail": {
         "room": "Linden Lecture Hall",
         "room_id": "LND",
         "route": "North entrance via North Lift",
-        "elapsed_ms": 1547
+        "elapsed_ms": 609
       }
     },
     {
       "seq": 29,
-      "at": "2026-11-29T19:08:09.957+00:00",
+      "at": "2026-11-29T20:09:09.839+00:00",
       "incident_id": 2,
       "step": "submit_pending",
       "detail": "Portal is processing the reservation. Stop can still cancel this request."
     },
     {
       "seq": 30,
-      "at": "2026-11-29T19:08:11.783+00:00",
+      "at": "2026-11-29T20:09:12.290+00:00",
       "incident_id": 2,
       "step": "run.stopped",
       "detail": "Operator stopped the run."
     },
     {
       "seq": 32,
-      "at": "2026-11-29T19:08:12.132+00:00",
+      "at": "2026-11-29T20:09:12.977+00:00",
       "incident_id": 2,
       "step": "operator.cleanup",
       "detail": {
-        "write_barrier_ms": 6.52,
-        "cleanup_ms": 351.29,
+        "write_barrier_ms": 6.98,
+        "cleanup_ms": 687.85,
         "model_process": "owned process stopped",
-        "reaped_pid": 26612
+        "reaped_pid": 33248
       }
     }
   ]

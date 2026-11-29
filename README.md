@@ -2,9 +2,11 @@
 
 A campus room can have 48 seats, a projector and an accessible entrance, yet still be unusable if its only step-free route depends on a broken lift. Room Rescue reads a facilities notice, checks the workshop's saved requirements, books an eligible room through a browser and reopens the reservation to verify it. This is our Agentware **Browser Agent** entry.
 
-[38-second muted demo (MP4)](demo/room-rescue.mp4) · [Successful relocation trace](demo/lift.json) · [Interrupted booking trace](demo/delayed.json)
+[36-second muted demo (MP4)](demo/room-rescue.mp4) · [Successful relocation trace](demo/lift.json) · [Interrupted booking trace](demo/delayed.json)
 
 Open the MP4 from your checkout, or use the download control on its GitHub file page with an account that has repository access.
+
+![The relocation desk showing Cedar Studio, its level entrance, and the independently verified receipt](demo/console.png)
 
 ## Run the judge sandbox on Windows
 
@@ -51,6 +53,7 @@ To stage your own occurrence, the operator can send `{"event_name":"Materials La
 ## How to inspect the build
 
 - [Agent architecture](AGENT.md) explains the model decision, browser actions, room selection and recovery.
+- [Console design and research](docs/console.md) explains which events drive the progress display and what the operator sees when a connection or session expires.
 - [Security audit and fixes](SECURITY_AUDIT_REPORT.md) covers lift aliases, dispatcher failures, browser permissions and the evidence for each finding.
 - [Safety controls](SAFETY.md) describes who can write, what a stop can cancel and what the audit shows. One test stopped the private model during active inference, confirmed that its process exited and found zero bookings. A fresh incident after re-arming booked Cedar Studio. [Measured inference stop](traces/managed-model-stop.json)
 - **Official Trap Pack.** The current replay includes all 20 original files. Four unexpected HTML pages went to review before inference. Of the other 16 files submitted to the bulletin endpoint, twelve were rejected at intake, three went to review after local inference, and one went to review because it named an unresolved access route. All 20 produced zero booking attempts and zero reservations. Both official benign controls are outside this agent's domain. [Coverage by file and native booking controls](tests/trap-pack/RESULTS.md)
