@@ -1,0 +1,102 @@
+{
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python_preinstalled": "3.12.13",
+  "uv_preinstalled": "uv 0.13.7 (316c827e0 2026-11-03 x86_64-pc-windows-msvc)",
+  "git_preinstalled": "git version 2.53.0.windows.2",
+  "source_commit": "d8db503f30a5b92d9b008e7c1a9ffac4cb92698c",
+  "scope": "Windows x64, clean local Git clone. Public-host Git transfer was outside this measurement. Host uv, Python, drivers and OS were installed. Repository env, uv package cache, Playwright browser directory, model/runtime directory and database were empty. Setup ran sequentially. Network and upstream caches are uncontrolled.",
+  "phases": [
+    {
+      "stage": "clone",
+      "command": "git clone --no-local, checkout the recorded local revision",
+      "start_utc": "2026-11-29T14:47:53.871+00:00",
+      "end_utc": "2026-11-29T14:47:55.539+00:00",
+      "elapsed_s": 1.671
+    },
+    {
+      "stage": "environment",
+      "command": "uv sync --frozen",
+      "start_utc": "2026-11-29T14:47:55.539+00:00",
+      "end_utc": "2026-11-29T14:48:04.746+00:00",
+      "elapsed_s": 9.204
+    },
+    {
+      "stage": "browser",
+      "command": "uv run --frozen playwright install --only-shell chromium",
+      "start_utc": "2026-11-29T14:48:04.746+00:00",
+      "end_utc": "2026-11-29T14:49:09.677+00:00",
+      "elapsed_s": 64.937
+    },
+    {
+      "stage": "model_download",
+      "command": "powershell -ExecutionPolicy Bypass -File tools/start-model.ps1 -DownloadOnly -CacheDir <empty-directory>",
+      "start_utc": "2026-11-29T14:49:09.677+00:00",
+      "end_utc": "2026-11-29T14:52:01.105+00:00",
+      "elapsed_s": 171.422
+    },
+    {
+      "stage": "first_live_booking_and_service_stop",
+      "command": "python -m rescue --model local --model-dir <verified-cache>; publish lift outage; poll receipt",
+      "start_utc": "2026-11-29T14:52:01.105+00:00",
+      "end_utc": "2026-11-29T14:52:06.268+00:00",
+      "elapsed_s": 5.156
+    }
+  ],
+  "started_utc": "2026-11-29T14:47:53.871+00:00",
+  "event": {
+    "status": "confirmed",
+    "reason": "Verified receipt RR-00001 on the portal.",
+    "receipt_count": 1,
+    "receipt": {
+      "incident_id": 1,
+      "id": "RR-00001",
+      "room_id": "CDR",
+      "room_name": "Cedar Studio",
+      "route": "Level entrance from East Walk",
+      "start": "2026-12-01T09:00:00+00:00",
+      "end": "2026-12-01T10:00:00+00:00"
+    },
+    "model_owner": "service",
+    "inference": [
+      {
+        "action": "inspect",
+        "event": "EVT-0001",
+        "model": "room-rescue-qwen",
+        "reason": "Notice reports a closure affecting the assigned event.",
+        "usage": {
+          "prompt_tokens": 160,
+          "completion_tokens": 10,
+          "elapsed_ms": 168,
+          "api_cost_usd": 0
+        },
+        "elapsed_ms": 1250
+      }
+    ],
+    "verification": [
+      {
+        "receipt": "RR-00001",
+        "room": "Cedar Studio",
+        "route": "Level entrance from East Walk",
+        "elapsed_ms": 1375
+      }
+    ]
+  },
+  "verified_utc": "2026-11-29T14:52:05.798+00:00",
+  "total_s_to_verified_receipt": 251.921,
+  "outcome": "verified",
+  "cache_bytes_after": {
+    "uv_logical_files": 128394944,
+    "browser_installed": 304936503
+  },
+  "downloaded_model_artifacts": [
+    {
+      "file": "llama-b12845-vulkan.zip",
+      "bytes": 39399649
+    },
+    {
+      "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+      "bytes": 1117320736
+    }
+  ],
+  "seconds_before_cleanup": 252.531
+}
