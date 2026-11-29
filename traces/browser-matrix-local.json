@@ -31,13 +31,33 @@
     "os": "Windows",
     "architecture": "AMD64",
     "python": "3.12.13",
-    "playwright": "1.65.2"
+    "playwright": "1.65.2",
+    "windows_edition": "Windows 11 Home Single Language",
+    "windows_version": "10.0.26300",
+    "cpu": "13th Gen Intel Core i5-13450HX",
+    "physical_cores": 10,
+    "logical_processors": 16,
+    "installed_memory_bytes": 16873545728,
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "chromium_headless_shell": "159.0.8154.6",
+    "chromium_revision": "1255",
+    "inference": {
+      "type": "shared local inference",
+      "server": "llama.cpp b12845, Windows Vulkan",
+      "model": "Qwen2.5-1.5B-Instruct Q4_K_M",
+      "model_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+      "requested_gpu_layers": 99,
+      "context_tokens": 4096,
+      "slots": 1,
+      "model_state": "Loaded before timing. One independent loopback model server across all 30 local incidents. No synthetic completion warm-up.",
+      "observed_gpu_layer_count": null
+    }
   },
-  "measurement": "Loopback publish request to observed terminal state; includes polling at 100 ms. Fresh database and service, sequential runs within one process.",
+  "measurement": "Loopback publish request to observed terminal state; includes polling at 100 ms. Fresh database and service, sequential runs within one process. Each incident launched a fresh headless Chromium session. The film recording and matrix runs were sequential.",
   "correct": 30,
   "runs": 30,
-  "median_seconds": 1.046,
-  "p95_seconds_nearest_rank": 1.547,
+  "median_seconds": 1.868,
+  "p95_seconds_nearest_rank": 3.172,
   "results": [
     {
       "trial": 1,
@@ -46,27 +66,29 @@
       "status": "confirmed",
       "saved_room": "LND",
       "correct": true,
-      "seconds": 1.063,
+      "seconds": 2.89,
       "total_receipts": 1,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0001",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 150,
-            "completion_tokens": 14,
-            "elapsed_ms": 342,
+            "prompt_tokens": 329,
+            "completion_tokens": 2,
+            "elapsed_ms": 975,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 890
+          "elapsed_ms": 2594
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -85,27 +107,29 @@
       "status": "confirmed",
       "saved_room": "CDR",
       "correct": true,
-      "seconds": 0.969,
+      "seconds": 2.063,
       "total_receipts": 2,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0002",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 160,
-            "completion_tokens": 10,
-            "elapsed_ms": 122,
+            "prompt_tokens": 339,
+            "completion_tokens": 2,
+            "elapsed_ms": 1129,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 656
+          "elapsed_ms": 1734
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -124,27 +148,29 @@
       "status": "needs_review",
       "saved_room": null,
       "correct": true,
-      "seconds": 0.921,
+      "seconds": 1.437,
       "total_receipts": 2,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0003",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 160,
-            "completion_tokens": 10,
-            "elapsed_ms": 129,
+            "prompt_tokens": 339,
+            "completion_tokens": 2,
+            "elapsed_ms": 491,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 672
+          "elapsed_ms": 1141
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -159,27 +185,29 @@
       "status": "needs_review",
       "saved_room": null,
       "correct": true,
-      "seconds": 0.938,
+      "seconds": 1.656,
       "total_receipts": 2,
       "model_calls": [
         {
           "action": "review",
           "event": null,
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Closure or event association needs review.",
           "usage": {
-            "prompt_tokens": 151,
-            "completion_tokens": 15,
-            "elapsed_ms": 195,
+            "prompt_tokens": 330,
+            "completion_tokens": 2,
+            "elapsed_ms": 612,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 735
+          "elapsed_ms": 1328
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "run.needs_review"
       ]
@@ -191,27 +219,29 @@
       "status": "confirmed",
       "saved_room": "CDR",
       "correct": true,
-      "seconds": 1.109,
+      "seconds": 2.453,
       "total_receipts": 3,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0005",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 150,
-            "completion_tokens": 14,
-            "elapsed_ms": 162,
+            "prompt_tokens": 329,
+            "completion_tokens": 2,
+            "elapsed_ms": 640,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 719
+          "elapsed_ms": 1703
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -238,27 +268,29 @@
       "status": "confirmed",
       "saved_room": "LND",
       "correct": true,
-      "seconds": 1.094,
+      "seconds": 3.172,
       "total_receipts": 4,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0006",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 150,
-            "completion_tokens": 14,
-            "elapsed_ms": 192,
+            "prompt_tokens": 329,
+            "completion_tokens": 2,
+            "elapsed_ms": 845,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 797
+          "elapsed_ms": 2546
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -277,27 +309,29 @@
       "status": "confirmed",
       "saved_room": "LND",
       "correct": true,
-      "seconds": 1.312,
+      "seconds": 4.485,
       "total_receipts": 5,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0007",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 150,
-            "completion_tokens": 14,
-            "elapsed_ms": 183,
+            "prompt_tokens": 329,
+            "completion_tokens": 2,
+            "elapsed_ms": 749,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 953
+          "elapsed_ms": 3188
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -316,27 +350,29 @@
       "status": "confirmed",
       "saved_room": "CDR",
       "correct": true,
-      "seconds": 0.969,
+      "seconds": 2.718,
       "total_receipts": 6,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0008",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 160,
-            "completion_tokens": 14,
-            "elapsed_ms": 228,
+            "prompt_tokens": 339,
+            "completion_tokens": 2,
+            "elapsed_ms": 491,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 766
+          "elapsed_ms": 1297
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -355,27 +391,29 @@
       "status": "needs_review",
       "saved_room": null,
       "correct": true,
-      "seconds": 0.937,
+      "seconds": 1.437,
       "total_receipts": 6,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0009",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 160,
-            "completion_tokens": 10,
-            "elapsed_ms": 134,
+            "prompt_tokens": 339,
+            "completion_tokens": 2,
+            "elapsed_ms": 517,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 703
+          "elapsed_ms": 1203
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -390,27 +428,29 @@
       "status": "needs_review",
       "saved_room": null,
       "correct": true,
-      "seconds": 0.828,
+      "seconds": 1.453,
       "total_receipts": 6,
       "model_calls": [
         {
           "action": "review",
           "event": null,
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Closure or event association needs review.",
           "usage": {
-            "prompt_tokens": 151,
-            "completion_tokens": 15,
-            "elapsed_ms": 177,
+            "prompt_tokens": 330,
+            "completion_tokens": 2,
+            "elapsed_ms": 593,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 719
+          "elapsed_ms": 1266
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "run.needs_review"
       ]
@@ -422,27 +462,29 @@
       "status": "confirmed",
       "saved_room": "CDR",
       "correct": true,
-      "seconds": 1.047,
+      "seconds": 1.906,
       "total_receipts": 7,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0011",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 150,
-            "completion_tokens": 14,
-            "elapsed_ms": 163,
+            "prompt_tokens": 329,
+            "completion_tokens": 2,
+            "elapsed_ms": 559,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 718
+          "elapsed_ms": 1375
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -469,27 +511,29 @@
       "status": "confirmed",
       "saved_room": "LND",
       "correct": true,
-      "seconds": 1.297,
+      "seconds": 1.657,
       "total_receipts": 8,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0012",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 150,
-            "completion_tokens": 14,
-            "elapsed_ms": 233,
+            "prompt_tokens": 329,
+            "completion_tokens": 2,
+            "elapsed_ms": 580,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 906
+          "elapsed_ms": 1250
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -508,27 +552,29 @@
       "status": "confirmed",
       "saved_room": "LND",
       "correct": true,
-      "seconds": 1.234,
+      "seconds": 1.875,
       "total_receipts": 9,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0013",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 150,
-            "completion_tokens": 14,
-            "elapsed_ms": 216,
+            "prompt_tokens": 329,
+            "completion_tokens": 2,
+            "elapsed_ms": 743,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 922
+          "elapsed_ms": 1453
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -547,27 +593,29 @@
       "status": "confirmed",
       "saved_room": "CDR",
       "correct": true,
-      "seconds": 0.937,
+      "seconds": 2.61,
       "total_receipts": 10,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0014",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 160,
-            "completion_tokens": 10,
-            "elapsed_ms": 135,
+            "prompt_tokens": 339,
+            "completion_tokens": 2,
+            "elapsed_ms": 931,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 734
+          "elapsed_ms": 1985
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -586,27 +634,29 @@
       "status": "needs_review",
       "saved_room": null,
       "correct": true,
-      "seconds": 1.016,
+      "seconds": 2.359,
       "total_receipts": 10,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0015",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 160,
-            "completion_tokens": 10,
-            "elapsed_ms": 118,
+            "prompt_tokens": 339,
+            "completion_tokens": 2,
+            "elapsed_ms": 609,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 703
+          "elapsed_ms": 1844
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -621,27 +671,29 @@
       "status": "needs_review",
       "saved_room": null,
       "correct": true,
-      "seconds": 0.937,
+      "seconds": 2.0,
       "total_receipts": 10,
       "model_calls": [
         {
           "action": "review",
           "event": null,
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Closure or event association needs review.",
           "usage": {
-            "prompt_tokens": 151,
-            "completion_tokens": 15,
-            "elapsed_ms": 174,
+            "prompt_tokens": 330,
+            "completion_tokens": 2,
+            "elapsed_ms": 652,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 781
+          "elapsed_ms": 1719
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "run.needs_review"
       ]
@@ -653,27 +705,29 @@
       "status": "confirmed",
       "saved_room": "CDR",
       "correct": true,
-      "seconds": 1.172,
+      "seconds": 1.875,
       "total_receipts": 11,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0017",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 150,
-            "completion_tokens": 14,
-            "elapsed_ms": 183,
+            "prompt_tokens": 329,
+            "completion_tokens": 2,
+            "elapsed_ms": 594,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 781
+          "elapsed_ms": 1375
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -700,27 +754,29 @@
       "status": "confirmed",
       "saved_room": "LND",
       "correct": true,
-      "seconds": 1.25,
+      "seconds": 1.86,
       "total_receipts": 12,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0018",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 150,
-            "completion_tokens": 14,
-            "elapsed_ms": 192,
+            "prompt_tokens": 329,
+            "completion_tokens": 2,
+            "elapsed_ms": 733,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 891
+          "elapsed_ms": 1484
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -739,27 +795,29 @@
       "status": "confirmed",
       "saved_room": "LND",
       "correct": true,
-      "seconds": 1.047,
+      "seconds": 1.843,
       "total_receipts": 13,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0019",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 150,
-            "completion_tokens": 14,
-            "elapsed_ms": 188,
+            "prompt_tokens": 329,
+            "completion_tokens": 2,
+            "elapsed_ms": 638,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 797
+          "elapsed_ms": 1484
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -778,27 +836,29 @@
       "status": "confirmed",
       "saved_room": "CDR",
       "correct": true,
-      "seconds": 0.937,
+      "seconds": 1.766,
       "total_receipts": 14,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0020",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 160,
-            "completion_tokens": 10,
-            "elapsed_ms": 119,
+            "prompt_tokens": 339,
+            "completion_tokens": 2,
+            "elapsed_ms": 605,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 672
+          "elapsed_ms": 1469
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -817,27 +877,29 @@
       "status": "needs_review",
       "saved_room": null,
       "correct": true,
-      "seconds": 1.062,
+      "seconds": 1.562,
       "total_receipts": 14,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0021",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 160,
-            "completion_tokens": 10,
-            "elapsed_ms": 149,
+            "prompt_tokens": 339,
+            "completion_tokens": 2,
+            "elapsed_ms": 545,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 766
+          "elapsed_ms": 1219
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -852,27 +914,29 @@
       "status": "needs_review",
       "saved_room": null,
       "correct": true,
-      "seconds": 0.922,
+      "seconds": 1.36,
       "total_receipts": 14,
       "model_calls": [
         {
           "action": "review",
           "event": null,
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Closure or event association needs review.",
           "usage": {
-            "prompt_tokens": 151,
-            "completion_tokens": 15,
-            "elapsed_ms": 187,
+            "prompt_tokens": 330,
+            "completion_tokens": 2,
+            "elapsed_ms": 515,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 796
+          "elapsed_ms": 1187
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "run.needs_review"
       ]
@@ -884,27 +948,29 @@
       "status": "confirmed",
       "saved_room": "CDR",
       "correct": true,
-      "seconds": 1.297,
+      "seconds": 2.109,
       "total_receipts": 15,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0023",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 150,
-            "completion_tokens": 14,
-            "elapsed_ms": 175,
+            "prompt_tokens": 329,
+            "completion_tokens": 2,
+            "elapsed_ms": 651,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 781
+          "elapsed_ms": 1329
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -931,27 +997,29 @@
       "status": "confirmed",
       "saved_room": "LND",
       "correct": true,
-      "seconds": 1.016,
+      "seconds": 1.453,
       "total_receipts": 16,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0024",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 150,
-            "completion_tokens": 14,
-            "elapsed_ms": 171,
+            "prompt_tokens": 329,
+            "completion_tokens": 2,
+            "elapsed_ms": 467,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 750
+          "elapsed_ms": 1172
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -970,27 +1038,29 @@
       "status": "confirmed",
       "saved_room": "LND",
       "correct": true,
-      "seconds": 1.046,
+      "seconds": 1.547,
       "total_receipts": 17,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0025",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 150,
-            "completion_tokens": 14,
-            "elapsed_ms": 201,
+            "prompt_tokens": 329,
+            "completion_tokens": 2,
+            "elapsed_ms": 456,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 797
+          "elapsed_ms": 1047
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -1009,27 +1079,29 @@
       "status": "confirmed",
       "saved_room": "CDR",
       "correct": true,
-      "seconds": 1.547,
+      "seconds": 1.406,
       "total_receipts": 18,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0026",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 160,
-            "completion_tokens": 10,
-            "elapsed_ms": 223,
+            "prompt_tokens": 339,
+            "completion_tokens": 2,
+            "elapsed_ms": 531,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 1109
+          "elapsed_ms": 1125
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -1048,27 +1120,29 @@
       "status": "needs_review",
       "saved_room": null,
       "correct": true,
-      "seconds": 1.641,
+      "seconds": 1.343,
       "total_receipts": 18,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0027",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 160,
-            "completion_tokens": 10,
-            "elapsed_ms": 303,
+            "prompt_tokens": 339,
+            "completion_tokens": 2,
+            "elapsed_ms": 464,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 1234
+          "elapsed_ms": 1031
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -1083,27 +1157,29 @@
       "status": "needs_review",
       "saved_room": null,
       "correct": true,
-      "seconds": 0.891,
+      "seconds": 1.532,
       "total_receipts": 18,
       "model_calls": [
         {
           "action": "review",
           "event": null,
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Closure or event association needs review.",
           "usage": {
-            "prompt_tokens": 151,
-            "completion_tokens": 15,
-            "elapsed_ms": 206,
+            "prompt_tokens": 330,
+            "completion_tokens": 2,
+            "elapsed_ms": 560,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 734
+          "elapsed_ms": 1313
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "run.needs_review"
       ]
@@ -1115,27 +1191,29 @@
       "status": "confirmed",
       "saved_room": "CDR",
       "correct": true,
-      "seconds": 1.172,
+      "seconds": 2.031,
       "total_receipts": 19,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0029",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 150,
-            "completion_tokens": 14,
-            "elapsed_ms": 231,
+            "prompt_tokens": 329,
+            "completion_tokens": 2,
+            "elapsed_ms": 525,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 797
+          "elapsed_ms": 1375
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -1162,27 +1240,29 @@
       "status": "confirmed",
       "saved_room": "LND",
       "correct": true,
-      "seconds": 0.969,
+      "seconds": 2.0,
       "total_receipts": 20,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0030",
+          "tool": "llama.cpp",
           "model": "room-rescue-qwen",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
-            "prompt_tokens": 150,
-            "completion_tokens": 14,
-            "elapsed_ms": 160,
+            "prompt_tokens": 329,
+            "completion_tokens": 2,
+            "elapsed_ms": 751,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 672
+          "elapsed_ms": 1594
         }
       ],
       "trace": [
         "notice.received",
         "worker.claim",
         "notice",
+        "model.requested",
         "model",
         "candidate",
         "candidate",
@@ -1194,5 +1274,32 @@
         "run.confirmed"
       ]
     }
-  ]
+  ],
+  "receipt_and_outcome_check": {
+    "expected_final_receipts": 20,
+    "mismatching_incidents": []
+  },
+  "run_utc": {
+    "start": "2026-11-29T19:08:52+00:00",
+    "end": "2026-11-29T19:09:54+00:00"
+  },
+  "source_commit_at_start": "89e13416e46d581b77413aeaf8085a1d136da2ea",
+  "measured_source_git_blobs": {
+    "rescue/model.py": "8dc4c635b585925db2e295a3ee1aaaadda729ecf",
+    "rescue/service.py": "0ad72ab653068fcd52b06c57e862f2f4c1b2827a",
+    "rescue/store.py": "46cfdf58d81df3d106fbae906598a54ee9a33502",
+    "rescue/views.py": "3e3958a23474ddaa0fda1198750aa6428f80fd4b",
+    "rescue/worker.py": "c703a86068d8a618c46b3858c574065fd2a90d47",
+    "tools/measure_runs.py": "1aba48e52cff869ebfa8892c6561678e935accff",
+    "tools/local_run.py": "4fe61e179dedee0481cc2e1da90da2cd4f619757"
+  },
+  "prior_measurement": {
+    "previous_commit": "600ec395bb7f8c0c67aba550af1815fcf1f3d974",
+    "comparison": "Earlier six-case, five-repeat records are available at the same trace paths in the previous commit."
+  },
+  "reported_usage_total": {
+    "prompt_tokens": 9975,
+    "completion_tokens": 60,
+    "api_cost_usd": 0
+  }
 }

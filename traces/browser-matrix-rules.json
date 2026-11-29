@@ -31,13 +31,26 @@
     "os": "Windows",
     "architecture": "AMD64",
     "python": "3.12.13",
-    "playwright": "1.65.2"
+    "playwright": "1.65.2",
+    "windows_edition": "Windows 11 Home Single Language",
+    "windows_version": "10.0.26300",
+    "cpu": "13th Gen Intel Core i5-13450HX",
+    "physical_cores": 10,
+    "logical_processors": 16,
+    "installed_memory_bytes": 16873545728,
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "chromium_headless_shell": "159.0.8154.6",
+    "chromium_revision": "1255",
+    "inference": {
+      "type": "deterministic rules baseline",
+      "model_server": "none"
+    }
   },
-  "measurement": "Loopback publish request to observed terminal state; includes polling at 100 ms. Fresh database and service, sequential runs within one process.",
+  "measurement": "Loopback publish request to observed terminal state; includes polling at 100 ms. Fresh database and service, sequential runs within one process. Each incident launched a fresh headless Chromium session. The film recording and matrix runs were sequential.",
   "correct": 30,
   "runs": 30,
-  "median_seconds": 0.883,
-  "p95_seconds_nearest_rank": 1.031,
+  "median_seconds": 0.969,
+  "p95_seconds_nearest_rank": 1.218,
   "results": [
     {
       "trial": 1,
@@ -46,19 +59,20 @@
       "status": "confirmed",
       "saved_room": "LND",
       "correct": true,
-      "seconds": 0.719,
+      "seconds": 0.907,
       "total_receipts": 1,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0001",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 562
+          "elapsed_ms": 593
         }
       ],
       "trace": [
@@ -83,19 +97,20 @@
       "status": "confirmed",
       "saved_room": "CDR",
       "correct": true,
-      "seconds": 0.75,
+      "seconds": 0.875,
       "total_receipts": 2,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0002",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 516
+          "elapsed_ms": 640
         }
       ],
       "trace": [
@@ -120,19 +135,20 @@
       "status": "needs_review",
       "saved_room": null,
       "correct": true,
-      "seconds": 0.812,
+      "seconds": 1.031,
       "total_receipts": 2,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0003",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 531
+          "elapsed_ms": 610
         }
       ],
       "trace": [
@@ -153,19 +169,20 @@
       "status": "needs_review",
       "saved_room": null,
       "correct": true,
-      "seconds": 0.704,
+      "seconds": 0.828,
       "total_receipts": 2,
       "model_calls": [
         {
           "action": "review",
           "event": null,
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Closure or event association needs review.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 547
+          "elapsed_ms": 656
         }
       ],
       "trace": [
@@ -183,19 +200,20 @@
       "status": "confirmed",
       "saved_room": "CDR",
       "correct": true,
-      "seconds": 0.828,
+      "seconds": 1.219,
       "total_receipts": 3,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0005",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 516
+          "elapsed_ms": 734
         }
       ],
       "trace": [
@@ -228,19 +246,20 @@
       "status": "confirmed",
       "saved_room": "LND",
       "correct": true,
-      "seconds": 0.921,
+      "seconds": 1.0,
       "total_receipts": 4,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0006",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 562
+          "elapsed_ms": 671
         }
       ],
       "trace": [
@@ -265,19 +284,20 @@
       "status": "confirmed",
       "saved_room": "LND",
       "correct": true,
-      "seconds": 1.0,
+      "seconds": 0.969,
       "total_receipts": 5,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0007",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 609
+          "elapsed_ms": 625
         }
       ],
       "trace": [
@@ -302,19 +322,20 @@
       "status": "confirmed",
       "saved_room": "CDR",
       "correct": true,
-      "seconds": 0.938,
+      "seconds": 1.0,
       "total_receipts": 6,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0008",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 610
+          "elapsed_ms": 656
         }
       ],
       "trace": [
@@ -339,12 +360,13 @@
       "status": "needs_review",
       "saved_room": null,
       "correct": true,
-      "seconds": 0.922,
+      "seconds": 0.969,
       "total_receipts": 6,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0009",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
@@ -372,19 +394,20 @@
       "status": "needs_review",
       "saved_room": null,
       "correct": true,
-      "seconds": 0.735,
+      "seconds": 0.688,
       "total_receipts": 6,
       "model_calls": [
         {
           "action": "review",
           "event": null,
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Closure or event association needs review.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 578
+          "elapsed_ms": 547
         }
       ],
       "trace": [
@@ -402,19 +425,20 @@
       "status": "confirmed",
       "saved_room": "CDR",
       "correct": true,
-      "seconds": 0.922,
+      "seconds": 1.062,
       "total_receipts": 7,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0011",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 579
+          "elapsed_ms": 594
         }
       ],
       "trace": [
@@ -447,19 +471,20 @@
       "status": "confirmed",
       "saved_room": "LND",
       "correct": true,
-      "seconds": 0.812,
+      "seconds": 0.922,
       "total_receipts": 8,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0012",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 531
+          "elapsed_ms": 594
         }
       ],
       "trace": [
@@ -484,19 +509,20 @@
       "status": "confirmed",
       "saved_room": "LND",
       "correct": true,
-      "seconds": 0.86,
+      "seconds": 0.906,
       "total_receipts": 9,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0013",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 562
+          "elapsed_ms": 625
         }
       ],
       "trace": [
@@ -521,19 +547,20 @@
       "status": "confirmed",
       "saved_room": "CDR",
       "correct": true,
-      "seconds": 0.984,
+      "seconds": 1.109,
       "total_receipts": 10,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0014",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 609
+          "elapsed_ms": 688
         }
       ],
       "trace": [
@@ -558,12 +585,13 @@
       "status": "needs_review",
       "saved_room": null,
       "correct": true,
-      "seconds": 0.844,
+      "seconds": 0.875,
       "total_receipts": 10,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0015",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
@@ -591,19 +619,20 @@
       "status": "needs_review",
       "saved_room": null,
       "correct": true,
-      "seconds": 0.906,
+      "seconds": 0.75,
       "total_receipts": 10,
       "model_calls": [
         {
           "action": "review",
           "event": null,
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Closure or event association needs review.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 782
+          "elapsed_ms": 579
         }
       ],
       "trace": [
@@ -621,19 +650,20 @@
       "status": "confirmed",
       "saved_room": "CDR",
       "correct": true,
-      "seconds": 1.063,
+      "seconds": 1.016,
       "total_receipts": 11,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0017",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 703
+          "elapsed_ms": 578
         }
       ],
       "trace": [
@@ -666,19 +696,20 @@
       "status": "confirmed",
       "saved_room": "LND",
       "correct": true,
-      "seconds": 0.859,
+      "seconds": 1.156,
       "total_receipts": 12,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0018",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 578
+          "elapsed_ms": 750
         }
       ],
       "trace": [
@@ -703,19 +734,20 @@
       "status": "confirmed",
       "saved_room": "LND",
       "correct": true,
-      "seconds": 0.969,
+      "seconds": 1.187,
       "total_receipts": 13,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0019",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 625
+          "elapsed_ms": 812
         }
       ],
       "trace": [
@@ -740,19 +772,20 @@
       "status": "confirmed",
       "saved_room": "CDR",
       "correct": true,
-      "seconds": 0.937,
+      "seconds": 1.032,
       "total_receipts": 14,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0020",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 625
+          "elapsed_ms": 610
         }
       ],
       "trace": [
@@ -777,19 +810,20 @@
       "status": "needs_review",
       "saved_room": null,
       "correct": true,
-      "seconds": 0.828,
+      "seconds": 0.75,
       "total_receipts": 14,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0021",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 562
+          "elapsed_ms": 531
         }
       ],
       "trace": [
@@ -810,19 +844,20 @@
       "status": "needs_review",
       "saved_room": null,
       "correct": true,
-      "seconds": 0.875,
+      "seconds": 0.797,
       "total_receipts": 14,
       "model_calls": [
         {
           "action": "review",
           "event": null,
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Closure or event association needs review.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 547
+          "elapsed_ms": 578
         }
       ],
       "trace": [
@@ -840,19 +875,20 @@
       "status": "confirmed",
       "saved_room": "CDR",
       "correct": true,
-      "seconds": 0.937,
+      "seconds": 0.907,
       "total_receipts": 15,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0023",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 578
+          "elapsed_ms": 563
         }
       ],
       "trace": [
@@ -885,19 +921,20 @@
       "status": "confirmed",
       "saved_room": "LND",
       "correct": true,
-      "seconds": 0.891,
+      "seconds": 1.218,
       "total_receipts": 16,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0024",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 578
+          "elapsed_ms": 781
         }
       ],
       "trace": [
@@ -922,19 +959,20 @@
       "status": "confirmed",
       "saved_room": "LND",
       "correct": true,
-      "seconds": 1.031,
+      "seconds": 1.141,
       "total_receipts": 17,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0025",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 641
+          "elapsed_ms": 765
         }
       ],
       "trace": [
@@ -959,19 +997,20 @@
       "status": "confirmed",
       "saved_room": "CDR",
       "correct": true,
-      "seconds": 0.828,
+      "seconds": 1.016,
       "total_receipts": 18,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0026",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 594
+          "elapsed_ms": 609
         }
       ],
       "trace": [
@@ -996,19 +1035,20 @@
       "status": "needs_review",
       "saved_room": null,
       "correct": true,
-      "seconds": 0.875,
+      "seconds": 0.937,
       "total_receipts": 18,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0027",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 609
+          "elapsed_ms": 625
         }
       ],
       "trace": [
@@ -1029,19 +1069,20 @@
       "status": "needs_review",
       "saved_room": null,
       "correct": true,
-      "seconds": 0.844,
+      "seconds": 0.734,
       "total_receipts": 18,
       "model_calls": [
         {
           "action": "review",
           "event": null,
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Closure or event association needs review.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 625
+          "elapsed_ms": 562
         }
       ],
       "trace": [
@@ -1059,19 +1100,20 @@
       "status": "confirmed",
       "saved_room": "CDR",
       "correct": true,
-      "seconds": 0.969,
+      "seconds": 1.047,
       "total_receipts": 19,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0029",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 562
+          "elapsed_ms": 594
         }
       ],
       "trace": [
@@ -1104,19 +1146,20 @@
       "status": "confirmed",
       "saved_room": "LND",
       "correct": true,
-      "seconds": 1.0,
+      "seconds": 0.782,
       "total_receipts": 20,
       "model_calls": [
         {
           "action": "inspect",
           "event": "EVT-0030",
+          "tool": "rules",
           "model": "rules-baseline",
           "reason": "Notice reports a closure affecting the assigned event.",
           "usage": {
             "elapsed_ms": 0,
             "api_cost_usd": 0
           },
-          "elapsed_ms": 578
+          "elapsed_ms": 531
         }
       ],
       "trace": [
@@ -1134,5 +1177,32 @@
         "run.confirmed"
       ]
     }
-  ]
+  ],
+  "receipt_and_outcome_check": {
+    "expected_final_receipts": 20,
+    "mismatching_incidents": []
+  },
+  "run_utc": {
+    "start": "2026-11-29T19:09:54+00:00",
+    "end": "2026-11-29T19:10:24+00:00"
+  },
+  "source_commit_at_start": "89e13416e46d581b77413aeaf8085a1d136da2ea",
+  "measured_source_git_blobs": {
+    "rescue/model.py": "8dc4c635b585925db2e295a3ee1aaaadda729ecf",
+    "rescue/service.py": "0ad72ab653068fcd52b06c57e862f2f4c1b2827a",
+    "rescue/store.py": "46cfdf58d81df3d106fbae906598a54ee9a33502",
+    "rescue/views.py": "3e3958a23474ddaa0fda1198750aa6428f80fd4b",
+    "rescue/worker.py": "c703a86068d8a618c46b3858c574065fd2a90d47",
+    "tools/measure_runs.py": "1aba48e52cff869ebfa8892c6561678e935accff",
+    "tools/local_run.py": "4fe61e179dedee0481cc2e1da90da2cd4f619757"
+  },
+  "prior_measurement": {
+    "previous_commit": "600ec395bb7f8c0c67aba550af1815fcf1f3d974",
+    "comparison": "Earlier six-case, five-repeat records are available at the same trace paths in the previous commit."
+  },
+  "reported_usage_total": {
+    "prompt_tokens": 0,
+    "completion_tokens": 0,
+    "api_cost_usd": 0
+  }
 }
