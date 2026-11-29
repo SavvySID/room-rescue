@@ -1,12 +1,13 @@
 import asyncio
 import json
+import math
 import os
 from pathlib import Path
 
 import pytest
 from aiohttp import web
 
-from rescue.model import classify_notice
+from rescue.model import _grounded_inspection, classify_notice
 
 
 @pytest.mark.parametrize(("text", "expected"), [
@@ -76,6 +77,36 @@ async def test_local_schema_output_and_event_boundary(model_server):
     assert ok["action"] == "inspect" and ok["event_id"] == "EV-1"
     assert ok["usage"]["prompt_tokens"] == 123
     assert (await classify_notice("bad id", ["EV-1"], mode="local"))["action"] == "review"
+
+
+@pytest.mark.parametrize(("score", "accept"), [
+    (math.log(0.90), True), (math.log(0.899), False), (None, False), (True, False),
+    (float("nan"), False), (float("inf"), False), (-10**500, False), (0.1, False),
+])
+def test_only_high_scoring_selected_yes_token_can_propose_inspection(score, accept):
+    token = {"token": "Yes", "bytes": [89, 101, 115], "logprob": score,
+             "top_logprobs": [{"token": "Yes", "logprob": 0}]}
+    choice = {"message": {"content": "Yes"}, "finish_reason": "stop", "logprobs": {"content": [token]}}
+    assert _grounded_inspection(choice) is accept
+
+
+def test_grounded_decision_rejects_missing_or_misaligned_tokens():
+    yes = {"token": "Yes", "bytes": [89, 101, 115], "logprob": -0.01}
+    choice = {"message": {"content": "Yes"}, "finish_reason": "stop"}
+    assert not _grounded_inspection(choice)
+    for tokens in ([], [{**yes, "token": "No"}], [{**yes, "bytes": []}], [yes, yes]):
+        assert not _grounded_inspection({**choice, "logprobs": {"content": tokens}})
+    answer = {**choice, "logprobs": {"content": [yes, {"token": "", "bytes": []}]}}
+    assert _grounded_inspection(answer)
+    assert not _grounded_inspection({**answer, "finish_reason": "length"})
+    assert not _grounded_inspection({**answer, "message": {"content": "No"}})
+
+
+async def test_partial_display_context_uses_existing_id_only_protocol(model_server):
+    result = await classify_notice("test notice", ["EV-1"], mode="local", room_name="Crane Hall")
+    assert result["action"] == "inspect" and result["usage"]["prompt_tokens"] == 123
+    bad = await classify_notice("test notice", ["EV-1"], mode="local", event_name="A"*257, room_name="Crane Hall")
+    assert bad["action"] == "review" and "prompt_tokens" not in bad["usage"]
 
 
 async def test_private_model_credentials_only_reach_the_assigned_port(model_server, unused_tcp_port):

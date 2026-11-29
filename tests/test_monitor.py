@@ -14,12 +14,16 @@ async def test_stop_during_inference_and_case_usage(tmp_path, monkeypatch):
     entered, release = asyncio.Event(), asyncio.Event()
 
     async def model(request):
-        await request.json()
+        payload = await request.json()
+        assert "EVT-" in payload["messages"][-1]["content"]
+        assert ", Design Workshop, Orchid Hall\n" in payload["messages"][-1]["content"]
+        assert payload["logprobs"] is True
         if not entered.is_set():
             entered.set()
             await release.wait()
         return web.json_response({
-            "choices": [{"finish_reason": "stop", "message": {"content": '{"status":"closure"}'}}],
+            "choices": [{"finish_reason": "stop", "message": {"content": "Yes"},
+                         "logprobs": {"content": [{"token": "Yes", "bytes": [89, 101, 115], "logprob": -0.01}]}}],
             "usage": {"prompt_tokens": 17, "completion_tokens": 6},
         })
 

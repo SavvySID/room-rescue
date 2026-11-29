@@ -178,6 +178,7 @@ async def run_worker(incident_id, epoch, base_url, worker_token, store, model_mo
 
                     try:
                         decision = await classify_notice(notice, [event["event_id"]], mode=model_mode,
+                                                         event_name=event.get("name"), room_name=event.get("original_room_name"),
                                                          on_request=mark_request, **connection)
                     except asyncio.CancelledError:
                         if inference_requested:
