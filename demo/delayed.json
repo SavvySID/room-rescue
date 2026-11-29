@@ -1,17 +1,17 @@
 {
   "id": 2,
   "event_id": "EVT-0002",
-  "event": "Design Workshop",
-  "start": "2026-12-01T11:00:00+00:00",
-  "end": "2026-12-01T12:00:00+00:00",
+  "event": "Evening Illustration Lab",
+  "start": "2026-12-02T11:30:00+00:00",
+  "end": "2026-12-02T12:30:00+00:00",
   "scenario": "delayed",
   "status": "stopped",
   "reason": "Operator stopped the run.",
-  "notice": "Facilities notice for EVT-0002: Orchid Hall is closed for repairs. Please relocate the Design Workshop.",
+  "notice": "Facilities bulletin for EVT-0002: Orchid Hall is closed for repairs during this lab session.",
   "original_room": "ORC",
   "original_room_name": "Orchid Hall",
   "room": "ORC",
-  "capacity_required": 30,
+  "capacity_required": 28,
   "equipment": [
     "projector"
   ],
@@ -31,8 +31,8 @@
       "step_free": true,
       "route": "North entrance via North Lift",
       "route_dependency": "North Lift",
-      "valid_from": "2026-12-01T11:00:00+00:00",
-      "valid_until": "2026-12-01T12:00:00+00:00",
+      "valid_from": "2026-12-02T11:30:00+00:00",
+      "valid_until": "2026-12-02T12:30:00+00:00",
       "distance": 35,
       "available": true,
       "route_verified": true
@@ -48,8 +48,8 @@
       "step_free": true,
       "route": "Level entrance from East Walk",
       "route_dependency": null,
-      "valid_from": "2026-12-01T11:00:00+00:00",
-      "valid_until": "2026-12-01T12:00:00+00:00",
+      "valid_from": "2026-12-02T11:30:00+00:00",
+      "valid_until": "2026-12-02T12:30:00+00:00",
       "distance": 70,
       "available": true,
       "route_verified": true
@@ -65,8 +65,8 @@
       "step_free": true,
       "route": "Step-free south courtyard ramp",
       "route_dependency": null,
-      "valid_from": "2026-12-01T11:00:00+00:00",
-      "valid_until": "2026-12-01T12:00:00+00:00",
+      "valid_from": "2026-12-02T11:30:00+00:00",
+      "valid_until": "2026-12-02T12:30:00+00:00",
       "distance": 110,
       "available": true,
       "route_verified": true
@@ -75,7 +75,17 @@
   "logs": [
     {
       "seq": 17,
-      "at": "2026-11-29T16:49:34.601+00:00",
+      "at": "2026-11-29T19:08:04.295+00:00",
+      "incident_id": 2,
+      "step": "campus.staged",
+      "detail": {
+        "event": "EVT-0002",
+        "status": "awaiting_notice"
+      }
+    },
+    {
+      "seq": 18,
+      "at": "2026-11-29T19:08:08.351+00:00",
       "incident_id": 2,
       "step": "notice.received",
       "detail": {
@@ -84,8 +94,8 @@
       }
     },
     {
-      "seq": 18,
-      "at": "2026-11-29T16:49:34.613+00:00",
+      "seq": 19,
+      "at": "2026-11-29T19:08:08.357+00:00",
       "incident_id": 2,
       "step": "worker.claim",
       "detail": {
@@ -93,45 +103,45 @@
       }
     },
     {
-      "seq": 19,
-      "at": "2026-11-29T16:49:34.622+00:00",
+      "seq": 20,
+      "at": "2026-11-29T19:08:08.363+00:00",
       "incident_id": 2,
       "step": "model.starting",
       "detail": "Preparing a private local inference process."
     },
     {
-      "seq": 20,
-      "at": "2026-11-29T16:49:34.631+00:00",
+      "seq": 21,
+      "at": "2026-11-29T19:08:08.370+00:00",
       "incident_id": 2,
       "step": "model.ready",
       "detail": "Private inference process ready."
     },
     {
-      "seq": 21,
-      "at": "2026-11-29T16:49:35.430+00:00",
+      "seq": 22,
+      "at": "2026-11-29T19:08:09.144+00:00",
       "incident_id": 2,
       "step": "notice",
       "detail": {
         "event": "EVT-0002",
-        "characters": 103,
-        "sha256": "09251ec029eb696410d215e294ac786f85e6f01ec9a9b78aa3afe85fda97043f",
-        "elapsed_ms": 797
+        "characters": 92,
+        "sha256": "538dd6918ebadbe6e0a0aba7a7b2f2737e1194f284948c907fb73138d513f576",
+        "elapsed_ms": 765
       }
     },
     {
-      "seq": 22,
-      "at": "2026-11-29T16:49:35.483+00:00",
+      "seq": 23,
+      "at": "2026-11-29T19:08:09.190+00:00",
       "incident_id": 2,
       "step": "model.requested",
       "detail": {
         "event": "EVT-0002",
         "model": "room-rescue-qwen",
-        "elapsed_ms": 844
+        "elapsed_ms": 812
       }
     },
     {
-      "seq": 23,
-      "at": "2026-11-29T16:49:41.754+00:00",
+      "seq": 24,
+      "at": "2026-11-29T19:08:09.896+00:00",
       "incident_id": 2,
       "step": "model",
       "detail": {
@@ -141,17 +151,17 @@
         "model": "room-rescue-qwen",
         "reason": "Notice reports a closure affecting the assigned event.",
         "usage": {
-          "prompt_tokens": 150,
-          "completion_tokens": 14,
-          "elapsed_ms": 6271,
+          "prompt_tokens": 329,
+          "completion_tokens": 2,
+          "elapsed_ms": 707,
           "api_cost_usd": 0
         },
-        "elapsed_ms": 7110
+        "elapsed_ms": 1515
       }
     },
     {
-      "seq": 24,
-      "at": "2026-11-29T16:49:41.764+00:00",
+      "seq": 25,
+      "at": "2026-11-29T19:08:09.902+00:00",
       "incident_id": 2,
       "step": "candidate",
       "detail": {
@@ -159,12 +169,12 @@
         "room_id": "LND",
         "reason": "Meets the event requirements",
         "route": "North entrance via North Lift",
-        "elapsed_ms": 7125
+        "elapsed_ms": 1531
       }
     },
     {
-      "seq": 25,
-      "at": "2026-11-29T16:49:41.770+00:00",
+      "seq": 26,
+      "at": "2026-11-29T19:08:09.907+00:00",
       "incident_id": 2,
       "step": "candidate",
       "detail": {
@@ -172,12 +182,12 @@
         "room_id": "CDR",
         "reason": "Meets the event requirements",
         "route": "Level entrance from East Walk",
-        "elapsed_ms": 7125
+        "elapsed_ms": 1531
       }
     },
     {
-      "seq": 26,
-      "at": "2026-11-29T16:49:41.778+00:00",
+      "seq": 27,
+      "at": "2026-11-29T19:08:09.912+00:00",
       "incident_id": 2,
       "step": "candidate",
       "detail": {
@@ -185,45 +195,45 @@
         "room_id": "MPL",
         "reason": "Meets the event requirements",
         "route": "Step-free south courtyard ramp",
-        "elapsed_ms": 7141
+        "elapsed_ms": 1531
       }
     },
     {
-      "seq": 27,
-      "at": "2026-11-29T16:49:41.785+00:00",
+      "seq": 28,
+      "at": "2026-11-29T19:08:09.917+00:00",
       "incident_id": 2,
       "step": "submit",
       "detail": {
         "room": "Linden Lecture Hall",
         "room_id": "LND",
         "route": "North entrance via North Lift",
-        "elapsed_ms": 7141
+        "elapsed_ms": 1547
       }
     },
     {
-      "seq": 28,
-      "at": "2026-11-29T16:49:41.860+00:00",
+      "seq": 29,
+      "at": "2026-11-29T19:08:09.957+00:00",
       "incident_id": 2,
       "step": "submit_pending",
       "detail": "Portal is processing the reservation. Stop can still cancel this request."
     },
     {
-      "seq": 29,
-      "at": "2026-11-29T16:49:43.601+00:00",
+      "seq": 30,
+      "at": "2026-11-29T19:08:11.783+00:00",
       "incident_id": 2,
       "step": "run.stopped",
       "detail": "Operator stopped the run."
     },
     {
-      "seq": 31,
-      "at": "2026-11-29T16:49:43.915+00:00",
+      "seq": 32,
+      "at": "2026-11-29T19:08:12.132+00:00",
       "incident_id": 2,
       "step": "operator.cleanup",
       "detail": {
-        "write_barrier_ms": 8.95,
-        "cleanup_ms": 316.0,
+        "write_barrier_ms": 6.52,
+        "cleanup_ms": 351.29,
         "model_process": "owned process stopped",
-        "reaped_pid": 27740
+        "reaped_pid": 26612
       }
     }
   ]
