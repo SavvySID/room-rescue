@@ -117,7 +117,8 @@ async def test_monitor_outage_then_expired_session_limits_controls_and_clears_ev
         await route.fulfill(status=503, body="Temporarily unavailable")
 
     await page.route("**/api/state", outage)
-    await expect(page.locator("#system-status")).to_have_text(re.compile("unknown|unavailable", re.I))
+    await expect(page.locator("#connection")).to_have_text("Connection lost")
+    await expect(page.locator("#system-status")).to_have_text("Agent stopped (last known)")
     await expect(page.locator("#publish")).to_be_disabled()
     assert not await page.locator("#arm").is_visible() or not await page.locator("#arm").is_enabled()
     await expect(page.locator("#stop")).to_be_enabled()
