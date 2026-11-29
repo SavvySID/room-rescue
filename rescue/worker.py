@@ -5,6 +5,7 @@ from contextlib import suppress
 from hashlib import sha256
 import json
 import re
+import sqlite3
 from time import monotonic
 from urllib.parse import parse_qsl, urlsplit
 
@@ -167,8 +168,28 @@ async def run_worker(incident_id, epoch, base_url, worker_token, store, model_mo
                     if named_events and named_events != {event["event_id"]}:
                         raise Review("The notice names a different or additional event.")
                     connection = {"model_port": model_port, "model_api_key": model_api_key} if model_port is not None else {}
-                    decision = await classify_notice(notice, [event["event_id"]], mode=model_mode, **connection)
-                    log("model", action=decision["action"], event=decision.get("event_id"),
+                    inference_requested = False
+
+                    def mark_request(model):
+                        nonlocal inference_requested
+                        inference_requested = True
+                        log("model.requested", event=event["event_id"], model=model)
+
+                    try:
+                        decision = await classify_notice(notice, [event["event_id"]], mode=model_mode,
+                                                         on_request=mark_request, **connection)
+                    except asyncio.CancelledError:
+                        if inference_requested:
+                            # A locked audit database must not delay cancellation.
+                            with suppress(sqlite3.OperationalError):
+                                store.log(incident_id, "model.cancelled", {"event": event["event_id"]}, timeout=0)
+                        raise
+                    tool = "validation"
+                    if inference_requested:
+                        tool = "llama.cpp"
+                    elif decision["model"] == "rules-baseline":
+                        tool = "rules"
+                    log("model", action=decision["action"], event=decision.get("event_id"), tool=tool,
                         model=decision["model"], reason=decision["reason"], usage=decision.get("usage", {}))
                     if decision["action"] != "inspect" or decision["event_id"] != event["event_id"]:
                         raise Review("The model could not establish a closure for this event.")

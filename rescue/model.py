@@ -48,7 +48,7 @@ def _explicit_ids(notice, event_ids):
 
 async def classify_notice(
     notice: str, event_ids: list[str], *, mode: str | None = None,
-    model_port: int | None = None, model_api_key: str | None = None,
+    model_port: int | None = None, model_api_key: str | None = None, on_request=None,
 ) -> dict:
     """Return an inspection proposal or a review outcome. Cancellation propagates."""
     started = time.perf_counter()
@@ -111,17 +111,21 @@ async def classify_notice(
             timeout = aiohttp.ClientTimeout(total=40, connect=3)
             headers = {"Authorization": f"Bearer {model_api_key}"} if model_api_key else {}
             async with aiohttp.ClientSession(timeout=timeout, trust_env=False) as session:
+                if on_request is not None:
+                    on_request(model)
                 async with session.post(endpoint, json=payload, headers=headers, allow_redirects=False) as response:
                     if response.status != 200:
                         return review(f"Local model returned HTTP {response.status}.")
                     body = await response.json()
-            choice = body["choices"][0]
-            prediction = json.loads(choice["message"]["content"])
+            if not isinstance(body, dict):
+                return review("Local model returned an invalid response.")
             counts = body.get("usage", {})
             usage = {
                 key: counts[key] for key in ("prompt_tokens", "completion_tokens")
                 if isinstance(counts, dict) and type(counts.get(key)) is int and counts[key] >= 0
             }
+            choice = body["choices"][0]
+            prediction = json.loads(choice["message"]["content"])
             if choice.get("finish_reason") != "stop" or not isinstance(prediction, dict):
                 return review("Local model returned an incomplete decision.", usage)
             if set(prediction) != {"status"}:
@@ -129,7 +133,7 @@ async def classify_notice(
             if prediction["status"] != "closure":
                 return review(STATUS["review"], usage)
         except (aiohttp.ClientError, TimeoutError, ValueError, TypeError, KeyError, IndexError):
-            return review("Local model unavailable or its response failed validation.")
+            return review("Local model unavailable or its response failed validation.", usage)
     else:
         return review("Unknown model mode.")
     return _result("inspect", event_id, model, STATUS["closure"], started, usage)

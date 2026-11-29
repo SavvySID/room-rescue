@@ -12,7 +12,9 @@ The operator authorizes the worker to move an existing workshop occurrence to an
 
 ## Live monitoring and audit
 
-The operator console shows the current incident, status, candidate decisions and the reservation receipt. The **Worker browser** panel shows an authenticated snapshot captured from the worker's Chromium page. The ordered SQLite audit records UTC times, case IDs, model decisions and reported usage, proposed writes, portal decisions and receipt verification. The stored assignment, receipt and commit audit entry share one transaction. Use **Save trace** for the selected case.
+The operator console shows the current incident, pending inference, candidate decisions and the reservation receipt. The case header totals the metered API cost and reported tokens for that case. Local inference has zero API charges. Cancelled requests can consume compute without returning token counts. The **Worker browser** panel shows an authenticated snapshot captured from the worker's Chromium page.
+
+The ordered SQLite audit records UTC times, case IDs, inference requests and their completion or cancellation, rules decisions, reported usage, proposed writes, portal decisions and receipt verification. A locked database can prevent a cancellation entry from being saved. The worker gives cancellation priority and never waits for the database to unlock for that entry. The stored assignment, receipt and commit audit entry share one transaction. Use **Save trace** for the selected case.
 
 Notice-reading audit entries include a digest and character count. The persisted incident detail also holds the original operator-supplied notice and can appear in exports. Inspect exported data before sharing. Run traces describe decisions and observed tool results. A local administrator with database access can modify the audit.
 

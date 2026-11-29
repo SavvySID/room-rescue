@@ -75,6 +75,7 @@ h2 { font-size: 20px; line-height: 1.24; letter-spacing: -.045em; }
 .journey-line::after { content: ""; position: absolute; top: -4px; right: 1px; width: 6px; height: 6px; transform: rotate(45deg); border: solid #a7c792; border-width: 1px 1px 0 0; }
 .requirements { display: flex; flex-wrap: wrap; gap: 9px 15px; margin-top: 11px; font-size: 12px; color: #d9e7d9; }
 .requirements:empty { display: none; }
+.case-usage { margin-top: 8px; color: #d9e7d9; font: 12px/1.5 var(--mono); }
 .requirements span::before { content: "•"; color: var(--lime); margin-right: 5px; }
 .evidence-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.35fr); gap: 16px; }
 .evidence-grid strong { display: block; margin-top: 3px; overflow-wrap: anywhere; font-size: 15px; }

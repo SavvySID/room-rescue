@@ -42,7 +42,7 @@ def dashboard(operator_token):
     <main id="main" class="frame">
       <div class="page-head"><div><p class="eyebrow">OPERATIONS CONSOLE</p><h1>Relocation desk</h1></div>
         <div class="system-controls"><span id="system-status" class="pill">Connecting</span>
-        <button id="stop" class="danger" type="button" disabled><i class="stop-icon" aria-hidden="true"></i>Stop agent</button>
+        <button id="stop" class="danger" type="button" disabled><i class="stop-icon" aria-hidden="true"></i><span id="stop-label">Stop agent</span></button>
         <button id="arm" class="secondary" type="button" hidden>Re-arm agent</button></div></div>
       <div id="feedback" role="status" aria-live="polite"></div>
       <div class="layout">
@@ -58,6 +58,7 @@ def dashboard(operator_token):
               <div><span id="to-label">Replacement</span><strong id="to-room">Awaiting notice</strong></div>
             </div>
             <div class="requirements" id="requirements"></div>
+            <p class="case-usage" id="case-usage" hidden></p>
           </section>
           <section class="panel content-panel" aria-labelledby="evidence-heading">
             <div class="section-head"><h2 id="evidence-heading">Booking evidence</h2>

@@ -80,7 +80,14 @@ function briefDetail(detail) {
   }).join("  /  ");
 }
 
-function humanStep(step) {
+function humanStep(step, detail) {
+  if (step === "model.requested") return "Waiting for local model";
+  if (step === "model.cancelled") return "Inference request cancelled";
+  if (step === "model") {
+    if (detail?.tool === "rules" || detail?.model === "rules-baseline") return "Rules evaluated";
+    if (detail?.tool === "validation") return "Notice validation completed";
+    return "Notice interpretation completed";
+  }
   const label = String(step || "").replace(/[._-]+/g, " ");
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
@@ -121,7 +128,7 @@ function renderLogs(detail) {
     const clock = Number.isNaN(at.getTime()) ? String(entry.at || "") : at.toLocaleTimeString([], {hour12: false});
     const time = element("time", clock);
     time.dateTime = entry.at || "";
-    row.append(time, element("strong", humanStep(entry.step)), element("p", briefDetail(entry.detail)));
+    row.append(time, element("strong", humanStep(entry.step, entry.detail)), element("p", briefDetail(entry.detail)));
     return row;
   });
   byId("audit-list").replaceChildren(...(nodes.length ? nodes : [element("li", "Tool calls and decisions appear here during a run.", "empty")]));
@@ -141,7 +148,7 @@ function renderCase(item) {
   const lastStep = item?.logs?.at(-1);
   byId("incident-reason").textContent = item?.reason || (
     item?.status === "awaiting_notice" ? "A facilities bulletin can now trigger this authorized event." :
-    item?.status === "running" && lastStep ? humanStep(lastStep.step) : item?.notice
+    item?.status === "running" && lastStep ? humanStep(lastStep.step, lastStep.detail) : item?.notice
   ) || "Publish a campus notice to start a browser run.";
   const rooms = item?.rooms || [];
   byId("from-room").textContent = item?.original_room_name || item?.original_room || "—";
@@ -153,6 +160,18 @@ function renderCase(item) {
     item.capacity_required + " attendees", ...(item.requires_step_free ? ["Step-free access"] : []), ...(item.equipment || []),
   ] : [];
   byId("requirements").replaceChildren(...requirements.map((text) => element("span", text)));
+  const usageLine = byId("case-usage");
+  usageLine.hidden = !item;
+  if (item) {
+    let cost = 0, tokens = 0;
+    for (const entry of item.logs || []) {
+      if (entry.step !== "model" || !entry.detail?.usage) continue;
+      const usage = entry.detail.usage;
+      cost += usage.api_cost_usd ?? 0;
+      tokens += (usage.prompt_tokens ?? 0) + (usage.completion_tokens ?? 0);
+    }
+    usageLine.textContent = "Case API cost $" + cost.toFixed(2) + " · " + tokens.toLocaleString() + " tokens reported";
+  }
   byId("receipt-value").textContent = item?.receipt?.id || (item ? "No receipt issued" : "—");
   byId("route-value").textContent = item?.receipt?.route || "—";
   const evidence = element("div", undefined, "room-list");
@@ -180,17 +199,23 @@ async function refreshSelection(id) {
 
 function updateControls() {
   const armed = latestState?.armed;
+  const pending = Boolean(latestState?.stop_pending);
   byId("publish").disabled = busy || !armed;
-  byId("stop").disabled = armed === false;
-  byId("stop").hidden = armed === false;
-  byId("arm").hidden = armed !== false;
-  byId("arm").disabled = busy;
+  byId("stop").disabled = armed === false && !pending;
+  byId("stop").hidden = armed === false && !pending;
+  byId("stop-label").textContent = pending ? "Retry Stop" : "Stop agent";
+  byId("arm").hidden = armed !== false || pending;
+  byId("arm").disabled = busy || pending;
 }
 
 function showStopEvidence(state) {
   const panel = byId("stop-evidence");
   panel.hidden = state.armed;
   if (state.armed) return;
+  if (state.stop_pending) {
+    panel.textContent = state.stop_error || "Dispatch paused. Waiting for Stop to persist and cleanup to finish.";
+    return;
+  }
   const stop = state.logs.findLast((entry) => entry.step === "operator.stop");
   const cleanup = stop && state.logs.findLast((entry) => entry.seq > stop.seq && entry.step === "operator.cleanup");
   const writeMs = cleanup?.detail.write_barrier_ms ?? state.stop_write_ms;
@@ -250,9 +275,10 @@ async function poll() {
     const id = selection ?? records[0]?.id;
     byId("connection").textContent = "Connected";
     byId("connection").className = "connection online";
-    byId("system-status").textContent = state.armed ? "Agent armed" : "Agent stopped";
-    byId("system-status").className = "pill " + (state.armed ? "good" : "alert");
-    byId("receipt-count").textContent = state.receipt_count + (state.receipt_count === 1 ? " receipt" : " receipts") + " total";
+    byId("system-status").textContent = state.stop_pending ? "Stop pending" : state.armed ? "Agent armed" : "Agent stopped";
+    byId("system-status").className = "pill " + (state.stop_pending ? "wait" : state.armed ? "good" : "alert");
+    byId("receipt-count").textContent = state.receipt_count == null ? "Receipt count unavailable" :
+      state.receipt_count + (state.receipt_count === 1 ? " receipt" : " receipts") + " total";
     byId("model-name").textContent = {
       service: "Local · agent-owned", external: "Local · external server", none: "Rules baseline",
     }[state.model_owner] || state.model;
