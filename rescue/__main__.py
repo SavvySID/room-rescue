@@ -23,7 +23,7 @@ def main():
     app = build_app(args.db, args.model, args.port, args.model_dir)
     control = app[CONTROL]
     print(f"Operator console: {control.base_url}/open/{control.operator_token}", flush=True)
-    web.run_app(app, host="127.0.0.1", port=args.port, access_log=None)
+    web.run_app(app, host="127.0.0.1", port=args.port, access_log=None, print=None)
 
 
 if __name__ == "__main__":

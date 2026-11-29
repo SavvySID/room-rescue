@@ -6,24 +6,19 @@ A campus room can have 48 seats, a projector and an accessible entrance, yet sti
 
 ## Run the judge sandbox on Windows
 
-Use PowerShell in the repository root with uv on your path. These commands install the locked Python environment and Playwright's browser. The first installation needs internet access. [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
+From the repository root, paste the following block into PowerShell on Windows x64 with uv installed. It installs the browser and local model, then starts Room Rescue. The first setup needs internet access, including a 1.12 GB model download and a 39 MB runtime. No API account is needed. [Install uv](https://docs.astral.sh/uv/getting-started/installation/) · [Hardware and model details](docs/model.md)
 
 ```powershell
 uv sync --frozen
 uv run playwright install --only-shell chromium
-```
-
-**Recommended judge setup — live AI with a dedicated model process.** On Windows x64, prepare the Qwen weights and llama.cpp runtime once, then start Room Rescue. The first incident starts a private model process. It stays warm for later incidents. **Stop agent** also terminates that process. The first download is roughly 1.12 GB of weights plus a 39 MB runtime. No API account is needed. [Hardware, download and model details](docs/model.md)
-
-```powershell
 $modelCache = Join-Path $env:LOCALAPPDATA 'RoomRescue\models'
 powershell -ExecutionPolicy Bypass -File .\tools\start-model.ps1 -DownloadOnly -CacheDir "$modelCache"
 uv run python -m rescue --model-dir "$modelCache"
 ```
 
-**Other launch options.** For a lightweight walkthrough, `uv run python -m rescue --model rules` uses the real browser and booking store with a keyword classifier. For development with an existing model server, use `uv run python -m rescue --model local`. That connects to llama.cpp on port 18981, and Stop leaves that independently started process running. Live mode sends the case to review if inference fails. Restart the app to switch modes. [Shared-server setup](docs/model.md)
+Open the **private operator URL** printed in the terminal. The first incident starts a dedicated model process. It stays warm for later incidents, and **Stop agent** terminates it. Keep the URL out of shared logs and screenshots.
 
-Open the **private operator URL** printed in the terminal. It opens the local console on port 8765. Keep that URL out of shared logs and screenshots.
+**Other launch options.** For a lightweight walkthrough, run the first two setup commands above followed by `uv run python -m rescue --model rules`. This uses the real browser and booking store with a keyword classifier. For development with an existing model server on port 18981, use `uv run python -m rescue --model local`. Stop leaves that independently started process running. [Shared-server setup](docs/model.md)
 
 ## Three things to try
 
