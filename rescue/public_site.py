@@ -16,5 +16,5 @@ SITE_FILES = {
 
 
 def guide_html(path: Path, desk_url: str) -> str:
-    link = f'<a class="desk-link" href="{escape(desk_url, quote=True)}">Operator desk</a>'
+    link = f'<a class="desk-link" href="{escape(desk_url, quote=True)}">Start AI agent</a>'
     return path.read_text(encoding="utf-8").replace("<!-- operator-desk -->", link)

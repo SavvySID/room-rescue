@@ -1,3 +1,4 @@
+import re
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 from urllib.parse import urlsplit
@@ -14,12 +15,21 @@ from tools.local_run import LocalRun
 
 async def test_operator_can_open_the_guide_and_return_to_the_same_session(tmp_path):
     with LocalRun(tmp_path) as service:
+        service.api("/api/stop", {})
         async with async_playwright() as playwright:
             browser = await playwright.chromium.launch()
             try:
-                page = await browser.new_page()
+                page = await browser.new_page(viewport={"width": 320, "height": 800})
+                launch = page.get_by_role("banner").get_by_role("link", name=re.compile("^Start AI agent$", re.I))
+                home = page.get_by_role("banner").get_by_role("link", name="Room Rescue home", exact=True)
+                await page.goto(service.url + "/about/")
+                await expect(launch).to_be_in_viewport(ratio=1)
+                await launch.click()
+                await expect(page.locator("#system-status")).to_have_text("Operator sign-in required")
+                await home.click()
+                assert page.url == service.url + "/about/"
                 await page.goto(service.login_url)
-                await expect(page.locator("#system-status")).to_have_text("Agent armed")
+                await expect(page.locator("#system-status")).to_have_text("Agent stopped")
                 await page.get_by_role("link", name="FAQs", exact=True).click()
                 assert page.url == service.url + "/about/#faq"
                 question = page.locator("#faq summary").first
@@ -29,9 +39,10 @@ async def test_operator_can_open_the_guide_and_return_to_the_same_session(tmp_pa
                 media = await page.request.get(service.url + "/about/assets/room-rescue.mp4",
                                                headers={"Range": "bytes=0-15"})
                 assert media.status == 206 and len(await media.body()) == 16
-                await page.get_by_role("link", name="Operator desk").click()
-                await expect(page.locator("#system-status")).to_have_text("Agent armed")
-                assert service.api("/api/state")["incidents"] == []
+                await launch.click()
+                await expect(page.locator("#system-status")).to_have_text("Agent stopped")
+                state = service.api("/api/state")
+                assert state["operator_stopped"] and state["incidents"] == []
             finally:
                 await browser.close()
 

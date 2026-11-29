@@ -28,8 +28,7 @@ def _page(title, body, *, console=False):
     {script}</head><body>{body}</body></html>"""
 
 
-def _brand(name):
-    return f'<div class="brand"><span class="brand-symbol" aria-hidden="true"></span>{name}</div>'
+_BRAND_SYMBOL = '<span class="brand-symbol" aria-hidden="true"></span>'
 
 
 def dashboard():
@@ -38,7 +37,8 @@ def dashboard():
                        '<span class="phase-state">Waiting</span></li>' for key, label in phases)
     return _page("Relocation desk · Room Rescue", f"""
     <a class="skip" href="#main">Skip to operations</a>
-    <header class="mast"><div class="frame mast-inner">{_brand("Room Rescue")}
+    <header class="mast"><div class="frame mast-inner">
+      <a class="brand" href="/about/" aria-label="Room Rescue home">{_BRAND_SYMBOL}Room Rescue</a>
       <span class="mast-label">Campus operations</span>
       <div class="mast-controls"><span class="connection" id="connection">Connecting</span>
         <div class="system-controls"><span id="system-status" class="pill" role="status">Connecting</span>
@@ -153,7 +153,7 @@ def portal(detail):
         <span class="eyebrow">SAVED RESERVATION</span><h2>{_value(receipt["room_name"])}</h2>
         <p>{_value(receipt["event_name"])} · Receipt {_value(receipt["id"])} · {_value(receipt["route"])}</p></section>"""
     return _page("Campus booking · Incident " + incident_id, f"""
-    <header class="mast"><div class="frame mast-inner">{_brand("Campus booking")}
+    <header class="mast"><div class="frame mast-inner"><div class="brand">{_BRAND_SYMBOL}Campus booking</div>
       <span class="mast-label">Reservations</span><span class="portal-tag">Sandbox portal</span></div></header>
     <main class="frame portal-main">
       <div class="page-head"><div><p class="eyebrow">FACILITIES NOTICE · CASE {incident_id}</p>

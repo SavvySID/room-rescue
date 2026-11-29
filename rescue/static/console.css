@@ -33,6 +33,8 @@ button:disabled { cursor: default; }
 .mast { position: sticky; z-index: 5; top: 0; color: #f9f9f5; background: var(--night); }
 .mast-inner { display: flex; align-items: center; gap: 18px; min-height: 61px; padding-block: 7px; }
 .brand { display: flex; align-items: center; gap: 10px; font: 650 22px/1.1 var(--display); letter-spacing: -.055em; white-space: nowrap; }
+a.brand { color: inherit; text-decoration: none; }
+a.brand:hover { text-decoration: underline; text-underline-offset: .18em; }
 .brand-symbol { position: relative; width: 27px; height: 27px; background: var(--orange); flex: none; }
 .brand-symbol::before, .brand-symbol::after { content: ""; position: absolute; width: 8px; height: 8px; border: solid var(--night); border-width: 3px 3px 0 0; }
 .brand-symbol::before { top: 5px; left: 5px; }

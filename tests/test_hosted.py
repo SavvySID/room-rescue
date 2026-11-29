@@ -1,5 +1,6 @@
 """Exercise the public listener and its separate, real loopback browser worker."""
 import os
+import re
 import secrets
 import subprocess
 import sys
@@ -91,9 +92,11 @@ def test_visitors_can_read_the_guide_and_seek_the_muted_video(host):
             assert host.token not in response.text()
             expect(page.get_by_role("heading", name="How it works", exact=True)).to_be_visible()
             expect(page.get_by_role("heading", name="Frequently asked questions", exact=True)).to_be_visible()
-            expect(page.locator("a[href='/desk/']")).to_be_visible()
+            launch = page.get_by_role("banner").get_by_role("link", name=re.compile("^Start AI agent$", re.I))
+            expect(launch).to_have_attribute("href", "/desk/")
             for width in (320, 1440):
                 page.set_viewport_size({"width": width, "height": 800})
+                expect(launch).to_be_in_viewport(ratio=1)
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             faq = page.locator("#faq details").first
             faq.locator("summary").press("Enter")
@@ -127,6 +130,7 @@ def test_static_bundle_is_self_contained_under_a_path_prefix(tmp_path):
                     prefix = f"http://127.0.0.1:{server.server_port}/room-rescue/"
                     page.goto(prefix)
                     assert page.locator("a[href='/desk/']").count() == 0
+                    expect(page.get_by_role("link", name=re.compile("^Start AI agent$", re.I))).to_have_count(0)
                     links = page.locator("link[href], a[href], img[src], video, source").evaluate_all(
                         "nodes => nodes.flatMap(n => [n.href, n.src, n.poster].filter(Boolean))"
                     )
@@ -172,6 +176,13 @@ def test_hosted_desk_books_verifies_and_preserves_stop_across_restart(host):
         browser = playwright.chromium.launch()
         try:
             page = browser.new_page()
+            launch = page.get_by_role("banner").get_by_role("link", name=re.compile("^Start AI agent$", re.I))
+            home = page.get_by_role("banner").get_by_role("link", name="Room Rescue home", exact=True)
+            page.goto(host.url)
+            launch.click()
+            expect(page.locator("#system-status")).to_have_text("Operator sign-in required")
+            home.click()
+            assert page.url == host.url + "/"
             page.goto(host.url + "/desk/#operator=" + host.token)
             expect(page.locator("#system-status")).to_have_text("Agent armed")
             assert page.url == host.url + "/desk/"
@@ -192,7 +203,10 @@ def test_hosted_desk_books_verifies_and_preserves_stop_across_restart(host):
             host.stop()
             host.start()
             assert host.api("/api/state")["operator_stopped"]
-            page.reload()
+            home.click()
+            assert page.url == host.url + "/"
+            launch.click()
+            expect(page.locator("#system-status")).to_have_text("Agent stopped")
             page.get_by_role("button", name="Re-arm agent").click()
             expect(page.locator("#system-status")).to_have_text("Agent armed")
             assert host.api("/api/state")["receipt_count"] == 1
