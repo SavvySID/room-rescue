@@ -15,7 +15,7 @@ from .worker import run_worker
 
 
 class Control:
-    def __init__(self, db_path, model, port):
+    def __init__(self, db_path, model, port, model_dir=None):
         self.store = Store(db_path)
         self.model = model
         self.base_url = f"http://127.0.0.1:{port}"
@@ -32,6 +32,20 @@ class Control:
         self.preview = None
         self.preview_seq = 0
         self.preview_incident = None
+        self.runtime = None
+        if model_dir is not None:
+            from .runtime import OwnedModel
+            self.runtime = OwnedModel(model_dir)
+
+    async def work(self):
+        options = {"on_preview": self.accept_preview}
+        if self.runtime is not None:
+            self.store.log(self.incident, "model.starting", "Preparing a private local inference process.")
+            await self.runtime.start()
+            options.update(model_port=self.runtime.port, model_api_key=self.runtime.api_key)
+            self.store.log(self.incident, "model.ready", "Private inference process ready.")
+        await run_worker(self.incident, self.epoch, self.base_url, self.worker_token,
+                         self.store, self.model, **options)
 
     async def accept_preview(self, frame):
         self.preview = frame
@@ -45,10 +59,7 @@ class Control:
             while claimed := self.store.claim():
                 self.incident, self.epoch = claimed
                 self.worker_token = secrets.token_urlsafe(32)
-                self.active = asyncio.create_task(run_worker(
-                    self.incident, self.epoch, self.base_url, self.worker_token,
-                    self.store, self.model, on_preview=self.accept_preview,
-                ))
+                self.active = asyncio.create_task(self.work())
                 try:
                     await self.active
                 except asyncio.CancelledError:
@@ -56,7 +67,7 @@ class Control:
                         raise
                 except Exception as exc:
                     self.store.finish(self.incident, "needs_review",
-                                      f"Worker interrupted ({type(exc).__name__}). Check the event receipt.",
+                                      f"Worker interrupted ({type(exc).__name__}). Check model setup and the event receipt.",
                                       epoch=self.epoch)
                 finally:
                     self.worker_token = self.active = self.incident = self.epoch = None
@@ -64,20 +75,33 @@ class Control:
     async def halt(self):
         async with self.stop_lock:
             start = time.perf_counter()
+            stopped_id = self.incident
             self.store.stop()
             self.worker_token = None
+            self.stop_cleanup_ms = None
             self.stop_write_ms = round((time.perf_counter() - start) * 1000, 2)
+            owned_pid = self.runtime.pid if self.runtime is not None else None
             tasks = list(self.pending_posts)
             if self.active is not None:
                 tasks.append(self.active)
             for task in tasks:
                 task.cancel()
+            if self.runtime is not None:
+                # Reap only our private process, including when a local inference is in flight.
+                await self.runtime.stop()
             await asyncio.gather(*tasks, return_exceptions=True)
             self.stop_cleanup_ms = round((time.perf_counter() - start) * 1000, 2)
+            self.store.log(stopped_id, "operator.cleanup", {
+                "write_barrier_ms": self.stop_write_ms, "cleanup_ms": self.stop_cleanup_ms,
+                "model_process": ("owned process stopped" if self.runtime is not None else
+                                  "externally managed" if self.model == "local" else "rules baseline"),
+                "reaped_pid": owned_pid,
+            })
             return self.state()
 
     def state(self):
         return dict(self.store.snapshot(), model=self.model, active_incident=self.incident,
+                    model_owner="service" if self.runtime is not None else "external" if self.model == "local" else "none",
                     preview_seq=self.preview_seq, preview_incident=self.preview_incident,
                     stop_write_ms=self.stop_write_ms, stop_cleanup_ms=self.stop_cleanup_ms)
 
@@ -257,6 +281,7 @@ async def arm(request):
     control = operator(request)
     async with control.stop_lock:
         control.store.arm()
+        control.stop_write_ms = control.stop_cleanup_ms = None
         control.wake.set()
         return web.json_response(control.state())
 
@@ -309,13 +334,15 @@ async def lifecycle(app):
         finally:
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)
+            if control.runtime is not None:
+                await control.runtime.stop()
     finally:
         owner.close()
 
 
-def build_app(db_path, model, port):
+def build_app(db_path, model, port, model_dir=None):
     app = web.Application(middlewares=[local_only], client_max_size=16 * 1024)
-    app[CONTROL] = Control(db_path, model, port)
+    app[CONTROL] = Control(db_path, model, port, model_dir)
     app.cleanup_ctx.append(lifecycle)
     app.on_response_prepare.append(security_headers)
     app.add_routes([
