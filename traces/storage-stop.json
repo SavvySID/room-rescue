@@ -1,0 +1,34 @@
+{
+  "method": "Isolated coordinator with real Chromium and rules mode. While a delayed booking was pending, hold an independent SQLite write lock. Attempt a normal publication, Stop, and re-arm; release lock, retry Stop, re-arm and book a fresh incident.",
+  "environment": "Windows",
+  "busy_publish_http": 503,
+  "busy_publish_roundtrip_ms": 11.57,
+  "pending_stop_roundtrip_ms": 117.37,
+  "local_state_while_locked": {
+    "armed": false,
+    "stop_pending": true,
+    "stop_error": "SQLite could not save the stop. Restart marker saved. Retry Stop.",
+    "marker_exists": true,
+    "rearm_http": 409
+  },
+  "after_release_and_retry": {
+    "armed": false,
+    "stop_pending": false,
+    "receipt_count": 1,
+    "prior_receipt": "RR-00001",
+    "active_incident": "stopped",
+    "queued_incident": "stopped",
+    "audit": {
+      "write_barrier_ms": 140.1,
+      "cleanup_ms": 140.14,
+      "model_process": "rules baseline",
+      "reaped_pid": null,
+      "previous_stop_error": "SQLite could not save the stop. Restart marker saved. Retry Stop."
+    }
+  },
+  "after_explicit_rearm": {
+    "new_incident": "confirmed",
+    "total_receipts": 2
+  },
+  "regression": "uv run --frozen pytest -q tests/test_stop_pending.py"
+}

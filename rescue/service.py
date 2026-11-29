@@ -14,14 +14,24 @@ from .store import MAX_ATTENDANCE, MAX_NOTICE, SCENARIOS, PolicyError, SourceKey
 from .worker import run_worker
 
 
+def database_busy(error):
+    primary_code = getattr(error, "sqlite_errorcode", 0) & 255
+    return primary_code in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED)
+
+
 class Control:
     def __init__(self, db_path, model, port, model_dir=None):
-        self.store = Store(db_path)
+        self.store = Store(db_path, timeout=0)
         self.model = model
         self.base_url = f"http://127.0.0.1:{port}"
         self.operator_token = secrets.token_urlsafe(32)
         self.wake = asyncio.Event()
-        self.stop_lock = asyncio.Lock()
+        self.stop_marker = Path(str(self.store.path.resolve()) + ".stop-pending")
+        self.recovered_stop = self.stop_marker.exists()
+        self.store.stop_pending = self.recovered_stop
+        self.stop_task = None
+        self.stop_origin = None
+        self.stop_error = None
         self.active = None
         self.incident = None
         self.epoch = None
@@ -52,11 +62,20 @@ class Control:
         self.preview_incident = self.incident
         self.preview_seq += 1
 
+    async def when_writable(self, operation, *args):
+        while not self.store.stop_pending:
+            try:
+                return operation(*args)
+            except sqlite3.OperationalError as exc:
+                if not database_busy(exc):
+                    raise
+                await asyncio.sleep(.1)
+
     async def dispatch(self):
         while True:
             await self.wake.wait()
             self.wake.clear()
-            while claimed := self.store.claim():
+            while claimed := await self.when_writable(self.store.claim):
                 self.incident, self.epoch = claimed
                 self.worker_token = secrets.token_urlsafe(32)
                 self.active = asyncio.create_task(self.work())
@@ -66,44 +85,102 @@ class Control:
                     if asyncio.current_task().cancelling():
                         raise
                 except Exception as exc:
-                    self.store.finish(self.incident, "needs_review",
-                                      f"Worker interrupted ({type(exc).__name__}). Check model setup and the event receipt.",
-                                      epoch=self.epoch)
+                    await self.when_writable(self.store.finish, self.incident, "needs_review",
+                                             f"Worker interrupted ({type(exc).__name__}). Check model setup and the event receipt.",
+                                             self.epoch)
                 finally:
                     self.worker_token = self.active = self.incident = self.epoch = None
 
+    def require_accepting_work(self):
+        if self.store.stop_pending:
+            raise web.HTTPConflict(text="Stop is pending. Retry Stop before re-arming.")
+
     async def halt(self):
-        async with self.stop_lock:
-            start = time.perf_counter()
-            stopped_id = self.incident
-            self.store.stop()
+        if self.stop_task is not None and self.stop_task.done() and not self.store.stop_pending:
+            return self.state()
+        if self.stop_task is None or self.stop_task.done():
+            if self.stop_origin is None:
+                self.stop_origin = (time.perf_counter(), self.incident, self.runtime.pid if self.runtime else None)
+                self.stop_cleanup_ms = self.stop_write_ms = None
+            self.store.stop_pending = True
             self.worker_token = None
-            self.stop_cleanup_ms = None
-            self.stop_write_ms = round((time.perf_counter() - start) * 1000, 2)
-            owned_pid = self.runtime.pid if self.runtime is not None else None
             tasks = list(self.pending_posts)
             if self.active is not None:
                 tasks.append(self.active)
             for task in tasks:
                 task.cancel()
-            if self.runtime is not None:
-                # Reap only our private process, including when a local inference is in flight.
+            self.stop_task = asyncio.create_task(self._finish_stop(tasks))
+        # Losing the operator HTTP connection must not abandon the stop operation.
+        await asyncio.shield(self.stop_task)
+        return self.state()
+
+    async def _finish_stop(self, tasks):
+        start, stopped_id, owned_pid = self.stop_origin
+        previous_error, self.stop_error = self.stop_error, None
+        try:
+            self.stop_marker.touch()
+            marker_saved = True
+        except OSError:
+            marker_saved = False
+        try:
+            if self.stop_write_ms is None:
+                self.store.stop(timeout=0)
+                self.stop_write_ms = round((time.perf_counter() - start) * 1000, 2)
+        except sqlite3.Error:
+            self.stop_error = ("SQLite could not save the stop. "
+                               + ("Restart marker saved." if marker_saved else "Restart protection could not be saved.")
+                               + " Retry Stop.")
+        if self.runtime is not None:
+            try:
                 await self.runtime.stop()
-            await asyncio.gather(*tasks, return_exceptions=True)
-            self.stop_cleanup_ms = round((time.perf_counter() - start) * 1000, 2)
-            self.store.log(stopped_id, "operator.cleanup", {
-                "write_barrier_ms": self.stop_write_ms, "cleanup_ms": self.stop_cleanup_ms,
+            except Exception:
+                self.stop_error = ((self.stop_error or "") + " Could not confirm inference process exit. Retry Stop.").strip()
+        outcomes = await asyncio.gather(*tasks, return_exceptions=True)
+        if any(isinstance(e, BaseException) and not isinstance(e, asyncio.CancelledError) for e in outcomes):
+            self.stop_error = ((self.stop_error or "") + " A pending task reported a cleanup error. Retry Stop.").strip()
+        if self.stop_error:
+            return
+        elapsed = round((time.perf_counter() - start) * 1000, 2)
+        try:
+            evidence = {
+                "write_barrier_ms": self.stop_write_ms, "cleanup_ms": elapsed,
                 "model_process": ("owned process stopped" if self.runtime is not None else
                                   "externally managed" if self.model == "local" else "rules baseline"),
                 "reaped_pid": owned_pid,
-            })
-            return self.state()
+            }
+            if previous_error:
+                evidence["previous_stop_error"] = previous_error
+            if self.recovered_stop:
+                evidence.update(recovered_marker=True, model_process="prior process exit unknown",
+                                recovery_write_ms=evidence.pop("write_barrier_ms"),
+                                recovery_cleanup_ms=evidence.pop("cleanup_ms"))
+            self.store.log(stopped_id, "operator.cleanup", evidence, timeout=0)
+            self.stop_marker.unlink(missing_ok=True)
+        except (OSError, sqlite3.Error):
+            self.stop_error = "Stop is engaged. Cleanup evidence could not be finalized. Retry Stop."
+            return
+        if self.recovered_stop:
+            self.stop_write_ms = None
+        else:
+            self.stop_cleanup_ms = elapsed
+        self.stop_origin = None
+        self.store.stop_pending = False
+        self.recovered_stop = False
 
     def state(self):
-        return dict(self.store.snapshot(), model=self.model, active_incident=self.incident,
+        try:
+            snapshot = self.store.snapshot()
+        except sqlite3.Error:
+            if not self.store.stop_pending:
+                raise
+            snapshot = dict(armed=False, epoch=None, receipt_count=None, incidents=[], logs=[])
+        if self.store.stop_pending:
+            snapshot["armed"] = False
+        return dict(snapshot, model=self.model, active_incident=self.incident,
                     model_owner="service" if self.runtime is not None else "external" if self.model == "local" else "none",
                     preview_seq=self.preview_seq, preview_incident=self.preview_incident,
-                    stop_write_ms=self.stop_write_ms, stop_cleanup_ms=self.stop_cleanup_ms)
+                    stop_write_ms=self.stop_write_ms, stop_cleanup_ms=self.stop_cleanup_ms,
+                    stop_pending=self.store.stop_pending, stop_error=self.stop_error)
 
 
 CONTROL = web.AppKey("control", Control)
@@ -116,7 +193,12 @@ async def local_only(request, handler):
     origin = request.headers.get("Origin")
     if origin and origin != request.app[CONTROL].base_url:
         raise web.HTTPForbidden(text="A different origin cannot use this portal.")
-    return await handler(request)
+    try:
+        return await handler(request)
+    except sqlite3.OperationalError as exc:
+        if database_busy(exc):
+            raise web.HTTPServiceUnavailable(text="The booking database is busy. Retry the request.") from exc
+        raise
 
 
 async def security_headers(request, response):
@@ -206,6 +288,7 @@ def delivery_info(control, incident_id):
 
 async def refresh_delivery(request):
     control = operator(request)
+    control.require_accepting_work()
     incident_id = int(request.match_info["id"])
     try:
         record = control.store.detail(incident_id)
@@ -230,6 +313,7 @@ async def add_notice(request):
         raise web.HTTPBadRequest(text=f"Attendance must be an integer between 1 and {MAX_ATTENDANCE}.")
     if notice is not None and (not isinstance(notice, str) or not notice.strip() or len(notice) > MAX_NOTICE):
         raise web.HTTPBadRequest(text=f"Notice must contain 1 to {MAX_NOTICE} characters.")
+    control.require_accepting_work()
     if not control.store.snapshot()["armed"]:
         raise web.HTTPConflict(text="Dispatch is stopped. Re-arm before sending a new incident.")
     try:
@@ -267,8 +351,10 @@ async def deliver(request):
     supplied = request.headers.get("Authorization", "")
     if not supplied.isascii() or not secrets.compare_digest(supplied, "Bearer " + delivery_key(control, incident_id)):
         raise web.HTTPForbidden(text="Invalid event delivery authorization.")
+    control.require_accepting_work()
     try:
         notice = await read_bulletin(request)
+        control.require_accepting_work()
         try:
             control.store.deliver_notice(incident_id, notice)
         except PolicyError as exc:
@@ -276,6 +362,7 @@ async def deliver(request):
     except KeyError:
         raise web.HTTPNotFound()
     except (web.HTTPBadRequest, web.HTTPConflict, web.HTTPRequestEntityTooLarge, web.HTTPUnsupportedMediaType) as exc:
+        control.require_accepting_work()
         reasons = {400: "invalid_bulletin", 409: "delivery_conflict", 413: "body_too_large", 415: "unsupported_media_type"}
         media = request.content_type
         known_media = {"application/json", "text/plain", "text/markdown", "text/csv", "message/rfc822"}
@@ -289,16 +376,18 @@ async def deliver(request):
 
 
 async def stop(request):
-    return web.json_response(await operator(request).halt())
+    result = await operator(request).halt()
+    return web.json_response(result, status=202 if result["stop_pending"] else 200)
 
 
 async def arm(request):
     control = operator(request)
-    async with control.stop_lock:
-        control.store.arm()
-        control.stop_write_ms = control.stop_cleanup_ms = None
-        control.wake.set()
-        return web.json_response(control.state())
+    control.require_accepting_work()
+    control.store.arm()
+    control.stop_task = None
+    control.stop_write_ms = control.stop_cleanup_ms = None
+    control.wake.set()
+    return web.json_response(control.state())
 
 
 async def portal(request):
@@ -309,19 +398,23 @@ async def portal(request):
 async def book(request):
     control = worker(request)
     incident_id, epoch = control.incident, control.epoch
+    task = asyncio.current_task()
+    control.pending_posts.add(task)
+    try:
+        return await finish_booking(request, control, incident_id, epoch)
+    finally:
+        control.pending_posts.discard(task)
+
+
+async def finish_booking(request, control, incident_id, epoch):
     form = await request.post()
     room_id = form.get("room_id", "")
     if not isinstance(room_id, str) or len(room_id) > 100:
         raise web.HTTPBadRequest(text="Invalid room.")
     detail = control.store.detail(incident_id)
     if detail["scenario"] == "delayed":
-        task = asyncio.current_task()
-        control.pending_posts.add(task)
-        try:
-            control.store.log(incident_id, "submit_pending", "Portal is processing the reservation. Stop can still cancel this request.")
-            await asyncio.sleep(5)
-        finally:
-            control.pending_posts.discard(task)
+        control.store.log(incident_id, "submit_pending", "Portal is processing the reservation. Stop can still cancel this request.")
+        await asyncio.sleep(5)
     try:
         control.store.commit(incident_id, room_id, epoch)
     except PolicyError:
@@ -341,6 +434,10 @@ async def lifecycle(app):
             owner.execute("BEGIN EXCLUSIVE")
         except sqlite3.OperationalError as exc:
             raise RuntimeError("Could not acquire sole ownership of this booking database.") from exc
+        if control.stop_marker.exists():
+            # Resolve a prior process's saved stop intent before claiming any work.
+            control.recovered_stop = control.store.stop_pending = True
+            await control.halt()
         control.store.recover()
         control.wake.set()
         task = asyncio.create_task(control.dispatch())
@@ -349,6 +446,8 @@ async def lifecycle(app):
         finally:
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)
+            if control.stop_task is not None:
+                await asyncio.shield(control.stop_task)
             if control.runtime is not None:
                 await control.runtime.stop()
     finally:

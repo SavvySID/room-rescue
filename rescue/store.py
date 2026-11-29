@@ -84,16 +84,18 @@ CREATE TABLE IF NOT EXISTS audit(
 class Store:
     """One SQLite connection per short transaction. Call recover once on coordinator startup."""
 
-    def __init__(self, path):
+    def __init__(self, path, *, timeout=5):
         self.path = Path(path)
+        self.timeout = timeout
+        self.stop_pending = False
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with closing(sqlite3.connect(self.path)) as db:
             db.execute("PRAGMA journal_mode=WAL")
             db.executescript(_SCHEMA)
 
     @contextmanager
-    def _db(self, *, write=False):
-        with closing(sqlite3.connect(self.path, timeout=5)) as db:
+    def _db(self, *, write=False, timeout=None):
+        with closing(sqlite3.connect(self.path, timeout=self.timeout if timeout is None else timeout)) as db:
             db.row_factory = sqlite3.Row
             db.execute("PRAGMA foreign_keys=ON")
             with db:
@@ -106,8 +108,8 @@ class Store:
                    (datetime.now(UTC).isoformat(timespec="milliseconds"), incident_id, step,
                     json.dumps(detail, ensure_ascii=False)))
 
-    def log(self, incident_id, step, detail):
-        with self._db(write=True) as db:
+    def log(self, incident_id, step, detail, *, timeout=None):
+        with self._db(write=True, timeout=timeout) as db:
             self._audit(db, incident_id, step, detail)
 
     def log_rejected_notice(self, incident_id, detail):
@@ -254,6 +256,8 @@ class Store:
             return db.execute("SELECT epoch FROM control").fetchone()[0]
 
     def claim(self):
+        if self.stop_pending:
+            return None
         with self._db(write=True) as db:
             armed, epoch = db.execute("SELECT armed,epoch FROM control").fetchone()
             row = db.execute("SELECT id FROM incident WHERE status='queued' ORDER BY id LIMIT 1").fetchone()
@@ -272,10 +276,14 @@ class Store:
                      (incident_id, epoch)).fetchone() is not None
 
     def authorized(self, incident_id, epoch):
+        if self.stop_pending:
+            return False
         with self._db() as db:
             return self._authorized(db, incident_id, epoch)
 
     def commit(self, incident_id, room_id, epoch):
+        if self.stop_pending:
+            raise PolicyError("Operator stop is pending.")
         with self._db(write=True) as db:
             try:
                 receipt = self._book(db, incident_id, room_id, epoch)
@@ -334,8 +342,8 @@ class Store:
             db.execute("UPDATE incident SET status=?,reason=? WHERE id=?", (status,reason,incident_id))
             self._audit(db, incident_id, f"run.{status}", reason)
 
-    def stop(self):
-        with self._db(write=True) as db:
+    def stop(self, *, timeout=5):
+        with self._db(write=True, timeout=timeout) as db:
             db.execute("UPDATE control SET armed=0, epoch=epoch+1 WHERE armed=1")
             active = db.execute("SELECT id FROM incident WHERE status IN ('awaiting_notice','queued','running')").fetchall()
             for row in active:
