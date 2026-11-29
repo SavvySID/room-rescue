@@ -22,18 +22,21 @@ def test_vercel_build_links_desk_only_when_configured(tmp_path: Path) -> None:
     )
     index = output / "index.html"
     page = index.read_text(encoding="utf-8")
-    assert 'href="https://rooms.example.test:9443/desk/"' in page
+    assert 'href="https://rooms.example.test:9443/desk/#sign-in"' in page
+    relay = output / "launch.html"
+    assert 'href="https://rooms.example.test:9443/desk/#sign-in"' in relay.read_text(encoding="utf-8")
     assert page.count('class="desk-link"') == 1
-    assert env["ROOM_RESCUE_OPERATOR_TOKEN"] not in page
+    assert all(env["ROOM_RESCUE_OPERATOR_TOKEN"] not in path.read_text(encoding="utf-8") for path in (index, relay))
     assert {f.relative_to(output).as_posix() for f in output.rglob("*") if f.is_file()} == set(SITE_FILES)
 
-    hosted_page = guide_html(index, "/desk/")
-    assert 'href="/desk/"' in hosted_page
+    hosted_page = guide_html(index, "/desk/#sign-in")
+    assert 'href="/desk/#sign-in"' in hosted_page
     assert "rooms.example.test" not in hosted_page
     assert hosted_page.count('class="desk-link"') == 1
 
     build_site(output)
     assert index.read_bytes() == SITE_FILES["index.html"].read_bytes()
+    assert relay.read_bytes() == SITE_FILES["launch.html"].read_bytes()
 
 
 @pytest.mark.parametrize("origin", [

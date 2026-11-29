@@ -21,6 +21,7 @@ a { color: var(--blue); text-underline-offset: .22em; }
 .skip { position: absolute; z-index: 3; top: 9px; left: 10px; padding: 8px 16px; background: white; transform: translateY(-160%); }
 .skip:focus { transform: none; }
 .mast { border-bottom: 1px solid var(--rule); }
+#main { scroll-margin-top: 12rem; }
 .mast-inner, .foot-inner { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .mast-inner { min-height: 74px; padding-block: 9px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-size: 23px; font-weight: 650; letter-spacing: -.05em; white-space: nowrap; }
@@ -87,6 +88,21 @@ footer { border-top: 1px solid var(--rule); }
 .foot-inner { min-height: 72px; }
 .foot-name { font-weight: 650; letter-spacing: -.04em; }
 .foot-inner a { font-size: 15px; font-weight: 600; }
+.story { width: min(720px, 100% - 40px); margin: 0 auto; padding: clamp(44px, 7vw, 96px) 0; }
+.story-header { border-bottom: 1px solid var(--rule); padding-bottom: 28px; }
+.story-series { font-size: 15px; font-weight: 650; color: var(--blue); }
+.story h1 { max-width: 17ch; margin: 14px 0 22px; font-size: clamp(45px, 6vw, 77px); line-height: 1.01; }
+.story-header p:last-child { font-size: clamp(19px, 2vw, 24px); line-height: 1.46; }
+.story h2 { margin: 36px 0 12px; font-size: clamp(27px, 3.1vw, 37px); line-height: 1.12; letter-spacing: -.045em; }
+.story p + p { margin-top: 16px; }
+.story blockquote { margin: 24px 0; padding: 4px 0 4px 18px; border-left: 4px solid var(--blue); font-size: 20px; }
+.story-comparison { margin: 22px 0; }
+.story-comparison div { padding: 13px 0; border-top: 1px solid var(--rule); display: grid; grid-template-columns: minmax(80px, .35fr) 1fr; gap: 10px; align-items: baseline; }
+.story-comparison div:last-child { border-bottom: 1px solid var(--rule); }
+.story-comparison dt { font-size: 15px; }
+.story-comparison dd span { display: block; font-weight: 400; font-size: 15px; color: var(--muted); }
+.story-credit { margin-top: 38px; padding-top: 16px; font-size: 15px; color: var(--muted); }
+.story-credit p + p { margin-top: 6px; }
 @media (max-width: 760px) {
   .hero-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
   h1 { font-size: clamp(46px, 7.6vw, 58px); }

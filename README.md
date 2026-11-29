@@ -8,37 +8,34 @@ Open the MP4 from your checkout, or use the download control on its GitHub file 
 
 ![The relocation desk showing Cedar Studio, its level entrance, and the independently verified receipt](demo/console.png)
 
-## Host the website
+## Judge quickstart
 
-The public homepage explains the workflow, shows the muted demo and answers questions about step-free routes, human review, sandbox access and Stop. Open **How it works** or **FAQs** from the relocation desk to read it locally.
+From the repository root on Windows or Ubuntu, run these three commands with uv installed. The default **Rules baseline** uses a deterministic notice classifier, real Chromium and a persistent SQLite booking portal. It needs no model download, API key, paid tier or personal account. First-time setup needs internet for Python, the packages and Chromium. Once installed, this sandbox runs offline. On a minimal Ubuntu host, install Chromium's system libraries first. [Install uv](https://docs.astral.sh/uv/getting-started/installation/) · [Ubuntu prerequisites](docs/linux.md)
 
-**Public website only.** From the repository root, run `python -m tools.build_site`. Upload the contents of `dist/site/` to a static host. The export includes the page and its four assets. It works at a domain root or a subdirectory. To preview it on this computer, run `python -m http.server 8080 --bind 127.0.0.1 --directory dist/site` and open `http://127.0.0.1:8080/`. The FAQ and video work without JavaScript. [Cloudflare Pages direct-upload guide](https://developers.cloudflare.com/pages/get-started/direct-upload/)
-
-**Full site with a working agent.** Use the container setup for the public homepage and an authenticated operator desk at `/desk/`. It requires HTTPS at the hosting proxy, a persistent volume for bookings, and a single running application instance. The browser worker and the model listen on loopback. [Full hosting instructions](docs/hosting.md)
-
-## Run the judge sandbox on Windows
-
-On Ubuntu, follow the [Linux CPU setup](docs/linux.md) for the same private model and Stop control.
-
-From the repository root, paste the following block into PowerShell on Windows x64 with uv installed. It installs the browser and local model, then starts Room Rescue. The first setup needs internet access, including a 1.12 GB model download and a 39 MB runtime. No API account is needed. [Install uv](https://docs.astral.sh/uv/getting-started/installation/) · [Hardware and model details](docs/model.md)
-
-```powershell
+```sh
 uv sync --frozen
-uv run playwright install --only-shell chromium
-$modelCache = Join-Path $env:LOCALAPPDATA 'RoomRescue\models'
-powershell -ExecutionPolicy Bypass -File .\tools\start-model.ps1 -DownloadOnly -CacheDir "$modelCache"
-uv run python -m rescue --model-dir "$modelCache"
+uv run --frozen playwright install --only-shell chromium
+uv run --frozen python -m rescue
 ```
 
-Open the **private operator URL** printed in the terminal, or select **Operator sign in** on the desk and paste that URL. The first incident starts a dedicated model process. It stays warm for later incidents, and **Stop agent** terminates it. Keep the URL out of shared logs and screenshots.
+Open the private operator URL printed in the terminal. Select **Lift outage** and **Publish closure notice**, then leave the run unattended. The desk should show **Cedar Studio**, the level entrance from East Walk and a saved receipt verified by reopening the portal. Expand **Worker browser** to see the portal or select **Save trace** to inspect the run. If you open the desk without the credential, choose **Operator sign in** and paste your private link. Keep the link out of shared logs and screenshots.
 
-**Other launch options.** For a lightweight walkthrough, run the first two setup commands above followed by `uv run python -m rescue --model rules`. This uses the real browser and booking store with a keyword classifier. For development with an existing model server on port 18981, use `uv run python -m rescue --model local`. Stop leaves that independently started process running. [Shared-server setup](docs/model.md)
+### Run with the local AI model
 
-## Three things to try
+The muted demo uses **Qwen2.5-1.5B-Instruct**. To exercise that same model, stop the quickstart process with Ctrl+C. Then run these commands in Windows x64 PowerShell. This setup downloads and verifies a 1.12 GB model and a 39 MB runtime once. Future runs can reuse them offline. Inference has no metered API charge. [Ubuntu CPU instructions](docs/linux.md) · [Model and hardware details](docs/model.md)
 
-1. **See a real relocation.** Select **Lift outage**, then **Publish closure notice**. Leave the console alone. For 30 attendees, Linden Lecture Hall fails the route check because it depends on North Lift. Cedar Studio qualifies. The console shows the reopened receipt and the level entrance from East Walk. Expand **Worker browser** to inspect the latest portal screenshot. Select **Save trace** to inspect the run.
-2. **Change the answer.** Keep **Lift outage**, expand **Customize notice**, and set attendance to **50**. Cedar's 36 seats no longer suffice. Maple Seminar Room seats 64 and has a verified ramp. If you instead choose **No verified route**, the run ends in review with the original reservation intact. Each publication creates a new sandbox event occurrence.
-3. **Interrupt a pending write.** Select **Delayed booking · test Stop** and publish. When the activity log shows the portal is processing the reservation, press **Stop agent** once. The five-second sandbox delay gives you time to intervene. Check the stopped case, receipt count and stop timings. Restarting with the same database keeps dispatch stopped. **Re-arm agent** accepts fresh notices.
+```powershell
+$modelCache = Join-Path $env:LOCALAPPDATA 'RoomRescue\models'
+powershell -ExecutionPolicy Bypass -File .\tools\start-model.ps1 -DownloadOnly -CacheDir "$modelCache"
+uv run --frozen python -m rescue --model-dir "$modelCache"
+```
+
+Open the newly printed operator URL and publish another closure. The desk shows **Local · agent-owned**. The first incident starts the dedicated model, and **Stop agent** terminates it. If you already run a shared model server, `uv run --frozen python -m rescue --model local` connects to it on loopback port 18981. Stop in that mode cancels the worker's request and leaves the shared server running. [Shared-server setup](docs/model.md)
+
+## Change or interrupt a run
+
+1. **Change the answer.** Keep **Lift outage**, expand **Customize notice**, and set attendance to **50**. Cedar's 36 seats no longer suffice. Maple Seminar Room seats 64 and has a verified ramp. If you instead choose **No verified route**, the run ends in review with the original reservation intact. Each publication creates a new sandbox event occurrence.
+2. **Interrupt a pending write.** Select **Delayed booking · test Stop** and publish. When the activity log shows the portal is processing the reservation, press **Stop agent** once. The five-second sandbox delay gives you time to intervene. Check the stopped case, receipt count and stop timings. Restarting with the same database keeps dispatch stopped. **Re-arm agent** accepts fresh notices.
 
 The app listens on IPv4 loopback. Its default database is `var/room-rescue.sqlite`. To start an independent exercise, pass a new filename, for example `--db var/judge-2.sqlite`. Press Ctrl+C after the walkthrough. In shared-server mode, use the separate model launcher's printed stop command to release that process. All campus records are synthetic.
 
@@ -80,3 +77,11 @@ uv run python -m tools.measure_runs --model rules --repeats 1 --output var/judge
 Give the benchmark `--model local` to include inference with the shared model service running.
 
 Project code uses the [MIT licence](LICENSE). The official Trap Pack materials have their own attribution and licence in the evaluation directory.
+
+## Host the website
+
+The public homepage explains the workflow, shows the muted demo and answers questions about step-free routes, human review, sandbox access and Stop. Open **How it works** or **FAQs** from the relocation desk to read it locally.
+
+**Public website only.** From the repository root, run `python -m tools.build_site`. Upload the contents of `dist/site/` to a static host. The export works at a domain root or a subdirectory. To preview it on this computer, run `python -m http.server 8080 --bind 127.0.0.1 --directory dist/site` and open `http://127.0.0.1:8080/`. The FAQ and video work without JavaScript. [Cloudflare Pages direct-upload guide](https://developers.cloudflare.com/pages/get-started/direct-upload/)
+
+**Full site with a working agent.** Use the container setup for the public homepage and an authenticated operator desk at `/desk/`. It requires HTTPS at the hosting proxy, a persistent volume for bookings, and a single running application instance. The browser worker and the model listen on loopback. [Full hosting instructions](docs/hosting.md)

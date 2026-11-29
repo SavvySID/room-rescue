@@ -16,7 +16,7 @@ In **local** mode, Qwen2.5-1.5B-Instruct runs through llama.cpp. The browser sup
 
 With `--model-dir`, the dispatcher starts its own llama.cpp child from the prepared model cache, checks its identity on a private loopback port and uses a per-launch bearer token. The child stays warm across incidents until the operator stops the agent or the service shuts down gracefully. After re-arming, a fresh incident starts a new child. For a shared development server, `--model local` without a model directory connects to the separately managed server.
 
-In **rules** mode, a small keyword classifier replaces that call. It is a reproducible comparison for browser and safety checks. Both modes use the same worker, eligibility logic and portal. Model usage records elapsed time and any prompt/completion counts returned by the local server. Local inference incurs $0 in metered API charges. Runtime, electricity and the initial download still have costs. [Model setup and evaluation](docs/model.md)
+The local CLI starts in **rules** mode unless a model or model directory is selected. Its deterministic notice classifier uses the same browser worker, eligibility logic and portal as the Qwen demo. Both modes matched on the six seeded scenarios. New bulletin wording can produce different decisions. Model usage records elapsed time and any prompt/completion counts returned by the local server. Local inference incurs $0 in metered API charges. [Model setup and evaluation](docs/model.md) · [Run both modes](README.md#judge-quickstart)
 
 ## External trigger and permissions
 

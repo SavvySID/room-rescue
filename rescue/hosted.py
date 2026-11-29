@@ -55,7 +55,7 @@ async def require_site_origin(request, handler):
 
 async def public_headers(request, response):
     await service.security_headers(request, response)
-    if request.path in ("/", "/index.html"):
+    if request.path in ("/", "/index.html", "/near-miss.html"):
         response.headers["Content-Security-Policy"] = GUIDE_CSP + "; frame-ancestors 'none'"
     if request.app[service.PUBLIC_ORIGIN].startswith("https://"):
         response.headers["Strict-Transport-Security"] = "max-age=31536000"
@@ -82,14 +82,18 @@ def build_hosted_app(origin, token, database, private_port, model, model_dir, si
     assets = {"/" + name: site_dir / name for name in SITE_FILES}
     if not all(path.is_file() for path in assets.values()):
         raise ValueError("Public website files are missing. Build dist/site or set ROOM_RESCUE_SITE_DIR.")
-    home = guide_html(assets.pop("/index.html"), "/desk/")
+    home = guide_html(assets.pop("/index.html"), "/desk/#sign-in")
+    assets.pop("/launch.html")
     console_dir = Path(__file__).with_name("static")
     assets.update({"/static/" + name: console_dir / name for name in ("console.js", "console.css", "campus-model.webp")})
 
     private = service.build_app(database, model, private_port, model_dir if model == "local" else None)
     control = private[service.CONTROL]
     control.operator_token = token
-    app = web.Application(middlewares=[require_site_origin, service.handle_database_busy], client_max_size=16 * 1024)
+    app = web.Application(
+        middlewares=[service.public_errors, require_site_origin, service.handle_database_busy],
+        client_max_size=16 * 1024,
+    )
     app[service.CONTROL] = control
     app[service.PUBLIC_ORIGIN] = origin
     app.on_response_prepare.append(public_headers)
@@ -107,6 +111,8 @@ def build_hosted_app(origin, token, database, private_port, model, model_dir, si
         return web.Response(text=home, content_type="text/html")
 
     async def redirect(request):
+        if request.path == "/launch.html":
+            raise web.HTTPFound("/desk/#sign-in")
         raise web.HTTPFound("/desk/" if request.path == "/desk" else visitor_home)
 
     async def asset(request):
@@ -115,7 +121,7 @@ def build_hosted_app(origin, token, database, private_port, model, model_dir, si
     app.cleanup_ctx.append(worker_listener)
     app.add_routes([
         web.get("/", landing), web.get("/index.html", landing),
-        web.get("/about", redirect), web.get("/about/", redirect),
+        web.get("/about", redirect), web.get("/about/", redirect), web.get("/launch.html", redirect),
         web.get("/healthz", health), web.get("/desk", redirect), web.get("/desk/", service.dashboard),
         *(web.get(route, asset) for route in assets),
         *service.operator_routes(),
@@ -125,13 +131,15 @@ def build_hosted_app(origin, token, database, private_port, model, model_dir, si
 
 def main():
     try:
-        bind = os.environ.get("ROOM_RESCUE_BIND", "0.0.0.0")
+        bind = os.environ.get("ROOM_RESCUE_BIND", "127.0.0.1")
+        if not bind.strip():
+            raise ValueError("ROOM_RESCUE_BIND must name a listening address.")
         port = port_number(os.environ.get("PORT", "8080"), "PORT")
         private_port = port_number(os.environ.get("ROOM_RESCUE_INTERNAL_PORT", "8765"), "ROOM_RESCUE_INTERNAL_PORT")
         if port == private_port:
             raise ValueError("The public and loopback worker ports must differ.")
         origin = public_origin(os.environ.get("ROOM_RESCUE_PUBLIC_ORIGIN", ""), bind, port)
-        # Chromium, its driver and the inference process inherit this process's environment.
+        # Read the operator secret before starting any browser or model subprocess.
         token = os.environ.pop("ROOM_RESCUE_OPERATOR_TOKEN", "")
         database = Path(os.environ.get("ROOM_RESCUE_DATABASE", "var/room-rescue.sqlite"))
         mode = os.environ.get("ROOM_RESCUE_MODEL", "local")

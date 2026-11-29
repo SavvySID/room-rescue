@@ -31,6 +31,9 @@ let latestCase = null;
 let latestState = null;
 let polling = false;
 let pollTimer;
+let monitorResumeAt = 0;
+let monitorStale = false;
+let controlRevision = 0;
 let authenticated = false;
 let busy = false;
 let historySignature = "";
@@ -64,7 +67,7 @@ function badge(target, status, dark = false) {
 
 function fetchFromDesk(path, key, options = {}) {
   return fetch(path, {
-    signal: options.method ? undefined : AbortSignal.timeout(6000),
+    signal: options.method === "POST" ? undefined : AbortSignal.timeout(6000),
     ...options, cache: "no-store", credentials: "omit", mode: "same-origin", redirect: "error",
     headers: {"X-Operator-Token": key, ...options.headers},
   });
@@ -76,6 +79,11 @@ async function request(path, options = {}) {
   if (response.status === 403) {
     signOut();
     throw new Error(signInMessage);
+  }
+  if (response.status === 429 && !options.method) {
+    const error = new Error("Monitoring is temporarily rate-limited.");
+    error.retryAfter = Math.max(1, Number(response.headers.get("Retry-After")) || 1);
+    throw error;
   }
   if (!response.ok) {
     const body = await response.text();
@@ -266,12 +274,23 @@ function updateControls() {
   const armed = latestState?.armed;
   const pending = Boolean(latestState?.stop_pending);
   const stopped = latestState?.operator_stopped;
-  byId("publish").disabled = busy || !armed;
-  byId("stop").disabled = !authenticated || (stopped && !pending);
-  byId("stop").hidden = !operator || (stopped && !pending);
+  byId("publish").disabled = busy || !armed || monitorStale;
+  byId("stop").disabled = !authenticated || (stopped && !pending && !monitorStale);
+  byId("stop").hidden = !operator || (stopped && !pending && !monitorStale);
   byId("stop-label").textContent = pending ? "Retry Stop" : "Stop agent";
   byId("arm").hidden = !stopped || pending || Boolean(latestState?.dispatch_error);
-  byId("arm").disabled = busy || byId("arm").hidden;
+  byId("arm").disabled = busy || byId("arm").hidden || monitorStale;
+}
+
+function showControlState(state) {
+  latestState = state;
+  let status = state.armed ? "Agent armed" : "Agent stopped";
+  if (state.dispatch_error) status = "Dispatcher unavailable";
+  if (state.stop_pending) status = "Stop pending";
+  setText(byId("system-status"), status);
+  byId("system-status").className = "pill " + (state.stop_pending ? "wait" : state.armed ? "good" : "alert");
+  showStopEvidence(state);
+  updateControls();
 }
 
 function showStopEvidence(state) {
@@ -330,6 +349,7 @@ function signOut() {
   byId("system-status").hidden = true;
   byId("operator-sign-in").hidden = false;
   setText(byId("feedback"), signInMessage);
+  finishDeskLaunch();
 }
 
 function keyFromPrivateLink(value) {
@@ -343,6 +363,15 @@ function keyFromPrivateLink(value) {
 
 const signInDialog = byId("sign-in-dialog");
 const signInField = byId("operator-link");
+function finishDeskLaunch() {
+  if (location.hash !== "#sign-in" || (operator && !authenticated)) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  if (!operator && !signInDialog.open) {
+    byId("operator-sign-in").focus();
+    signInDialog.showModal();
+  }
+}
+window.addEventListener("hashchange", finishDeskLaunch);
 let signInCheck;
 byId("operator-sign-in").onclick = () => signInDialog.showModal();
 byId("sign-in-cancel").onclick = () => signInDialog.close();
@@ -370,11 +399,12 @@ byId("sign-in-form").addEventListener("submit", async (event) => {
   setText(error, "");
   try {
     const response = await fetchFromDesk("/api/state", key, {
+      method: "HEAD",
       signal: AbortSignal.any([check.signal, AbortSignal.timeout(6000)]),
     });
     if (response.status === 403) {
       setText(error, "This link was not accepted. Use the current private operator link.");
-    } else if (!response.ok || typeof (await response.json())?.armed !== "boolean") {
+    } else if (response.status !== 204) {
       setText(error, "The desk is unavailable. Try again.");
     } else if (signInDialog.open && !check.signal.aborted) {
       sessionStorage.setItem("room-rescue-operator", key);
@@ -396,7 +426,7 @@ async function updatePreview() {
   const preview = byId("worker-preview");
   const state = latestState;
   const id = selection ?? latestCase?.id;
-  const visible = Boolean(state?.preview_seq && id === latestCase?.id && state.preview_incident === id);
+  const visible = !monitorStale && Boolean(state?.preview_seq && id === latestCase?.id && state.preview_incident === id);
   preview.hidden = !visible;
   const image = byId("worker-frame");
   const next = visible && preview.open ? "/api/preview?" + new URLSearchParams({v: state.preview_seq, incident: id}) : "";
@@ -425,41 +455,50 @@ async function updatePreview() {
 }
 
 async function poll() {
-  if (!operator || polling) return;
+  if (!operator || polling || Date.now() < monitorResumeAt) return;
   polling = true;
+  const revision = controlRevision;
   try {
     const state = await request("/api/state");
-    latestState = state;
+    if (revision !== controlRevision) return;
     authenticated = true;
+    monitorStale = false;
+    finishDeskLaunch();
     const records = state.incidents || [];
     if (selection !== null && !records.some((item) => item.id === selection)) selection = null;
     const id = selection ?? records[0]?.id;
     setText(byId("connection"), "Connected");
     byId("connection").className = "connection online";
-    let status = state.armed ? "Agent armed" : "Agent stopped";
-    if (state.dispatch_error) status = "Dispatcher unavailable";
-    if (state.stop_pending) status = "Stop pending";
-    setText(byId("system-status"), status);
-    byId("system-status").className = "pill " + (state.stop_pending ? "wait" : state.armed ? "good" : "alert");
+    showControlState(state);
     byId("receipt-count").textContent = state.receipt_count == null ? "Receipt count unavailable" :
       state.receipt_count + (state.receipt_count === 1 ? " receipt" : " receipts") + " total";
     byId("model-name").textContent = {
       service: "Local · agent-owned", external: "Local · external server", none: "Rules baseline",
     }[state.model_owner] || state.model;
-    showStopEvidence(state);
-    updateControls();
     renderHistory(records, id);
     await refreshSelection(id);
     updatePreview();
     if (byId("feedback").textContent === staleMessage) setText(byId("feedback"), "");
   } catch (error) {
-    if (!operator) return;
-    latestState = null;
-    setText(byId("connection"), "Connection lost");
+    if (!operator || revision !== controlRevision) return;
+    const paused = Boolean(error.retryAfter);
+    monitorStale = true;
+    monitorResumeAt = Date.now() + (error.retryAfter || 3) * 1000;
+    if (!authenticated) {
+      // A fresh operator tab must still be able to stop the agent if state reads fail.
+      try {
+        const auth = await fetchFromDesk("/api/state", operator, {method: "HEAD"});
+        if (auth.status === 403) { signOut(); return; }
+        authenticated = auth.status === 204;
+      } catch { /* Keep controls locked until the desk confirms the key. */ }
+    }
+    setText(byId("connection"), paused ? "Monitoring paused" : "Connection lost");
     byId("connection").className = "connection offline";
-    setText(byId("system-status"), "Status unknown");
+    const knownStop = latestState?.stop_pending || latestState?.operator_stopped;
+    const lastStatus = latestState?.stop_pending ? "Stop pending (last known)" : "Agent stopped (last known)";
+    setText(byId("system-status"), knownStop ? lastStatus : "Status unknown");
     byId("system-status").className = "pill wait";
-    byId("stop-evidence").hidden = true;
+    byId("stop-evidence").hidden = !knownStop;
     if (latestCase) setText(byId("case-label"), "Last known case");
     if (!byId("feedback").textContent) setText(byId("feedback"), staleMessage);
     updatePreview();
@@ -470,13 +509,17 @@ async function poll() {
 }
 
 async function send(path, payload) {
-  if (!authenticated || (path !== "/api/stop" && (busy || !latestState))) return;
+  if (!authenticated || (path !== "/api/stop" && (busy || !latestState || monitorStale))) return;
   busy = true;
   updateControls();
   byId("feedback").textContent = "";
   try {
-    await request(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
+    const result = await request(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload)});
     if (path === "/api/incidents") selection = null;
+    else {
+      controlRevision++;
+      showControlState(result);
+    }
     await poll();
   } catch (error) {
     if (operator) byId("feedback").textContent = error.message;

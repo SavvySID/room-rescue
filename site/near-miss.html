@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Room Rescue booked a classroom whose only step-free route used a broken lift. See the original behavior, the repair and six sandbox replays.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>The booking was confirmed. The lift was broken. · Room Rescue</title>
+  <link rel="icon" type="image/webp" href="assets/campus-model.webp">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <a class="skip" href="#article">Skip to article</a>
+  <header class="mast"><div class="shell mast-inner">
+    <a class="brand" href="./" aria-label="Room Rescue home"><span class="brand-symbol" aria-hidden="true"></span>Room Rescue</a>
+    <nav aria-label="Main navigation"><a href="./#how-it-works">How it works</a><a href="./#demo">Watch the demo</a></nav>
+  </div></header>
+  <main class="story" id="article">
+    <article>
+      <header class="story-header">
+        <p class="story-series">Agentware 2026 · The Near Miss</p>
+        <h1>The booking was confirmed. The lift was broken.</h1>
+        <p>In our campus sandbox, Room Rescue moved a class to Linden Lecture Hall and reopened the receipt. The only step-free way into Linden was through the elevator that facilities had just reported out of service.</p>
+      </header>
+
+      <h2>One word changed the booking</h2>
+      <p>Room Rescue handles classroom closures. It reads a facilities bulletin, checks the campus record, and uses a browser to reserve a room for the class. In this case the record confirmed that Orchid Hall was closed. The lift-outage field was empty, so the bulletin held the only warning about the route.</p>
+      <blockquote><p>North Elevator is out of service throughout the session.</p></blockquote>
+      <p>The room directory called it <strong>North Lift</strong>. The old route check looked for those words in the bulletin. “North Elevator” slipped through. Linden was the closest qualifying room according to that check, so the browser submitted the form. Reopening the receipt verified that the portal had saved exactly the room the agent requested. The same mistake had survived both checks.</p>
+
+      <h2>Replaying the same bulletin</h2>
+      <p>To reconstruct the failure, we ran the versions on either side of the fix against fresh sandbox databases. Each saw the same closure, the same room inventory and the same wording. The local Qwen model chose to inspect the rooms in both runs. Chromium submitted the booking and reopened one receipt each time.</p>
+      <dl class="story-comparison">
+        <div><dt>Before the fix</dt><dd>Linden Lecture Hall<span>North entrance via North Lift</span></dd></div>
+        <div><dt>After the fix</dt><dd>Cedar Studio<span>Level entrance from East Walk</span></dd></div>
+      </dl>
+      <p>The difference is visible in the room actually submitted and the entrance recorded on its receipt. <a href="assets/near-miss-route-replay.json">Inspect the before-and-after replay (JSON)</a>.</p>
+
+      <h2>When the agent should give up the booking</h2>
+      <p>The route check now maps “North Elevator” and “the lift at the north entrance” to the registered campus asset. It withholds any room that depends on that lift. If the agent can’t identify the affected route, the case goes to a coordinator before the browser submits a form. The portal repeats the rule when saving a reservation, and the worker checks it again when reopening the receipt.</p>
+      <p>In six separate runs, all three known names led to Cedar. “The goods elevator” went to review with zero submissions. So did a bulletin naming both North Lift and an unfamiliar service elevator. With no access warning, the agent still booked Linden. <a href="assets/route-language-regressions.json">Read the six run results (JSON)</a>.</p>
+      <p>The vocabulary is local to this fictional campus. A new nickname for a physical barrier can still escape it, and cautious interpretation can refer a harmless report to a person. For the next campus, the first question we’d ask facilities is what people actually call the entrances and lifts on the room list.</p>
+      <footer class="story-credit">
+        <p>Written for the Agentware Near Miss challenge, organized by Hackathon Raptors. <a rel="tag" href="https://twitter.com/raptors_hack">@raptors_hack</a></p>
+        <p>The Near Miss write-up prizes include awards sponsored by <a href="https://fileclerk.co.uk/">FileClerk</a>.</p>
+      </footer>
+    </article>
+  </main>
+  <footer><div class="shell foot-inner"><span class="foot-name">Room Rescue</span><a href="./">Return to the project</a></div></footer>
+</body>
+</html>

@@ -2,6 +2,7 @@
 
 import asyncio
 import hmac
+import json
 import logging
 import secrets
 import sqlite3
@@ -20,15 +21,18 @@ from .worker import run_worker
 
 
 INGRESS_PER_MINUTE = 60
+REARM_PER_MINUTE = 60
+# A busy console polls state and one case every 600 ms, plus occasional preview frames.
+MONITOR_PER_MINUTE = 1800
 
 
-def admit_ingress(recent):
+def admit_ingress(recent, activity="Work intake"):
     now = time.monotonic()
     while recent and recent[0] <= now - 60:
         recent.popleft()
     if len(recent) == recent.maxlen:
         delay = ceil(recent[0] + 60 - now)
-        raise web.HTTPTooManyRequests(text=f"Work intake is busy. Retry in {delay} seconds.",
+        raise web.HTTPTooManyRequests(text=f"{activity} is busy. Retry in {delay} seconds.",
                                       headers={"Retry-After": str(delay)})
     recent.append(now)
 
@@ -42,6 +46,10 @@ DISPATCH_FAILURE = ("Dispatcher unavailable. Check the booking database and rest
                     "with the same database to recover unfinished work.")
 
 
+class ServiceUnavailable(web.HTTPServiceUnavailable):
+    """A known temporary failure with operator-safe recovery instructions."""
+
+
 class Control:
     def __init__(self, db_path, model, port, model_dir=None):
         self.store = Store(db_path, timeout=0)
@@ -50,6 +58,8 @@ class Control:
         self.operator_token = secrets.token_urlsafe(32)
         self.operator_ingress = deque(maxlen=INGRESS_PER_MINUTE)
         self.bulletin_ingress = deque(maxlen=INGRESS_PER_MINUTE)
+        self.rearms = deque(maxlen=REARM_PER_MINUTE)
+        self.monitor_reads = deque(maxlen=MONITOR_PER_MINUTE)
         self.wake = asyncio.Event()
         self.dispatch_task = None
         self.stop_marker = Path(str(self.store.path.resolve()) + ".stop-pending")
@@ -127,12 +137,14 @@ class Control:
         if self.store.stop_pending:
             raise web.HTTPConflict(text="Stop is pending. Retry Stop before re-arming.")
         if self.dispatch_error:
-            raise web.HTTPServiceUnavailable(text=self.dispatch_error)
+            raise ServiceUnavailable(text=self.dispatch_error)
 
     async def halt(self):
-        if self.stop_task is not None and self.stop_task.done() and not self.store.stop_pending:
-            return self.state()
-        if self.stop_task is None or self.stop_task.done():
+        result, _ = await self.stop_receipt()
+        return result
+
+    async def stop_receipt(self):
+        if self.stop_task is None or (self.stop_task.done() and self.store.stop_pending):
             if self.stop_origin is None:
                 self.stop_origin = (time.perf_counter(), self.incident, self.runtime.pid if self.runtime else None)
                 self.stop_cleanup_ms = self.stop_write_ms = None
@@ -143,10 +155,21 @@ class Control:
                 tasks.append(self.active)
             for task in tasks:
                 task.cancel()
-            self.stop_task = asyncio.create_task(self._finish_stop(tasks))
+            self.stop_task = asyncio.create_task(self._finish_stop_receipt(tasks))
         # Losing the operator HTTP connection must not abandon the stop operation.
-        await asyncio.shield(self.stop_task)
-        return self.state()
+        return await asyncio.shield(self.stop_task)
+
+    async def _finish_stop_receipt(self, tasks):
+        await self._finish_stop(tasks)
+        try:
+            result = self.state()
+            return result, json.dumps(result).encode("utf-8")
+        except Exception as exc:
+            # Monitoring can fail after the durable Stop or a retryable cleanup step.
+            logging.getLogger(__name__).warning("Stop monitoring data unavailable (%s)", type(exc).__name__)
+            result = self._describe_state(dict(armed=None if self.store.stop_pending else False,
+                                               epoch=None, receipt_count=None, incidents=[], logs=[]))
+            return result, json.dumps(result).encode("utf-8")
 
     async def _finish_stop(self, tasks):
         start, stopped_id, owned_pid = self.stop_origin
@@ -208,6 +231,9 @@ class Control:
             if not self.store.stop_pending and not self.dispatch_error:
                 raise
             snapshot = dict(armed=None, epoch=None, receipt_count=None, incidents=[], logs=[])
+        return self._describe_state(snapshot)
+
+    def _describe_state(self, snapshot):
         operator_stopped = None if snapshot["armed"] is None else not snapshot["armed"]
         if self.store.stop_pending or self.dispatch_error:
             snapshot["armed"] = False
@@ -238,12 +264,33 @@ async def local_only(request, handler):
 
 
 @web.middleware
+async def public_errors(request, handler):
+    try:
+        return await handler(request)
+    except Exception as exc:
+        if isinstance(exc, web.HTTPException) and (exc.status < 500 or isinstance(exc, ServiceUnavailable)):
+            raise
+        # The route template is safe to log even when the URL or exception contains a credential.
+        resource = request.match_info.route.resource
+        logging.getLogger(__name__).error("Hosted request failed on %s (%s)",
+                                          resource.canonical if resource is not None else "unknown route",
+                                          type(exc).__name__)
+        if request.path == "/api/stop":
+            message = "Stop could not be confirmed. Retry Stop and check the operator desk."
+        elif request.method in {"GET", "HEAD"}:
+            message = "This information is temporarily unavailable. Refresh to try again."
+        else:
+            message = "This action could not be confirmed. Check its status before retrying."
+        return web.Response(status=exc.status if isinstance(exc, web.HTTPException) else 500, text=message)
+
+
+@web.middleware
 async def handle_database_busy(request, handler):
     try:
         return await handler(request)
     except sqlite3.OperationalError as exc:
         if database_busy(exc):
-            raise web.HTTPServiceUnavailable(text="The booking database is busy. Retry the request.") from exc
+            raise ServiceUnavailable(text="The booking database is busy. Retry the request.") from exc
         raise
 
 
@@ -257,7 +304,7 @@ async def security_headers(request, response):
         "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; "
         "connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
     )
-    if request.path == "/about/":
+    if request.path in ("/about/", "/about/near-miss.html"):
         response.headers["Content-Security-Policy"] = GUIDE_CSP + "; frame-ancestors 'none'"
 
 
@@ -265,7 +312,7 @@ def operator(request):
     control = request.app[CONTROL]
     key = request.headers.get("X-Operator-Token", "")
     if not key.isascii() or not secrets.compare_digest(key, control.operator_token):
-        raise web.HTTPForbidden(text="Open the private operator console link printed in the terminal.")
+        raise web.HTTPForbidden(text="Sign in with your current private operator link.")
     return control
 
 
@@ -293,7 +340,11 @@ async def dashboard(request):
 async def local_guide(request):
     if request.path == "/about":
         raise web.HTTPFound("/about/")
-    return web.Response(text=guide_html(SITE_FILES["index.html"], "/"), content_type="text/html")
+    if request.path == "/about/near-miss.html":
+        return web.FileResponse(SITE_FILES["near-miss.html"])
+    if request.path == "/about/launch.html":
+        raise web.HTTPFound("/#sign-in")
+    return web.Response(text=guide_html(SITE_FILES["index.html"], "/#sign-in"), content_type="text/html")
 
 
 async def local_guide_asset(request):
@@ -304,11 +355,16 @@ async def local_guide_asset(request):
 
 
 async def state(request):
-    return web.json_response(operator(request).state())
+    control = operator(request)
+    if request.method == "HEAD":
+        return web.Response(status=204)
+    admit_ingress(control.monitor_reads, "Monitoring")
+    return web.json_response(control.state())
 
 
 async def preview(request):
     control = operator(request)
+    admit_ingress(control.monitor_reads, "Monitoring")
     if (request.query.get("v", str(control.preview_seq)) != str(control.preview_seq)
             or request.query.get("incident", str(control.preview_incident)) != str(control.preview_incident)):
         raise web.HTTPConflict(text="The browser frame has changed.")
@@ -320,6 +376,7 @@ async def preview(request):
 
 async def incident_detail(request):
     control = operator(request)
+    admit_ingress(control.monitor_reads, "Monitoring")
     try:
         detail = control.store.detail(int(request.match_info["id"]))
     except (LookupError, ValueError):
@@ -356,6 +413,7 @@ def delivery_info(request, incident_id):
 async def refresh_delivery(request):
     control = operator(request)
     control.require_accepting_work()
+    admit_ingress(control.operator_ingress)
     incident_id = int(request.match_info["id"])
     try:
         record = control.store.detail(incident_id)
@@ -450,13 +508,15 @@ async def deliver(request):
 
 
 async def stop(request):
-    result = await operator(request).halt()
-    return web.json_response(result, status=202 if result["stop_pending"] else 200)
+    result, body = await operator(request).stop_receipt()
+    return web.Response(body=body, content_type="application/json", charset="utf-8",
+                        status=202 if result["stop_pending"] else 200)
 
 
 async def arm(request):
     control = operator(request)
     control.require_accepting_work()
+    admit_ingress(control.rearms, "Re-arm")
     control.store.arm()
     control.stop_task = None
     control.stop_write_ms = control.stop_cleanup_ms = None
@@ -497,7 +557,7 @@ async def finish_booking(request, control, incident_id, epoch):
     except PolicyError:
         return web.Response(status=409, text=views.portal(control.store.detail(incident_id)), content_type="text/html")
     if detail["scenario"] == "lost_ack" and not detail["receipt"]:
-        raise web.HTTPServiceUnavailable(text="The reservation response was interrupted. Reopen the event.")
+        raise ServiceUnavailable(text="The reservation response was interrupted. Reopen the event.")
     raise web.HTTPSeeOther(f"/portal/{incident_id}")
 
 
@@ -557,6 +617,8 @@ def build_app(db_path, model, port, model_dir=None):
     app.add_routes([
         web.get("/", dashboard), web.get("/open/{key}", login),
         web.get("/about", local_guide), web.get("/about/", local_guide),
+        web.get("/about/near-miss.html", local_guide),
+        web.get("/about/launch.html", local_guide),
         web.get("/about/assets/{name}", local_guide_asset),
         web.get(r"/portal/{id:\d+}", portal), web.post(r"/portal/{id:\d+}/book", book),
     ])

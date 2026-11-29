@@ -1,8 +1,11 @@
 """A successful submit or recovered booking must match the reopened portal records."""
+import asyncio
+
 import pytest
 from aiohttp import web
-from aiohttp.test_utils import TestServer
+from aiohttp.test_utils import TestClient, TestServer
 
+from rescue.service import CONTROL, build_app
 from rescue.store import Store
 from rescue.worker import Review, _verify, run_worker
 
@@ -56,3 +59,29 @@ async def test_worker_declines_unexpected_portal_redirect(tmp_path):
     assert received == [(f"/portal/{incident}", True)]
     assert store.detail(incident)["status"] == "needs_review"
     assert store.snapshot()["receipt_count"] == 0
+
+
+async def test_worker_credential_is_attached_only_to_current_portal_requests(tmp_path, unused_tcp_port):
+    app = build_app(tmp_path / "bookings.sqlite", "rules", unused_tcp_port)
+    control = app[CONTROL]
+    seen = []
+
+    async def observe(request, response):
+        cookie = request.headers.getall("Cookie", [])
+        expected = [f"rescue_worker={control.worker_token}"] if request.path.startswith("/portal/") else []
+        seen.append((request.method, request.path, cookie == expected, "Set-Cookie" in response.headers))
+
+    app.on_response_prepare.append(observe)
+    async with TestClient(TestServer(app, host="127.0.0.1", port=unused_tcp_port)) as client:
+        response = await client.post("/api/incidents", json={"scenario": "normal"},
+                                     headers={"X-Operator-Token": control.operator_token})
+        assert response.status == 201
+        incident = (await response.json())["id"]
+        async with asyncio.timeout(25):
+            while control.store.detail(incident)["status"] in {"queued", "running"}:
+                await asyncio.sleep(.05)
+        assert control.store.detail(incident)["status"] == "confirmed"
+        paths = {(method, path) for method, path, _, _ in seen}
+        assert {("GET", f"/portal/{incident}"), ("POST", f"/portal/{incident}/book"),
+                ("GET", "/static/console.css")} <= paths
+        assert all(matches and not sets_cookie for _, _, matches, sets_cookie in seen)

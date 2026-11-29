@@ -10,15 +10,17 @@ From the repository root, run the following with Python 3.12 or newer.
 python -m tools.build_site
 ```
 
-Upload the contents of `dist/site/`, with `index.html` at the publish root. For a Git-connected static host, use that same command as the build command and `dist/site` as the publish directory. On systems that name the interpreter `python3`, use `python3 -m tools.build_site`. The export contains five public files, including the MP4 and its poster. It works at a domain root or a path prefix. It needs no API key, worker, database or JavaScript. Publish ordinary static files with their correct MIME types and support byte-range requests for seeking in the video.
+Upload the contents of `dist/site/`, with `index.html` at the publish root. For a Git-connected static host, use that same command as the build command and `dist/site` as the publish directory. On systems that name the interpreter `python3`, use `python3 -m tools.build_site`. The export contains nine public files, including the MP4 and its poster, the Near Miss article, its two synthetic trace summaries and the desk launcher. It works at a domain root or a path prefix. It needs no API key, worker, database or JavaScript. Publish ordinary static files with their correct MIME types and support byte-range requests for seeking in the video.
 
 ### Vercel
 
 Use the repository root as the Vercel project root. The included `vercel.json` runs the Python exporter and publishes `dist/site`. For a CLI deployment, `.vercelignore` allows only the public build inputs. The standalone site includes the workflow guide, FAQs and muted video. [Vercel project configuration](https://vercel.com/docs/project-configuration/vercel-json) · [Vercel deployment exclusions](https://vercel.com/docs/deployments/vercel-ignore)
 
-To inspect a CLI upload before deploying, run `vercel deploy --dry --json` in the linked project. Its `files` list should contain nine entries: the Vercel configuration, HTML, CSS, three media files, the exporter, the public-site helper and its package initializer.
+To inspect a CLI upload before deploying, run `vercel deploy --dry --json` in the linked project. Its `files` list should contain thirteen entries covering the Vercel configuration, three HTML pages, CSS, three media files, two synthetic trace summaries, the exporter, the public-site helper and its package initializer.
 
-Once the agent is reachable over HTTPS, set the Vercel build environment variable `ROOM_RESCUE_BACKEND_ORIGIN` to its public origin, such as `https://rooms.example.org`, and redeploy. **Start AI agent** will open its protected operator desk at `/desk/`. Set `ROOM_RESCUE_SITE_ORIGIN` on the agent to the Vercel production origin so its Home and FAQ links return there. Both origins are public. Store the operator token only on the backend and in the operator’s password manager. Leaving the backend origin unset produces a standalone guide.
+Once the agent is reachable over HTTPS, set the Vercel build environment variable `ROOM_RESCUE_BACKEND_ORIGIN` to its public origin, such as `https://rooms.example.org`, and redeploy. **Start AI agent** opens the backend’s protected operator desk and its private-link dialog. Set `ROOM_RESCUE_SITE_ORIGIN` on the agent to the Vercel production origin so its Home and FAQ links return there. Both origins are public. Store the operator token only on the backend and in the operator’s password manager.
+
+Standalone copies built without a backend origin point their Start button to the project’s stable launcher at `https://room-rescue-tau.vercel.app/launch.html`. Keep the backend origin configured on that canonical deployment. The launcher uses its build-time destination. Operators enter their private link on the desk itself.
 
 A temporary PC-hosted demo can use a Cloudflare Quick Tunnel pointing at a dedicated hosted listener on loopback. Give the hosted service its own database and operator token and set `ROOM_RESCUE_PUBLIC_ORIGIN` to the tunnel’s exact HTTPS origin. Keep the PC awake while the desk is in use. If the tunnel receives a new hostname, update both the hosted service’s public origin and the Vercel backend origin, redeploy the website, and refresh the private operator shortcut. [Cloudflare Quick Tunnels](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/trycloudflare/)
 
@@ -47,11 +49,12 @@ if [ ! -f "$secret_file" ]; then
 fi
 ```
 
-**3. Start the service.** This creates the named SQLite volume on first use. The host port is bound to loopback for the reverse proxy. Chromium reaches the worker portal on a separate loopback port inside the container.
+**3. Start the service.** The hosted process and image listen on loopback by default. The command below explicitly enables the container network interface so Docker can forward traffic, then publishes the host port on loopback for the TLS reverse proxy. Chromium reaches the worker portal on a separate loopback port inside the container. The SQLite volume is created on first use.
 
 ```sh
 docker run -d --name room-rescue --restart unless-stopped --init --shm-size=256m \
   -p 127.0.0.1:8080:8080 \
+  -e ROOM_RESCUE_BIND=0.0.0.0 \
   --env-file "$secret_file" -e ROOM_RESCUE_PUBLIC_ORIGIN="$public_origin" \
   --mount type=volume,source=room-rescue-data,target=/data \
   --mount "type=bind,source=$model_cache,target=/opt/room-rescue-model,readonly" \
@@ -59,6 +62,8 @@ docker run -d --name room-rescue --restart unless-stopped --init --shm-size=256m
 ```
 
 For the explicit rules walkthrough, skip model preparation, omit the cache mount and supply `-e ROOM_RESCUE_MODEL=rules`. This runs real Chromium and booking writes with a deterministic notice classifier. The full local-model configuration requires the model cache and reports missing files at startup.
+
+The owned model gets a fresh credential on every launch and inherits an allowlist of OS paths, temporary-directory and locale settings. On Linux it reads the credential once from an anonymous pipe. On Windows the pinned server reads it from its own process environment. Both keep it out of process arguments and filesystem key files. A local administrator or an account with process-inspection privileges can inspect running process memory.
 
 **4. Connect HTTPS.** Point your domain’s DNS at the proxy. For example, on a host running Caddy, use this site block with the same domain you set in `ROOM_RESCUE_PUBLIC_ORIGIN`. Caddy terminates TLS and passes the original Host header to the loopback backend. [Caddy reverse-proxy quick start](https://caddyserver.com/docs/quick-starts/reverse-proxy)
 
@@ -68,7 +73,7 @@ rooms.example.org {
 }
 ```
 
-On a managed container platform, use its HTTPS endpoint and the same exact public origin, supply the secret through its secret manager, and attach a persistent disk at `/data` writable by UID 10001. The service accepts the `PORT` assigned by the platform. A custom HTTP readiness probe should request `/healthz` with the public Host header. The bundled Docker health check does this automatically. The health response describes dispatcher availability. Starting and testing the model happens on the first real case.
+On a managed container platform, set `ROOM_RESCUE_BIND=0.0.0.0` behind its HTTPS ingress, use its exact public origin, supply the secret through its secret manager, and attach a persistent disk at `/data` writable by UID 10001. The service accepts the `PORT` assigned by the platform. A custom HTTP readiness probe should request `/healthz` with the public Host header. The bundled Docker health check does this automatically. The health response describes dispatcher availability. Starting and testing the model happens on the first real case.
 
 ## Check the deployment
 

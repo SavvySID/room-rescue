@@ -1,4 +1,6 @@
-# Run the judge sandbox on Ubuntu
+# Run local AI on Ubuntu
+
+For the rules-only walkthrough, use the [judge quickstart](../README.md#judge-quickstart). If your Ubuntu installation lacks Chromium's shared libraries, run `uv sync --frozen`, then `uv run --frozen playwright install-deps chromium` with permission to install system packages. Download and install these prerequisites before disconnecting.
 
 Room Rescue can run its private inference process on an x86-64 or Arm64 Linux CPU. The setup script selects the pinned runtime for the host architecture. Both use the same 1.12 GB model. You need Git, uv, curl, tar, sha256sum and the system libraries for Chromium Headless Shell. [Install uv](https://docs.astral.sh/uv/getting-started/installation/) · [Playwright Linux prerequisites](https://playwright.dev/python/docs/browsers#install-system-dependencies)
 

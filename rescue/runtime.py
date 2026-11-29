@@ -5,6 +5,7 @@ import os
 import secrets
 import socket
 import subprocess
+from contextlib import contextmanager
 from pathlib import Path
 
 import aiohttp
@@ -12,6 +13,26 @@ import aiohttp
 from .model import LOCAL_MODEL
 
 SERVER_BINARY = "llama-server.exe" if os.name == "nt" else "llama-server"
+_MODEL_ENV = (
+    "PATH", "SystemRoot", "WINDIR", "USERPROFILE", "LOCALAPPDATA", "APPDATA", "ProgramData",
+    "HOME", "TEMP", "TMP", "TMPDIR", "LANG", "LC_ALL", "LC_CTYPE", "XDG_CACHE_HOME", "XDG_RUNTIME_DIR",
+)
+
+
+@contextmanager
+def model_credentials(key):
+    """Expose only the OS settings needed by the native model process."""
+    env = {name: os.environ[name] for name in _MODEL_ENV if name in os.environ}
+    if os.name == "nt":
+        # The Windows build can't open a delete-on-close key file. Keep its key in memory.
+        env["LLAMA_API_KEY"] = key
+        yield [], subprocess.DEVNULL, env
+    else:
+        read_fd, write_fd = os.pipe()
+        with os.fdopen(read_fd, "rb") as reader:
+            with os.fdopen(write_fd, "wb") as writer:
+                writer.write((key + "\n").encode("ascii"))
+            yield ["--api-key-file", "/dev/stdin"], reader, env
 
 
 class OwnedModel:
@@ -40,15 +61,15 @@ class OwnedModel:
             key = secrets.token_urlsafe(32)
             tag = secrets.token_hex(16)
             # A per-launch tag identifies the child if the chosen port is claimed before bind.
-            process = subprocess.Popen(
-                [str(executable), "-m", str(weights), "--alias", LOCAL_MODEL, "--tags", tag,
-                 "--host", "127.0.0.1", "--port", str(port), "-c", "4096", "-np", "1",
-                 "-ngl", "99" if os.name == "nt" else "0",
-                 "--offline", "--no-agent", "--no-ui", "--cors-origins", f"http://127.0.0.1:{port}"],
-                cwd=executable.parent, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL, env={**os.environ, "LLAMA_API_KEY": key},
-                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
-            )
+            with model_credentials(key) as (auth_args, stdin, env):
+                process = subprocess.Popen(
+                    [str(executable), "-m", str(weights), "--alias", LOCAL_MODEL, "--tags", tag,
+                     "--host", "127.0.0.1", "--port", str(port), "-c", "4096", "-np", "1",
+                     "-ngl", "99" if os.name == "nt" else "0", *auth_args,
+                     "--offline", "--no-agent", "--no-ui", "--cors-origins", f"http://127.0.0.1:{port}"],
+                    cwd=executable.parent, stdin=stdin, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                    env=env, creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+                )
             self.port = self.api_key = None
             self._process = process
             self._startup = asyncio.create_task(self._ready(process, port, key, tag))

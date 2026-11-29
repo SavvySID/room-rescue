@@ -1,0 +1,49 @@
+{
+  "replayed_at_utc": "2026-11-29T21:58:05Z",
+  "method": "Retrospective comparison of two committed versions. Each ran a fresh local SQLite campus sandbox, its own Qwen2.5-1.5B-Instruct Q4_K_M process (llama.cpp b12845) and Chromium. The same synthetic bulletin was delivered through the event-scoped facilities endpoint. Only decision, submission, receipt and verification fields are shown.",
+  "notice": "Facilities bulletin for EVT-0001: Orchid Hall is closed for repairs during the studio session. North Elevator is out of service throughout the session.",
+  "runs": [
+    {
+      "revision": "before",
+      "commit": "c25d27c856275b125cae9173c848b732f0a6a2ab",
+      "status": "confirmed",
+      "verified_campus_closure": true,
+      "structured_lift_outage": null,
+      "model_actions": [
+        "inspect"
+      ],
+      "submitted_room_ids": [
+        "LND"
+      ],
+      "saved_receipt_count": 1,
+      "reopened_receipts": [
+        {
+          "receipt": "RR-00001",
+          "room": "Linden Lecture Hall",
+          "route": "North entrance via North Lift"
+        }
+      ]
+    },
+    {
+      "revision": "after",
+      "commit": "a802763bf1f1416b1dec88cdd61a593a698c8716",
+      "status": "confirmed",
+      "verified_campus_closure": true,
+      "structured_lift_outage": null,
+      "model_actions": [
+        "inspect"
+      ],
+      "submitted_room_ids": [
+        "CDR"
+      ],
+      "saved_receipt_count": 1,
+      "reopened_receipts": [
+        {
+          "receipt": "RR-00001",
+          "room": "Cedar Studio",
+          "route": "Level entrance from East Walk"
+        }
+      ]
+    }
+  ]
+}

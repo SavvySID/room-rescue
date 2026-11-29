@@ -20,13 +20,14 @@ FROM dependencies AS hosted
 COPY LICENSE ./
 COPY rescue/*.py ./rescue/
 COPY rescue/static/campus-model.webp rescue/static/console.css rescue/static/console.js ./rescue/static/
-COPY site/index.html site/site.css ./site/
+COPY site/index.html site/launch.html site/near-miss.html site/site.css ./site/
+COPY traces/near-miss-route-replay.json traces/route-language-regressions.json ./traces/
 COPY demo/console.png demo/room-rescue.mp4 ./demo/
 COPY tools/build_site.py ./tools/
 RUN python -m tools.build_site
 
 ENV PORT=8080 \
-    ROOM_RESCUE_BIND=0.0.0.0 \
+    ROOM_RESCUE_BIND=127.0.0.1 \
     ROOM_RESCUE_DATABASE=/data/room-rescue.sqlite \
     ROOM_RESCUE_MODEL=local \
     ROOM_RESCUE_MODEL_DIR=/opt/room-rescue-model \

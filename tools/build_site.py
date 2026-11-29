@@ -4,6 +4,7 @@ import argparse
 import os
 import re
 import shutil
+from html import escape
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -11,13 +12,19 @@ from rescue.public_site import ROOT, SITE_FILES, guide_html
 
 
 def build_site(output: Path, backend_origin: str = "") -> None:
-    page = None
+    pages = {}
     if backend_origin:
         if not re.fullmatch(r"https://(?:[a-zA-Z0-9.-]+|\[[a-fA-F0-9:]+\])(?::[0-9]{1,5})?/?", backend_origin):
             raise ValueError("ROOM_RESCUE_BACKEND_ORIGIN must be a bare HTTPS origin without credentials, path, query or fragment.")
         if urlsplit(backend_origin).port == 0:
             raise ValueError("ROOM_RESCUE_BACKEND_ORIGIN must use a valid port.")
-        page = guide_html(SITE_FILES["index.html"], backend_origin.rstrip("/") + "/desk/")
+        desk = backend_origin.rstrip("/") + "/desk/#sign-in"
+        pages["index.html"] = guide_html(SITE_FILES["index.html"], desk)
+        launch = SITE_FILES["launch.html"].read_text(encoding="utf-8")
+        href = escape(desk, quote=True)
+        pages["launch.html"] = launch.replace("<!-- launch-redirect -->",
+            f'<meta http-equiv="refresh" content="0;url={href}">').replace("<!-- launch-action -->",
+            f'<p><a class="watch" href="{href}">Continue to the operator desk</a></p>')
     output = output.resolve()
     allowed = {*SITE_FILES, "assets"}
     for path in output.rglob("*"):
@@ -28,8 +35,8 @@ def build_site(output: Path, backend_origin: str = "") -> None:
             raise FileNotFoundError(source)
     (output / "assets").mkdir(parents=True, exist_ok=True)
     for name, source in SITE_FILES.items():
-        if name == "index.html" and page is not None:
-            (output / name).write_text(page, encoding="utf-8")
+        if name in pages:
+            (output / name).write_text(pages[name], encoding="utf-8")
         else:
             shutil.copyfile(source, output / name)
 

@@ -3,6 +3,8 @@
 !/site
 /site/*
 !/site/index.html
+!/site/launch.html
+!/site/near-miss.html
 !/site/site.css
 !/demo
 /demo/*
@@ -18,3 +20,7 @@
 !/tools
 /tools/*
 !/tools/build_site.py
+!/traces
+/traces/*
+!/traces/near-miss-route-replay.json
+!/traces/route-language-regressions.json

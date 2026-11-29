@@ -24,15 +24,10 @@ async def test_operator_can_open_the_guide_and_return_to_the_same_session(tmp_pa
                 home = page.get_by_role("banner").get_by_role("link", name="Room Rescue home", exact=True)
                 await page.goto(service.url + "/about/")
                 await expect(launch).to_be_in_viewport(ratio=1)
+                await expect(launch).to_have_attribute("href", "/#sign-in")
                 await launch.click()
                 await expect(page.locator("#system-status")).to_have_text("Operator sign-in required")
-                await home.click()
-                assert page.url == service.url + "/about/"
-                await launch.click()
                 sign_in = page.get_by_role("banner").get_by_role("button", name=re.compile("^Operator sign in$", re.I))
-                await expect(sign_in).to_be_in_viewport(ratio=1)
-                await sign_in.focus()
-                await page.keyboard.press("Enter")
                 dialog = page.get_by_role("dialog", name=re.compile("sign in", re.I))
                 field = dialog.get_by_label("Private operator link", exact=True)
                 await expect(field).to_be_focused()
@@ -40,14 +35,18 @@ async def test_operator_can_open_the_guide_and_return_to_the_same_session(tmp_pa
                 await expect(field).to_be_in_viewport(ratio=1)
                 await page.keyboard.press("Escape")
                 await expect(dialog).to_be_hidden()
-                await expect(sign_in).to_be_focused()
+                await home.click()
+                assert page.url == service.url + "/about/"
+                await page.goto(service.url + "/")
+                await expect(sign_in).to_be_in_viewport(ratio=1)
+                await expect(dialog).to_be_hidden()
                 await sign_in.click()
-                await dialog.get_by_role("link", name="How to get your operator link").click()
+                await dialog.get_by_role("link", name="How to sign in", exact=True).click()
                 assert page.url == service.url + "/about/#operator-access"
                 await expect(page.locator("#operator-access h2")).to_be_in_viewport()
                 assert service.token not in await page.content()
                 await launch.click()
-                await sign_in.click()
+                await expect(field).to_be_focused()
                 await field.fill(service.login_url)
                 await field.press("Enter")
                 await expect(page.locator("#system-status")).to_have_text("Agent stopped")
@@ -64,6 +63,7 @@ async def test_operator_can_open_the_guide_and_return_to_the_same_session(tmp_pa
                 assert media.status == 206 and len(await media.body()) == 16
                 await launch.click()
                 await expect(page.locator("#system-status")).to_have_text("Agent stopped")
+                await expect(dialog).to_be_hidden()
                 state = service.api("/api/state")
                 assert state["operator_stopped"] and state["incidents"] == []
             finally:

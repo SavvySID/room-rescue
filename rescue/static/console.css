@@ -66,6 +66,8 @@ a.brand:hover { text-decoration: underline; text-underline-offset: .18em; }
 .sign-in-button:hover { background: #ffab81; }
 #sign-in-dialog { width: min(26rem, calc(100% - 2rem)); padding: 24px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; }
 #sign-in-dialog::backdrop { background: rgb(23 32 38 / 65%); }
+.sign-in-field-label { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.sign-in-field-label a { font-size: 14px; }
 .sign-in-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 .sign-in-actions .primary { width: auto; }
 #sign-in-error:not(:empty) { margin-top: 10px; color: #982f26; }

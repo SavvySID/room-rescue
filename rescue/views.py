@@ -49,11 +49,11 @@ def dashboard():
     <dialog id="sign-in-dialog" aria-labelledby="sign-in-title">
       <form id="sign-in-form" method="dialog">
         <h2 id="sign-in-title">Operator sign in</h2>
-        <label for="operator-link">Private operator link</label>
+        <div class="sign-in-field-label"><label for="operator-link">Private operator link</label>
+          <a href="/about/#operator-access">How to sign in</a></div>
         <input id="operator-link" type="password" required autocomplete="off" spellcheck="false" aria-describedby="sign-in-help" autofocus>
         <p class="input-help" id="sign-in-help">Paste the whole link for this desk, including <code>#operator=</code> and the key after it.
           On Windows, you can copy the URL from your operator shortcut’s Properties.</p>
-        <a href="/about/#operator-access">How to get your operator link</a>
         <p id="sign-in-error" role="alert"></p>
         <div class="sign-in-actions"><button type="button" class="outline" id="sign-in-cancel">Cancel</button>
           <button type="submit" class="primary" id="sign-in-submit">Sign in</button></div>

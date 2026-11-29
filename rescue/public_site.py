@@ -8,10 +8,14 @@ ROOT = Path(__file__).resolve().parents[1]
 GUIDE_CSP = "default-src 'none'; style-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'"
 SITE_FILES = {
     "index.html": ROOT / "site/index.html",
+    "launch.html": ROOT / "site/launch.html",
+    "near-miss.html": ROOT / "site/near-miss.html",
     "assets/site.css": ROOT / "site/site.css",
     "assets/campus-model.webp": ROOT / "rescue/static/campus-model.webp",
     "assets/console.png": ROOT / "demo/console.png",
     "assets/room-rescue.mp4": ROOT / "demo/room-rescue.mp4",
+    "assets/near-miss-route-replay.json": ROOT / "traces/near-miss-route-replay.json",
+    "assets/route-language-regressions.json": ROOT / "traces/route-language-regressions.json",
 }
 
 

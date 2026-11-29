@@ -123,6 +123,7 @@ async def run_worker(incident_id, epoch, base_url, worker_token, store, model_mo
         if authorized() and (allowed_get or allowed_post):
             headers = dict(request.headers)
             if request.url in {url, submit_url}:
+                # Inject the run credential for this request only. The portal never sets a browser cookie.
                 headers["cookie"] = f"rescue_worker={worker_token}"
             try:
                 response = await route.fetch(headers=headers, max_redirects=0, timeout=9000)

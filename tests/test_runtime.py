@@ -24,6 +24,22 @@ class Child:
         return self.returncode
 
 
+def test_model_receives_only_its_own_credential_and_os_settings(monkeypatch):
+    for name in ("ROOM_RESCUE_OPERATOR_TOKEN", "LLAMA_API_KEY", "LLAMA_ARG_MCP_SERVERS_JSON", "AWS_SESSION_TOKEN"):
+        monkeypatch.setenv(name, "parent-only")
+    key = "ephemeral-model-test-key"
+    with runtime.model_credentials(key) as (args, stdin, env):
+        assert "parent-only" not in env.values()
+        assert key not in args
+        if os.name == "nt":
+            assert args == [] and stdin == runtime.subprocess.DEVNULL
+            assert env["LLAMA_API_KEY"] == key
+        else:
+            assert key not in env.values()
+            assert args == ["--api-key-file", "/dev/stdin"]
+            assert stdin.read() == (key + "\n").encode("ascii")
+
+
 async def test_stop_during_model_loading_cancels_pending_starts(tmp_path, monkeypatch):
     binary = tmp_path / "b12845" / runtime.SERVER_BINARY
     binary.parent.mkdir()
