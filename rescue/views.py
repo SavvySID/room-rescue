@@ -1,0 +1,162 @@
+"""HTML for the operator console and the separate campus booking portal."""
+
+import json
+from html import escape
+
+from .store import MAX_ATTENDANCE, MAX_NOTICE
+
+
+def _value(value):
+    if value is None:
+        return ""
+    if isinstance(value, (bool, list)):
+        value = json.dumps(value, ensure_ascii=False)
+    return escape(str(value), quote=True)
+
+
+def _attrs(values):
+    return " ".join(
+        f'data-{key.replace("_", "-")}="{_value(value)}"' for key, value in values.items()
+    )
+
+
+def _page(title, body, token=None):
+    meta = "" if token is None else f'<meta name="operator-token" content="{_value(token)}">'
+    script = "" if token is None else '<script src="/static/console.js" defer></script>'
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{_value(title)}</title>{meta}<link rel="stylesheet" href="/static/console.css">
+    {script}</head><body>{body}</body></html>"""
+
+
+def _brand(name):
+    return f'<div class="brand"><span class="brand-symbol" aria-hidden="true"></span>{name}</div>'
+
+
+def dashboard(operator_token):
+    return _page("Room Rescue · Operations", f"""
+    <a class="skip" href="#main">Skip to operations</a>
+    <header class="mast"><div class="frame mast-inner">{_brand("Room Rescue")}
+      <span class="mast-label">Campus operations</span>
+      <span class="connection" id="connection">Connecting</span></div></header>
+    <main id="main" class="frame">
+      <div class="page-head"><div><p class="eyebrow">OPERATIONS CONSOLE</p><h1>Relocation desk</h1></div>
+        <div class="system-controls"><span id="system-status" class="pill">Connecting</span>
+        <button id="stop" class="danger" type="button" disabled><i class="stop-icon" aria-hidden="true"></i>Stop agent</button>
+        <button id="arm" class="secondary" type="button" hidden>Re-arm agent</button></div></div>
+      <div id="feedback" role="status" aria-live="polite"></div>
+      <div class="layout">
+        <div class="primary-col">
+          <section class="incident panel" aria-labelledby="incident-title">
+            <div class="incident-top"><p class="eyebrow">ACTIVE CASE <span id="incident-id"></span></p>
+            <span id="incident-status" class="pill dark" aria-live="polite">Standby</span></div>
+            <h2 id="incident-title">Awaiting a closure notice</h2>
+            <p id="incident-reason" class="incident-reason">Publish a campus notice to start a browser run.</p>
+            <div class="journey">
+              <div><span>Original room</span><strong id="from-room">—</strong></div>
+              <div class="journey-line" aria-hidden="true"></div>
+              <div><span id="to-label">Replacement</span><strong id="to-room">Awaiting notice</strong></div>
+            </div>
+            <div class="requirements" id="requirements"></div>
+          </section>
+          <section class="panel content-panel" aria-labelledby="evidence-heading">
+            <div class="section-head"><h2 id="evidence-heading">Booking evidence</h2>
+              <span class="small-caps" id="receipt-count">0 receipts</span></div>
+            <div class="evidence-grid"><div><span class="field-label">Saved receipt</span>
+            <strong id="receipt-value">—</strong></div><div><span class="field-label">Step-free route</span>
+            <strong id="route-value">—</strong></div></div>
+            <div id="room-evidence"></div>
+            <details id="worker-preview" hidden><summary>Worker browser</summary>
+              <figure><img id="worker-frame" alt="Latest read-only image of the worker's campus booking tab"></figure>
+            </details>
+            <div id="stop-evidence" hidden class="warning-box"></div>
+          </section>
+          <section class="panel content-panel" aria-labelledby="audit-heading">
+            <div class="section-head"><h2 id="audit-heading">Activity log</h2>
+              <button type="button" class="link-btn" id="export" disabled>Save trace ↓</button></div>
+            <ol id="audit-list" class="audit-list"><li class="empty">Tool calls and decisions appear here during a run.</li></ol>
+          </section>
+        </div>
+        <aside>
+          <section class="panel content-panel" aria-labelledby="notice-heading">
+            <div class="section-head"><h2 id="notice-heading">Publish a notice</h2></div>
+            <form id="notice-form">
+              <label for="scenario">Sandbox scenario</label>
+              <select id="scenario" name="scenario">
+                <option value="lift">Lift outage</option><option value="normal">Standard room closure</option>
+                <option value="no_route">No verified route</option><option value="release">Voluntary release</option>
+                <option value="contended">Room taken during booking</option>
+                <option value="lost_ack">Lost booking confirmation</option>
+                <option value="delayed">Delayed booking · test Stop</option>
+              </select>
+              <p class="input-help" id="scenario-info">The closest replacement depends on the affected lift.</p>
+              <details><summary>Customize notice</summary>
+                <label for="attendance">Attendees</label><input id="attendance" type="number" min="1" max="{MAX_ATTENDANCE}" step="1" value="30" required>
+                <label for="notice-text">Notice text <span class="optional">(optional)</span></label>
+                <textarea id="notice-text" rows="3" maxlength="{MAX_NOTICE}" placeholder="Use the scenario notice"></textarea>
+              </details>
+              <button id="publish" type="submit" class="primary" disabled>Publish closure notice <span aria-hidden="true">↗</span></button>
+            </form>
+          </section>
+          <section class="panel content-panel" aria-labelledby="history-heading">
+            <div class="section-head"><h2 id="history-heading">Run history</h2></div>
+            <ul class="history-list" id="history-list"><li class="empty">No incidents yet.</li></ul>
+          </section>
+          <div class="model-foot"><span class="field-label">Inference</span><strong id="model-name">—</strong></div>
+        </aside>
+      </div>
+    </main>""", operator_token)
+
+
+def portal(detail):
+    event_fields = {
+        "id": detail["id"], "incident_id": detail["id"], "event_id": detail["event_id"],
+        "name": detail["event"],
+        **{key: detail.get(key) for key in (
+            "room", "original_room", "capacity_required", "equipment", "requires_step_free",
+            "start", "end", "closure_verified", "failed_lift",
+        )},
+    }
+    incident_id = _value(detail["id"])
+    candidates = []
+    for room in detail["rooms"]:
+        name = _value(room["name"])
+        available = room.get("available")
+        candidates.append(f"""
+        <tr data-room="{_value(room['id'])}" data-testid="room" {_attrs(room)}>
+          <th scope="row">{name}<small>{_value(room["id"])}</small></th>
+          <td>{_value(room["capacity"])}</td>
+          <td>{_value(", ".join(room.get("equipment") or [])) or "—"}</td>
+          <td>{_value(room.get("route")) or "Unknown"}<small>
+            {"Verified" if room.get("route_verified") else "Unverified"}</small></td>
+          <td>{"Available" if available else "Unavailable"}</td>
+          <td><form method="post" action="/portal/{incident_id}/book">
+            <input type="hidden" name="room_id" value="{_value(room['id'])}">
+            <button class="outline" type="submit" aria-label="Book {name}">Book room</button>
+          </form></td></tr>""")
+    receipt = detail.get("receipt")
+    confirmation = ""
+    if receipt:
+        confirmation = f"""<section id="receipt" data-testid="receipt" {_attrs(receipt)} class="receipt-card">
+        <span class="eyebrow">SAVED RESERVATION</span><h2>{_value(receipt["room_name"])}</h2>
+        <p>Receipt {_value(receipt["id"])} · {_value(receipt["route"])}</p></section>"""
+    return _page("Campus booking · Incident " + incident_id, f"""
+    <header class="mast"><div class="frame mast-inner">{_brand("Campus booking")}
+      <span class="mast-label">Reservations</span><span class="portal-tag">Sandbox portal</span></div></header>
+    <main class="frame portal-main">
+      <div class="page-head"><div><p class="eyebrow">FACILITIES NOTICE · CASE {incident_id}</p>
+      <h1>Room relocation</h1></div></div>
+      <section class="panel content-panel"><h2>Closure notice</h2>
+        <p id="notice" data-testid="incident">{_value(detail["notice"])}</p></section>
+      <section id="event" data-testid="event" {_attrs(event_fields)} class="panel content-panel">
+        <p class="eyebrow">EVENT RECORD</p><h2>{_value(detail["event"])}</h2>
+        <p>Room {_value(detail["room"])} · {_value(detail["capacity_required"])} attendees ·
+        {_value(", ".join(detail.get("equipment") or []))} ·
+        {"Step-free access required" if detail.get("requires_step_free") else "Standard access"}</p>
+        <p>{_value(detail["start"])} – {_value(detail["end"])}</p></section>
+      {confirmation}
+      <section class="panel content-panel"><div class="section-head"><h2>Room availability</h2></div>
+        <div class="table-scroll"><table><thead><tr><th>Room</th><th>Seats</th><th>Equipment</th>
+        <th>Step-free route</th><th>Availability</th><th>Reservation</th></tr></thead>
+        <tbody>{''.join(candidates)}</tbody></table></div></section>
+    </main>""")
