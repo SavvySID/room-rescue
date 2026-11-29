@@ -19,6 +19,7 @@
         <a href="#how-it-works">How it works</a>
         <a href="#demo">Demo</a>
         <a href="#faq">FAQ</a>
+        <a href="#operator-access">Sign-in help</a>
         <!-- operator-desk -->
       </nav>
     </div>
@@ -71,6 +72,27 @@
           </video>
           <figcaption id="demo-caption">Recorded in the campus sandbox. The first run verifies receipt <span class="receipt">RR-00001</span>. Stopping the second run leaves the total at one reservation.</figcaption>
         </figure>
+      </div>
+    </section>
+    <section class="shell content-section split" id="operator-access" aria-labelledby="access-title">
+      <div class="section-intro">
+        <h2 id="access-title">How to sign in</h2>
+        <p>Your private operator link is the key to one desk. Anyone who has it can control that agent.</p>
+      </div>
+      <div class="access-guide">
+        <h3>Someone shared a desk with me</h3>
+        <p>Ask the person running the desk for its full private operator link, including the part that starts with <code>#operator=</code>. Open it directly to sign in. If you already have the desk open, select <strong>Operator sign in</strong> and paste the whole link. The public <code>/desk/</code> address alone opens the signed-out view.</p>
+        <p>Keep the original link. The desk clears the key from the address bar after sign-in.</p>
+        <h3>I want to run my own desk</h3>
+        <p>With Git, uv and access to the repository, run these commands in a terminal. If you already cloned it, open the repository folder and start at <code>uv sync</code>.</p>
+        <pre><code>git clone https://github.com/SavvySID/room-rescue.git
+cd room-rescue
+uv sync --frozen
+uv run playwright install --only-shell chromium
+uv run python -m rescue --model rules</code></pre>
+        <p>Find <samp>Operator console:</samp> in the terminal. Open the entire URL on that line in a browser on the same computer. Leave the terminal running. Each local restart prints a fresh link.</p>
+        <p>This quick start runs the browser and booking system with a rules-based classifier. For the local AI model, follow the repository README.</p>
+        <details><summary>I run the HTTPS server. Where is my link?</summary><p>Use your desk’s HTTPS address ending in <code>/desk/</code>, then append <code>#operator=</code> and the value of <code>ROOM_RESCUE_OPERATOR_TOKEN</code> from your backend’s secret store. Save the full link in your password manager. The repository’s <code>docs/hosting.md</code> covers server setup.</p></details>
       </div>
     </section>
     <section class="shell content-section split" id="faq" aria-labelledby="faq-title">

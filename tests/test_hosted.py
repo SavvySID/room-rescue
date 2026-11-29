@@ -200,6 +200,17 @@ def test_operator_dialog_checks_private_links_on_the_current_desk(host):
             submit = dialog.get_by_role("button", name=re.compile("^Sign in$", re.I))
             error = dialog.get_by_role("alert")
             launch.click()
+            field.fill(host.url + "/desk/#operator=" + host.token)
+            with page.expect_request(lambda req: urlsplit(req.url).path == "/about/") as help_request:
+                dialog.get_by_role("link", name="How to get your operator link").click()
+            assert help_request.value.url == host.url + "/about/"
+            assert "x-operator-token" not in help_request.value.headers
+            assert page.url == host.url + "/#operator-access"
+            expect(page.locator("#operator-access h2")).to_be_in_viewport()
+            assert host.token not in page.content() and not saved_at_check
+            page.get_by_role("link", name=re.compile("^Start AI agent$", re.I)).click()
+            launch.click()
+            expect(field).to_have_value("")
             field.fill("https://other.example.test/desk/#operator=" + secrets.token_urlsafe(32))
             submit.click()
             expect(error).to_have_text(re.compile(r"\S"))

@@ -70,6 +70,11 @@ dd { margin-top: 2px; font-weight: 650; line-height: 1.35; }
 video { display: block; width: 100%; height: auto; background: #141b1e; border: 1px solid #536066; }
 figcaption { margin-top: 13px; font-size: 14px; line-height: 1.5; }
 .receipt { white-space: nowrap; }
+.access-guide { min-width: 0; overflow-wrap: anywhere; }
+.access-guide h3 { padding-top: 14px; border-top: 1px solid var(--rule); font-size: 21px; }
+.access-guide h3:first-child { border-top: 2px solid var(--ink); }
+.access-guide p { margin: 8px 0 18px; color: var(--muted); }
+.access-guide pre { padding: 15px; background: #ece9df; font-size: 14px; white-space: pre-wrap; }
 .questions { border-top: 2px solid var(--ink); }
 details { border-bottom: 1px solid var(--rule); }
 summary { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 58px; padding: 14px 2px; color: var(--ink); font-weight: 650; list-style: none; cursor: pointer; }

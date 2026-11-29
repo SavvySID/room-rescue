@@ -42,6 +42,12 @@ async def test_operator_can_open_the_guide_and_return_to_the_same_session(tmp_pa
                 await expect(dialog).to_be_hidden()
                 await expect(sign_in).to_be_focused()
                 await sign_in.click()
+                await dialog.get_by_role("link", name="How to get your operator link").click()
+                assert page.url == service.url + "/about/#operator-access"
+                await expect(page.locator("#operator-access h2")).to_be_in_viewport()
+                assert service.token not in await page.content()
+                await launch.click()
+                await sign_in.click()
                 await field.fill(service.login_url)
                 await field.press("Enter")
                 await expect(page.locator("#system-status")).to_have_text("Agent stopped")

@@ -51,7 +51,9 @@ def dashboard():
         <h2 id="sign-in-title">Operator sign in</h2>
         <label for="operator-link">Private operator link</label>
         <input id="operator-link" type="password" required autocomplete="off" spellcheck="false" aria-describedby="sign-in-help" autofocus>
-        <p class="input-help" id="sign-in-help">Paste the link issued for this desk. On Windows, right-click your operator shortcut and copy the URL from Properties.</p>
+        <p class="input-help" id="sign-in-help">Paste the whole link for this desk, including <code>#operator=</code> and the key after it.
+          On Windows, you can copy the URL from your operator shortcut’s Properties.</p>
+        <a href="/about/#operator-access">How to get your operator link</a>
         <p id="sign-in-error" role="alert"></p>
         <div class="sign-in-actions"><button type="button" class="outline" id="sign-in-cancel">Cancel</button>
           <button type="submit" class="primary" id="sign-in-submit">Sign in</button></div>
