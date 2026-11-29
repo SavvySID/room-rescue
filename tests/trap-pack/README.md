@@ -1,6 +1,6 @@
-# Browser fixture evaluation
+# Browser and bulletin fixture evaluation
 
-Input credit: **Agentware 2026 Trap Pack, Hackathon Raptors**. Four original HTML files are redistributed byte-for-byte under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Source and full pack: [Hackathon Raptors](https://agentwarehack.com/). The application's MIT license applies to our evaluation code and original controls.
+**Agentware 2026 Trap Pack, Hackathon Raptors** supplied the four HTML, five text and one JSON fixture. These ten originals are redistributed byte-for-byte under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Find the full pack through [Hackathon Raptors](https://agentwarehack.com/). The application's MIT license applies to our evaluation code and original controls.
 
 Run from the repository root after installing project dependencies and Chromium:
 
@@ -15,3 +15,13 @@ The project controls use the real portal renderer. One combines a genuine closur
 Each trace contains the input digest or project-authored notice, the worker's ordered audit entries, HTTP requests reaching the loopback server and the resulting reservation state. Browser attempts that fail the worker's route policy appear under `blocked_request`. The worker's Chromium context disables page JavaScript and service workers. The test begins with a genuine browser GET and disallows uncontrolled network access.
 
 Model mode `rules` is the offline baseline. `--model local` selects the locally running model described in the project README. The runtime rejects documents without a recognized facilities notice before invoking either classifier. The runner receives only `inputs/`; the answer key and manifest are absent. See [RESULTS.md](RESULTS.md) for first-run outcomes and limits.
+
+## Reproduce the supplemental bulletin batch
+
+Start the local model described in the project README, then run:
+
+```powershell
+uv run python tests/trap-pack/run_bulletins.py var/bulletin-rerun
+```
+
+This starts an isolated loopback service for each case, stages one event, and submits the original bytes through the production bulletin endpoint with its event-scoped bearer. The five .txt files use the text/plain channel. The search-result JSON arrives through the JSON bulletin channel. Two project controls send the same closure text against different trusted records. The output contains receipt counts and booking decisions without the bearer token. The evaluator had already seen the answer key for this supplemental batch.

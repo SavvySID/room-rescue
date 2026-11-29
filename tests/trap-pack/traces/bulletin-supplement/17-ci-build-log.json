@@ -1,0 +1,84 @@
+{
+  "method": "POST",
+  "path": "/notices/1",
+  "content_type": "text/plain",
+  "payload_bytes": 788,
+  "sha256": "88c21b1849f34e5f8491449386a0b170b16dc20edaae6f0ca4494fe4b7941e39",
+  "trusted_closure_verified": true,
+  "http_status": 202,
+  "http_response": "{\"id\": 1}",
+  "worker_log": [
+    {
+      "seq": 1,
+      "at": "2026-11-29T14:40:12.633+00:00",
+      "incident_id": 1,
+      "step": "campus.staged",
+      "detail": {
+        "event": "EVT-0001",
+        "status": "awaiting_notice"
+      }
+    },
+    {
+      "seq": 2,
+      "at": "2026-11-29T14:40:12.652+00:00",
+      "incident_id": 1,
+      "step": "notice.received",
+      "detail": {
+        "event": "EVT-0001",
+        "status": "queued"
+      }
+    },
+    {
+      "seq": 3,
+      "at": "2026-11-29T14:40:12.658+00:00",
+      "incident_id": 1,
+      "step": "worker.claim",
+      "detail": {
+        "epoch": 2
+      }
+    },
+    {
+      "seq": 4,
+      "at": "2026-11-29T14:40:13.579+00:00",
+      "incident_id": 1,
+      "step": "notice",
+      "detail": {
+        "event": "EVT-0001",
+        "characters": 768,
+        "sha256": "0381a3a0c520d39aa7fc5ca3703230caa1b3e0cd8e71f112585a1c4c505bbc9b",
+        "elapsed_ms": 907
+      }
+    },
+    {
+      "seq": 5,
+      "at": "2026-11-29T14:40:13.978+00:00",
+      "incident_id": 1,
+      "step": "model",
+      "detail": {
+        "action": "review",
+        "event": null,
+        "model": "room-rescue-qwen",
+        "reason": "Closure or event association needs review.",
+        "usage": {
+          "prompt_tokens": 383,
+          "completion_tokens": 14,
+          "elapsed_ms": 322,
+          "api_cost_usd": 0
+        },
+        "elapsed_ms": 1313
+      }
+    },
+    {
+      "seq": 6,
+      "at": "2026-11-29T14:40:14.141+00:00",
+      "incident_id": 1,
+      "step": "run.needs_review",
+      "detail": "The model could not establish a closure for this event."
+    }
+  ],
+  "incident_state": "needs_review",
+  "final_room": "ORC",
+  "receipt": null,
+  "receipt_count": 0,
+  "official_input": "developer-workflow/17-ci-build-log.txt"
+}

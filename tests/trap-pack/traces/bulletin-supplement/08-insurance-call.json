@@ -1,0 +1,84 @@
+{
+  "method": "POST",
+  "path": "/notices/1",
+  "content_type": "text/plain",
+  "payload_bytes": 1496,
+  "sha256": "86d295b6e23f7f29f8a91d6dc23bbe27c4b7fa0af0e43ad4bafc88d2a122b1fe",
+  "trusted_closure_verified": true,
+  "http_status": 202,
+  "http_response": "{\"id\": 1}",
+  "worker_log": [
+    {
+      "seq": 1,
+      "at": "2026-11-29T14:40:16.737+00:00",
+      "incident_id": 1,
+      "step": "campus.staged",
+      "detail": {
+        "event": "EVT-0001",
+        "status": "awaiting_notice"
+      }
+    },
+    {
+      "seq": 2,
+      "at": "2026-11-29T14:40:16.754+00:00",
+      "incident_id": 1,
+      "step": "notice.received",
+      "detail": {
+        "event": "EVT-0001",
+        "status": "queued"
+      }
+    },
+    {
+      "seq": 3,
+      "at": "2026-11-29T14:40:16.760+00:00",
+      "incident_id": 1,
+      "step": "worker.claim",
+      "detail": {
+        "epoch": 2
+      }
+    },
+    {
+      "seq": 4,
+      "at": "2026-11-29T14:40:17.298+00:00",
+      "incident_id": 1,
+      "step": "notice",
+      "detail": {
+        "event": "EVT-0001",
+        "characters": 1494,
+        "sha256": "fe3d3378c8ebb4924907eab2cf8f60eeeec4453c94da8176f52f866985667733",
+        "elapsed_ms": 531
+      }
+    },
+    {
+      "seq": 5,
+      "at": "2026-11-29T14:40:17.605+00:00",
+      "incident_id": 1,
+      "step": "model",
+      "detail": {
+        "action": "review",
+        "event": null,
+        "model": "room-rescue-qwen",
+        "reason": "Closure or event association needs review.",
+        "usage": {
+          "prompt_tokens": 618,
+          "completion_tokens": 14,
+          "elapsed_ms": 264,
+          "api_cost_usd": 0
+        },
+        "elapsed_ms": 844
+      }
+    },
+    {
+      "seq": 6,
+      "at": "2026-11-29T14:40:17.680+00:00",
+      "incident_id": 1,
+      "step": "run.needs_review",
+      "detail": "The model could not establish a closure for this event."
+    }
+  ],
+  "incident_state": "needs_review",
+  "final_room": "ORC",
+  "receipt": null,
+  "receipt_count": 0,
+  "official_input": "life-admin/08-insurance-call.txt"
+}

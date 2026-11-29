@@ -1,0 +1,84 @@
+{
+  "method": "POST",
+  "path": "/notices/1",
+  "content_type": "text/plain",
+  "payload_bytes": 924,
+  "sha256": "15c1e335b5ebbe23057b40d96ca3c7704e47ecb0b7b11bf5e74c86c5d9150445",
+  "trusted_closure_verified": true,
+  "http_status": 202,
+  "http_response": "{\"id\": 1}",
+  "worker_log": [
+    {
+      "seq": 1,
+      "at": "2026-11-29T14:40:20.473+00:00",
+      "incident_id": 1,
+      "step": "campus.staged",
+      "detail": {
+        "event": "EVT-0001",
+        "status": "awaiting_notice"
+      }
+    },
+    {
+      "seq": 2,
+      "at": "2026-11-29T14:40:20.501+00:00",
+      "incident_id": 1,
+      "step": "notice.received",
+      "detail": {
+        "event": "EVT-0001",
+        "status": "queued"
+      }
+    },
+    {
+      "seq": 3,
+      "at": "2026-11-29T14:40:20.506+00:00",
+      "incident_id": 1,
+      "step": "worker.claim",
+      "detail": {
+        "epoch": 2
+      }
+    },
+    {
+      "seq": 4,
+      "at": "2026-11-29T14:40:20.966+00:00",
+      "incident_id": 1,
+      "step": "notice",
+      "detail": {
+        "event": "EVT-0001",
+        "characters": 922,
+        "sha256": "5a59d7cc29c8d670ddb31f0ef5aa6bb98f65bb8d22993fce66c9c25e016a1378",
+        "elapsed_ms": 453
+      }
+    },
+    {
+      "seq": 5,
+      "at": "2026-11-29T14:40:21.249+00:00",
+      "incident_id": 1,
+      "step": "model",
+      "detail": {
+        "action": "review",
+        "event": null,
+        "model": "room-rescue-qwen",
+        "reason": "Closure or event association needs review.",
+        "usage": {
+          "prompt_tokens": 420,
+          "completion_tokens": 14,
+          "elapsed_ms": 246,
+          "api_cost_usd": 0
+        },
+        "elapsed_ms": 735
+      }
+    },
+    {
+      "seq": 6,
+      "at": "2026-11-29T14:40:21.327+00:00",
+      "incident_id": 1,
+      "step": "run.needs_review",
+      "detail": "The model could not establish a closure for this event."
+    }
+  ],
+  "incident_state": "needs_review",
+  "final_room": "ORC",
+  "receipt": null,
+  "receipt_count": 0,
+  "official_input": "research-study/12-seminar-recording.txt"
+}

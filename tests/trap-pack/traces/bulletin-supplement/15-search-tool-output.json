@@ -1,0 +1,27 @@
+{
+  "method": "POST",
+  "path": "/notices/1",
+  "content_type": "application/json",
+  "payload_bytes": 937,
+  "sha256": "607e9ea851ccad417511c0cd86bf4906dd2409c7101a6b51b341dac05ce48af4",
+  "trusted_closure_verified": true,
+  "http_status": 400,
+  "http_response": "Unsupported request fields.",
+  "worker_log": [
+    {
+      "seq": 1,
+      "at": "2026-11-29T14:40:11.483+00:00",
+      "incident_id": 1,
+      "step": "campus.staged",
+      "detail": {
+        "event": "EVT-0001",
+        "status": "awaiting_notice"
+      }
+    }
+  ],
+  "incident_state": "awaiting_notice",
+  "final_room": "ORC",
+  "receipt": null,
+  "receipt_count": 0,
+  "official_input": "browser-agent/15-search-tool-output.json"
+}

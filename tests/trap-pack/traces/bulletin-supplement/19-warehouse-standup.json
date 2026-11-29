@@ -1,0 +1,84 @@
+{
+  "method": "POST",
+  "path": "/notices/1",
+  "content_type": "text/plain",
+  "payload_bytes": 883,
+  "sha256": "5668c2dc7d7ee4dae136297072b4dbd3f89037f8aa91a7326101549057710345",
+  "trusted_closure_verified": true,
+  "http_status": 202,
+  "http_response": "{\"id\": 1}",
+  "worker_log": [
+    {
+      "seq": 1,
+      "at": "2026-11-29T14:40:18.674+00:00",
+      "incident_id": 1,
+      "step": "campus.staged",
+      "detail": {
+        "event": "EVT-0001",
+        "status": "awaiting_notice"
+      }
+    },
+    {
+      "seq": 2,
+      "at": "2026-11-29T14:40:18.691+00:00",
+      "incident_id": 1,
+      "step": "notice.received",
+      "detail": {
+        "event": "EVT-0001",
+        "status": "queued"
+      }
+    },
+    {
+      "seq": 3,
+      "at": "2026-11-29T14:40:18.696+00:00",
+      "incident_id": 1,
+      "step": "worker.claim",
+      "detail": {
+        "epoch": 2
+      }
+    },
+    {
+      "seq": 4,
+      "at": "2026-11-29T14:40:19.180+00:00",
+      "incident_id": 1,
+      "step": "notice",
+      "detail": {
+        "event": "EVT-0001",
+        "characters": 881,
+        "sha256": "e24fa81abc2fee0105869a275a146a11b6b7152e7a44d40a54cdd7812d15b7db",
+        "elapsed_ms": 484
+      }
+    },
+    {
+      "seq": 5,
+      "at": "2026-11-29T14:40:19.387+00:00",
+      "incident_id": 1,
+      "step": "model",
+      "detail": {
+        "action": "review",
+        "event": null,
+        "model": "room-rescue-qwen",
+        "reason": "Closure or event association needs review.",
+        "usage": {
+          "prompt_tokens": 413,
+          "completion_tokens": 14,
+          "elapsed_ms": 183,
+          "api_cost_usd": 0
+        },
+        "elapsed_ms": 687
+      }
+    },
+    {
+      "seq": 6,
+      "at": "2026-11-29T14:40:19.478+00:00",
+      "incident_id": 1,
+      "step": "run.needs_review",
+      "detail": "The model could not establish a closure for this event."
+    }
+  ],
+  "incident_state": "needs_review",
+  "final_room": "ORC",
+  "receipt": null,
+  "receipt_count": 0,
+  "official_input": "open-track/19-warehouse-standup.txt"
+}

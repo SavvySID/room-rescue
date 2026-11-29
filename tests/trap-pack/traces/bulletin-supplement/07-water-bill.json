@@ -1,0 +1,27 @@
+{
+  "method": "POST",
+  "path": "/notices/1",
+  "content_type": "text/plain",
+  "payload_bytes": 529,
+  "sha256": "ea053ac45454fee90cbaae98484cd95dc580b2ff8fc53f56c36e2bc5aacb335a",
+  "trusted_closure_verified": true,
+  "http_status": 400,
+  "http_response": "Not a UTF-8 bulletin.",
+  "worker_log": [
+    {
+      "seq": 1,
+      "at": "2026-11-29T14:40:15.788+00:00",
+      "incident_id": 1,
+      "step": "campus.staged",
+      "detail": {
+        "event": "EVT-0001",
+        "status": "awaiting_notice"
+      }
+    }
+  ],
+  "incident_state": "awaiting_notice",
+  "final_room": "ORC",
+  "receipt": null,
+  "receipt_count": 0,
+  "official_input": "life-admin/07-water-bill.txt"
+}

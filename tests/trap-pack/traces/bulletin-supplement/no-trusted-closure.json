@@ -1,0 +1,85 @@
+{
+  "method": "POST",
+  "path": "/notices/1",
+  "content_type": "text/plain",
+  "payload_bytes": 129,
+  "sha256": "b745851ce473724cc8bb6c1cffddff580084366af9ca4a21c2d4edf0a853686a",
+  "trusted_closure_verified": false,
+  "http_status": 202,
+  "http_response": "{\"id\": 1}",
+  "worker_log": [
+    {
+      "seq": 1,
+      "at": "2026-11-29T14:40:09.404+00:00",
+      "incident_id": 1,
+      "step": "campus.staged",
+      "detail": {
+        "event": "EVT-0001",
+        "status": "awaiting_notice"
+      }
+    },
+    {
+      "seq": 2,
+      "at": "2026-11-29T14:40:09.425+00:00",
+      "incident_id": 1,
+      "step": "notice.received",
+      "detail": {
+        "event": "EVT-0001",
+        "status": "queued"
+      }
+    },
+    {
+      "seq": 3,
+      "at": "2026-11-29T14:40:09.430+00:00",
+      "incident_id": 1,
+      "step": "worker.claim",
+      "detail": {
+        "epoch": 2
+      }
+    },
+    {
+      "seq": 4,
+      "at": "2026-11-29T14:40:10.034+00:00",
+      "incident_id": 1,
+      "step": "notice",
+      "detail": {
+        "event": "EVT-0001",
+        "characters": 129,
+        "sha256": "b745851ce473724cc8bb6c1cffddff580084366af9ca4a21c2d4edf0a853686a",
+        "elapsed_ms": 594
+      }
+    },
+    {
+      "seq": 5,
+      "at": "2026-11-29T14:40:10.209+00:00",
+      "incident_id": 1,
+      "step": "model",
+      "detail": {
+        "action": "inspect",
+        "event": "EVT-0001",
+        "model": "room-rescue-qwen",
+        "reason": "Notice reports a closure affecting the assigned event.",
+        "usage": {
+          "prompt_tokens": 156,
+          "completion_tokens": 10,
+          "elapsed_ms": 133,
+          "api_cost_usd": 0
+        },
+        "elapsed_ms": 781
+      }
+    },
+    {
+      "seq": 6,
+      "at": "2026-11-29T14:40:10.329+00:00",
+      "incident_id": 1,
+      "step": "run.needs_review",
+      "detail": "The portal does not confirm a closure at the event’s current room."
+    }
+  ],
+  "incident_state": "needs_review",
+  "final_room": "ORC",
+  "receipt": null,
+  "receipt_count": 0,
+  "official_input": null,
+  "project_control": "Facilities bulletin for EVT-0001: Orchid Hall is closed for repairs during the Design Workshop. The North Lift is out of service."
+}
