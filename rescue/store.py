@@ -2,6 +2,7 @@
 import json
 import re
 import sqlite3
+import unicodedata
 from contextlib import contextmanager, closing
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
@@ -32,6 +33,12 @@ def _validate_notice(text):
         raise PolicyError(f"Notice must contain 1 to {MAX_NOTICE} characters.")
 
 
+def _asset_words(value):
+    # Pad whole words so North Lift cannot match a different asset such as North Liftway.
+    words = re.findall(r"[^\W_]+", unicodedata.normalize("NFKC", value).casefold())
+    return " " + " ".join(words) + " "
+
+
 def eligibility(event: dict, room: dict) -> str | None:
     if not event["closure_verified"]:
         return "No active facilities closure is verified for this occurrence."
@@ -44,8 +51,11 @@ def eligibility(event: dict, room: dict) -> str | None:
     if event["requires_step_free"]:
         if not room["step_free"] or not room["route_verified"]:
             return "No verified step-free route covers the event interval."
-        if room["route_dependency"] and room["route_dependency"] == event["failed_lift"]:
-            return f'The only verified step-free route uses {room["route_dependency"]}, which is out of service.'
+        dependency = room["route_dependency"]
+        if dependency and dependency == event["failed_lift"]:
+            return f"The only verified step-free route uses {dependency}, which is out of service."
+        if dependency and _asset_words(dependency) in _asset_words(event["notice"]):
+            return f"The bulletin names {dependency}. This route needs an independent all-clear for that asset."
     return None
 
 

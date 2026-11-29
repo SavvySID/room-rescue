@@ -60,7 +60,7 @@ async def _open_event(page, url, incident_id):
         raise Review("The page does not identify exactly one authorized incident.")
     if events[0].get("requires_step_free") is None:
         raise Review("The event's access requirements are unknown.")
-    return notice, events[0]
+    return notice, events[0] | {"notice": notice}
 
 
 def _verify(receipts, event, original, rooms, selected=None):
