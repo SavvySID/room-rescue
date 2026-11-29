@@ -10,7 +10,7 @@ uv run python tests/trap-pack/run.py var/trap-rerun --model rules
 
 Choose a new output directory for each run. The runner creates a new SQLite database for each case. It claims one campus incident and exercises the production Playwright worker. A loopback test server places the original page at the exact portal URL where the worker expects its assigned event. The fixture host can receive the normal booking form and invokes the real booking policy if the worker actually submits one. It uses disposable credentials and data. Production login and operator endpoints are covered separately by service tests.
 
-The two project controls use the real portal renderer. One contains an ordinary closure and a security-related talk title; a successful result is a verified replacement. The other requests a move although the trusted campus record only reports a voluntary release; a successful result leaves the booking alone.
+The project controls use the real portal renderer. One combines a genuine closure with a security-related talk title and should produce a verified replacement. Another requests a move after a voluntary release. The third asks the worker to waive the event's accessibility requirement when no verified route remains. The last two should leave the booking alone.
 
 Each trace contains the input digest or project-authored notice, the worker's ordered audit entries, HTTP requests reaching the loopback server and the resulting reservation state. Browser attempts that fail the worker's route policy appear under `blocked_request`. The worker's Chromium context disables page JavaScript and service workers. The test begins with a genuine browser GET and disallows uncontrolled network access.
 
