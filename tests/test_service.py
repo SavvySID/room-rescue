@@ -47,7 +47,7 @@ class ServiceAcceptance(unittest.TestCase):
                 "scenario": "normal", "event_name": name, "start": start, "end": end,
             }).encode(), headers={"Content-Type": "application/json", "X-Operator-Token": self.service.token,
                                   "Idempotency-Key": f"registrar-{index}"})
-            with urlopen(stage, timeout=10) as response:
+            with self.service.client.open(stage, timeout=10) as response:
                 case = json.load(response)
             detail_path = f"/api/incidents/{case['id']}"
             event = self.service.api(detail_path)
@@ -62,7 +62,7 @@ class ServiceAcceptance(unittest.TestCase):
                 normalized = datetime.fromisoformat(saved)
                 self.assertEqual(normalized.utcoffset(), timedelta(0))
                 self.assertEqual(normalized, datetime.fromisoformat(raw))
-            with urlopen(stage, timeout=10) as response:
+            with self.service.client.open(stage, timeout=10) as response:
                 self.assertEqual(case["id"], json.load(response)["id"])
             self.service.deliver(case, notice)
             self.assertEqual(receipt, self.service.api(detail_path)["receipt"])

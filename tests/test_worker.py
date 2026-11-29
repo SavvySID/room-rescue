@@ -8,18 +8,20 @@ from rescue.worker import Review, _verify, run_worker
 
 
 EVENT = {"incident_id": "1", "event_id": "EVT-0001", "room": "CDR", "original_room": "ORC",
+         "name": "Materials Lab",
          "closure_verified": True, "capacity_required": 30, "equipment": ["projector"],
          "requires_step_free": True, "failed_lift": "North Lift", "start": "09:00", "end": "10:00"}
 ROOM = {"id": "CDR", "name": "Cedar Studio", "route": "East entrance", "available": False,
         "capacity": 36, "equipment": ["projector"], "step_free": True, "route_verified": True,
         "route_dependency": None}
 RECEIPT = {"id": "RR-00001", "incident_id": "1", "room_id": "CDR", "room_name": "Cedar Studio",
+           "event_name": "Materials Lab",
            "start": "09:00", "end": "10:00", "route": "East entrance"}
 
 
 @pytest.mark.parametrize("change", [
     {"route": "An unverified entrance"}, {"end": "11:00"}, {"incident_id": "9"},
-    {"room_id": "MPL"}, {"room_name": "Another room"},
+    {"room_id": "MPL"}, {"room_name": "Another room"}, {"event_name": "Another lab"},
 ])
 @pytest.mark.parametrize("selected", [ROOM, None])
 def test_fresh_and_recovered_receipts_must_match_authorized_move(change, selected):

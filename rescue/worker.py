@@ -80,6 +80,7 @@ def _verify(receipts, event, original, rooms, selected=None):
         receipt.get("id") and receipt.get("route")
         and receipt["incident_id"] == original["incident_id"]
         and event["event_id"] == original["event_id"]
+        and receipt.get("event_name") == event["name"] == original["name"]
         and receipt["room_id"] == event["room"]
         and receipt["room_name"] == room["name"]
         and receipt["route"] == room["route"]
