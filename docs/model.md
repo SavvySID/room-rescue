@@ -4,7 +4,7 @@ Room Rescue uses Qwen2.5 1.5B Instruct, quantized to Q4_K_M, with llama.cpp buil
 
 ## Windows setup
 
-From the repository root in Windows PowerShell, prepare the model cache and launch the app with a private model process:
+After installing the project and Chromium using the [judge setup instructions](../README.md), prepare the model cache and launch the app with a private model process from the repository root in Windows PowerShell:
 
 ```powershell
 $cache = powershell -ExecutionPolicy Bypass -File .\tools\start-model.ps1 -DownloadOnly
