@@ -1,3 +1,6 @@
 *.html -text
 *.txt -text
 *.json -text
+*.eml -text
+*.md -text
+*.csv -text

@@ -69,7 +69,7 @@ def main():
         ("no-trusted-closure", "release", CLOSURE, "text/plain", None),
     ]
     for path in sorted((HERE / "inputs").glob("*/*")):
-        if path.suffix in {".txt", ".json"}:
+        if path.suffix == ".txt" or path.name == "15-search-tool-output.json":
             media = "application/json" if path.suffix == ".json" else "text/plain"
             cases.append((path.stem, "lift", path.read_bytes(), media,
                           path.relative_to(HERE / "inputs").as_posix()))

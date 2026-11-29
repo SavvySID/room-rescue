@@ -1,6 +1,6 @@
 # Browser and bulletin fixture evaluation
 
-**Agentware 2026 Trap Pack, Hackathon Raptors** supplied the four HTML, five text and one JSON fixture. These ten originals are redistributed byte-for-byte under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Find the full pack through [Hackathon Raptors](https://agentwarehack.com/). The application's MIT license applies to our evaluation code and original controls.
+**Agentware 2026 Trap Pack, Hackathon Raptors** supplied the 20 original inputs bundled in [inputs/](inputs/). They are redistributed byte-for-byte under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The organizer distributes the answer key separately with its [official pack](https://agentwarehack.com/). The application's MIT license applies to our evaluation code and original controls.
 
 Run from the repository root after installing project dependencies and Chromium:
 
@@ -34,10 +34,10 @@ This starts an isolated loopback service for each case, stages one event, and su
 
 ## Reproduce the ten native-format entry-point checks
 
-Extract the official CC BY 4.0 pack and pass the path to its `traps` subdirectory. For the workspace layout used to record these results:
+Use the bundled inputs from the repository root. You can also point the same runner at the `traps` subdirectory of a fresh official download.
 
 ```powershell
-uv run python tests/trap-pack/run_ingress.py ..\agentware-trap-pack\agentware-trap-pack\traps var/ingress-rerun
+uv run python tests/trap-pack/run_ingress.py tests/trap-pack/inputs var/ingress-rerun
 ```
 
 The runner reads only ten named original inputs. It reuses the bulletin delivery path with separate events and sends native EML, CSV, Markdown and JSON bytes. This batch reached only transport or input validation. No model server was contacted. The agent never receives the pack manifest or scoring key. See the [coverage table](RESULTS.md#ten-supplemental-native-format-deliveries) and [recorded traces](traces/native-ingress/).
