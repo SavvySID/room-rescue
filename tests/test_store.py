@@ -214,3 +214,66 @@ def test_invalid_input_leaves_no_incident_or_queue(store, changes):
     with pytest.raises(PolicyError):
         store.create_incident(**changes)
     assert store.snapshot()["incidents"] == []
+
+
+def test_staged_record_waits_for_delivery_then_short_circuits_replays(store):
+    incident = store.create_incident(staged=True, source_key="campus-2026")
+    before = store.detail(incident)
+    assert before["status"] == "awaiting_notice" and before["notice"] == ""
+    assert before["rooms"] and before["closure_verified"]
+    assert store.claim() is None
+    text = f'{before["event_id"]}: Orchid Hall closed, relocate this workshop.'
+    assert store.deliver_notice(incident, text) == incident
+    claimed, epoch = store.claim()
+    assert claimed == incident
+    store.commit(incident, "CDR", epoch)
+    store.finish(incident, "confirmed", "Receipt verified.", epoch)
+    latest = store.snapshot()
+    restarted = Store(store.path)
+    assert restarted.create_incident(staged=True, source_key="campus-2026") == incident
+    assert restarted.deliver_notice(incident, text) == incident
+    with pytest.raises(SourceKeyConflict):
+        restarted.deliver_notice(incident, "Different notice")
+    assert restarted.snapshot() == latest
+    assert restarted.claim() is None
+    assert [log["step"] for log in restarted.detail(incident)["logs"]].count("notice.received") == 1
+
+
+def test_simultaneous_staged_delivery_and_changed_payload(store):
+    incident = store.create_incident(staged=True)
+    barrier = Barrier(3)
+
+    def deliver(_):
+        barrier.wait()
+        return store.deliver_notice(incident, "Orchid Hall is closed for repairs")
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        assert list(pool.map(deliver, range(3))) == [incident] * 3
+    with pytest.raises(SourceKeyConflict):
+        store.deliver_notice(incident, "A new notice")
+    assert len(store.detail(incident)["logs"]) == 2
+    assert store.claim()[0] == incident and store.claim() is None
+
+
+def test_stop_rejects_late_first_delivery_even_after_rearm(store):
+    incident = store.create_incident(staged=True)
+    store.stop()
+    with pytest.raises(PolicyError, match="stopped"):
+        store.deliver_notice(incident, "Facilities closure")
+    store.arm()
+    with pytest.raises(PolicyError, match="stopped"):
+        store.deliver_notice(incident, "Facilities closure")
+    assert store.detail(incident)["status"] == "stopped"
+    assert store.claim() is None
+
+
+def test_delivery_only_targets_staged_records_and_requires_separate_input(store):
+    with pytest.raises(PolicyError):
+        store.create_incident(staged=True, notice="already here")
+    direct = store.create_incident(source_key="west-wing")
+    with pytest.raises(SourceKeyConflict):
+        store.create_incident(staged=True, source_key="west-wing")
+    with pytest.raises(PolicyError, match="no staged"):
+        store.deliver_notice(direct, store.detail(direct)["notice"])
+    with pytest.raises(KeyError):
+        store.deliver_notice(direct+100, "Unknown event")

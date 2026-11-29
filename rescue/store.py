@@ -27,6 +27,11 @@ class SourceKeyConflict(PolicyError):
     """An existing delivery key was reused for different input."""
 
 
+def _validate_notice(text):
+    if not isinstance(text, str) or not text.strip() or len(text) > MAX_NOTICE:
+        raise PolicyError(f"Notice must contain 1 to {MAX_NOTICE} characters.")
+
+
 def eligibility(event: dict, room: dict) -> str | None:
     if not event["closure_verified"]:
         return "No active facilities closure is verified for this occurrence."
@@ -58,6 +63,7 @@ CREATE TABLE IF NOT EXISTS incident(
 CREATE TABLE IF NOT EXISTS source_requests(
     source_key TEXT PRIMARY KEY, payload_hash TEXT NOT NULL,
     incident_id INTEGER NOT NULL UNIQUE REFERENCES incident);
+CREATE TABLE IF NOT EXISTS staged_event(incident_id INTEGER PRIMARY KEY REFERENCES incident);
 CREATE TABLE IF NOT EXISTS candidate(
     incident_id INTEGER NOT NULL REFERENCES incident, id TEXT NOT NULL, name TEXT NOT NULL,
     capacity INTEGER NOT NULL, equipment TEXT NOT NULL, step_free INTEGER NOT NULL,
@@ -104,17 +110,22 @@ class Store:
         with self._db(write=True) as db:
             self._audit(db, incident_id, step, detail)
 
-    def create_incident(self, notice=None, scenario="lift", attendance=30, source_key=None):
+    def create_incident(self, notice=None, scenario="lift", attendance=30, source_key=None, staged=False):
         if scenario not in SCENARIOS:
             raise PolicyError("Unknown sandbox scenario.")
         if type(attendance) is not int or not 1 <= attendance <= MAX_ATTENDANCE:
             raise PolicyError(f"Attendance must be a whole number from 1 to {MAX_ATTENDANCE}.")
-        if notice is not None and (not isinstance(notice, str) or not notice.strip() or len(notice) > MAX_NOTICE):
-            raise PolicyError(f"Notice must contain 1 to {MAX_NOTICE} characters.")
+        if type(staged) is not bool or (staged and notice is not None):
+            raise PolicyError("Stage the campus record before supplying a notice.")
+        if notice is not None:
+            _validate_notice(notice)
         if source_key is not None:
             if not isinstance(source_key, str) or not re.fullmatch(SOURCE_KEY_PATTERN, source_key):
                 raise PolicyError("Invalid incident delivery key.")
-            payload_hash = sha256(json.dumps([scenario, attendance, notice]).encode()).hexdigest()
+            payload = [scenario, attendance, notice]
+            if staged:
+                payload.append("staged")
+            payload_hash = sha256(json.dumps(payload).encode()).hexdigest()
         with self._db(write=True) as db:
             if source_key is not None:
                 previous = db.execute("SELECT incident_id,payload_hash FROM source_requests WHERE source_key=?",
@@ -130,26 +141,54 @@ class Store:
             start = start.isoformat()
             failed_lift = "North Lift" if scenario in ("lift", "no_route") else None
             closed = scenario != "release"
-            if notice is None:
+            if staged:
+                notice = ""
+            elif notice is None:
                 if closed:
                     outage = " North Lift is out of service throughout the workshop." if failed_lift else ""
                     notice = f"Facilities notice for {event_id}: Orchid Hall is closed for repairs.{outage} Please relocate the Design Workshop."
                 else:
                     notice = f"{event_id}: The organizer voluntarily released Orchid Hall. The Design Workshop does not need a replacement room."
             armed = db.execute("SELECT armed FROM control").fetchone()[0]
-            status = "queued" if armed else "stopped"
+            if staged and not armed:
+                raise PolicyError("Operator stop is engaged.")
+            status = "awaiting_notice" if staged else ("queued" if armed else "stopped")
             db.execute("""INSERT INTO incident(id,scenario,notice,start,end,attendance,closure_verified,
                           failed_lift,status,reason) VALUES(?,?,?,?,?,?,?,?,?,?)""",
                        (incident_id, scenario, notice, start, end, attendance, closed, failed_lift,
                         status, "" if armed else "Operator stop is engaged."))
             if source_key is not None:
                 db.execute("INSERT INTO source_requests VALUES(?,?,?)", (source_key,payload_hash,incident_id))
+            if staged:
+                db.execute("INSERT INTO staged_event VALUES(?)", (incident_id,))
             for room_id, name, capacity, route, dependency, distance in ROOMS:
                 valid_until = start if scenario == "no_route" and not dependency else end
                 db.execute("INSERT INTO candidate VALUES(?,?,?,?,?,?,?,?,?,?,?)",
                            (incident_id, room_id, name, capacity, '["projector"]', True, route,
                             dependency, start, valid_until, distance))
-            self._audit(db, incident_id, "notice.received", {"event": event_id, "status": status})
+            self._audit(db, incident_id, "campus.staged" if staged else "notice.received",
+                        {"event": event_id, "status": status})
+            return incident_id
+
+    def deliver_notice(self, incident_id, text):
+        _validate_notice(text)
+        with self._db(write=True) as db:
+            record = db.execute("""SELECT i.status, i.notice, s.incident_id FROM incident i
+                                 LEFT JOIN staged_event s ON i.id=s.incident_id WHERE i.id=?""",
+                                (incident_id,)).fetchone()
+            if record is None:
+                raise KeyError(incident_id)
+            if record["incident_id"] is None:
+                raise PolicyError("This event has no staged facilities inbox.")
+            if record["notice"]:
+                if record["notice"] == text:
+                    return incident_id
+                raise SourceKeyConflict("This staged event already received a different notice.")
+            armed = db.execute("SELECT armed FROM control").fetchone()[0]
+            if not armed or record["status"] != "awaiting_notice":
+                raise PolicyError("Delivery is stopped for this event.")
+            db.execute("UPDATE incident SET notice=?, status='queued' WHERE id=?", (text,incident_id))
+            self._audit(db, incident_id, "notice.received", {"event": f"EVT-{incident_id:04d}", "status": "queued"})
             return incident_id
 
     @staticmethod
@@ -293,10 +332,10 @@ class Store:
     def stop(self):
         with self._db(write=True) as db:
             db.execute("UPDATE control SET armed=0, epoch=epoch+1 WHERE armed=1")
-            active = db.execute("SELECT id FROM incident WHERE status IN ('queued','running')").fetchall()
+            active = db.execute("SELECT id FROM incident WHERE status IN ('awaiting_notice','queued','running')").fetchall()
             for row in active:
                 self._audit(db, row[0], "run.stopped", "Operator stopped the run.")
-            db.execute("UPDATE incident SET status='stopped',reason='Operator stopped the run.' WHERE status IN ('queued','running')")
+            db.execute("UPDATE incident SET status='stopped',reason='Operator stopped the run.' WHERE status IN ('awaiting_notice','queued','running')")
             epoch = db.execute("SELECT epoch FROM control").fetchone()[0]
             self._audit(db, None, "operator.stop", {"epoch": epoch, "affected": len(active)})
             return epoch
