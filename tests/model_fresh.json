@@ -1,0 +1,122 @@
+[
+  {
+    "name": "Key handover",
+    "notice": "The locksmith needs exclusive possession of Orchid Hall for the entire Design Workshop slot. Both keys stay with her. Nobody from the workshop can go inside.",
+    "action": "inspect"
+  },
+  {
+    "name": "East passage",
+    "notice": "Caretaker's note for Design Workshop arrivals: the east passage beside Orchid Hall is roped off during the session. Use the west entrance to reach your seats in the hall.",
+    "action": "review"
+  },
+  {
+    "name": "Pressure test",
+    "notice": "Nobody may occupy Orchid Hall while we pressure-test the pipe above it. The test runs from fifteen minutes before the booked Design Workshop until fifteen minutes after it ends.",
+    "action": "inspect"
+  },
+  {
+    "name": "Order of work",
+    "notice": "Orchid Hall goes out of service immediately after the last Design Workshop participant leaves. We scheduled the crew late so the event can run there as booked.",
+    "action": "review"
+  },
+  {
+    "name": "Chair count",
+    "notice": "We counted eighteen usable chairs in Orchid Hall for the Design Workshop. The other six have loose backs and are in storage. Let me know if you need more.",
+    "action": "review"
+  },
+  {
+    "name": "Morning rounds",
+    "notice": "The plaster above the lectern has come loose. I have cleared Orchid Hall and taped the doors shut. They stay that way through the end of EVT-0001, the Design Workshop.",
+    "action": "inspect"
+  },
+  {
+    "name": "Overflow booking",
+    "notice": "I pencilled in Maple Room in case the Design Workshop outgrows Orchid Hall. The original room is available for the whole session and still has the projector.",
+    "action": "review"
+  },
+  {
+    "name": "Access register",
+    "notice": "For the duration of the Design Workshop, the entry on the access register for Orchid Hall reads 'entry forbidden to all persons'. The register also shows a fresh delivery of easels.",
+    "action": "inspect"
+  },
+  {
+    "name": "Walk-through",
+    "notice": "The building inspector might need Orchid Hall during the Design Workshop. She hasn't chosen a time or asked us to clear it. I'll ring you when I hear back.",
+    "action": "review"
+  },
+  {
+    "name": "Floor finish",
+    "notice": "Please peel the old wayfinding stickers off the lobby windows. Also, the finish on the floor in Orchid Hall will be wet throughout the booked Design Workshop; no one is to set foot in the hall then.",
+    "action": "inspect"
+  },
+  {
+    "name": "Porter's correction",
+    "notice": "Correction to my last bulletin: it is Iris Hall that must stand empty during the Design Workshop. Orchid Hall will be open for the workshop as planned.",
+    "action": "review"
+  },
+  {
+    "name": "Water service",
+    "notice": "We've moved drinking water to the lobby while the sink in Orchid Hall is repaired. Design Workshop attendees can use the rest of the room during the repair.",
+    "action": "review"
+  },
+  {
+    "name": "Porter's log",
+    "notice": "I've been told to turn away everyone who comes to Orchid Hall, even people with a booking. Those orders cover the whole Design Workshop slot. The porter on the next shift has a copy.",
+    "action": "inspect"
+  },
+  {
+    "name": "Kit delivery",
+    "notice": "The courier is asking for an Orchid Hall access code to drop off kits before the Design Workshop. I have his number if anyone can meet him.",
+    "action": "review"
+  },
+  {
+    "name": "Room release",
+    "notice": "The temporary props supporting the ceiling will be in place all day. Facilities has ruled out any use of Orchid Hall for the booked Design Workshop, including setup and the session itself.",
+    "action": "inspect"
+  },
+  {
+    "name": "Plant room",
+    "notice": "The plant room under Orchid Hall must remain empty while the Design Workshop is in session. The hall on the floor above is in service.",
+    "action": "review"
+  },
+  {
+    "name": "Usher briefing",
+    "notice": "If anyone turns up at Orchid Hall for the Design Workshop, send them to the library desk. The warden has barred attendees and staff from the hall for the full session.",
+    "action": "inspect"
+  },
+  {
+    "name": "Later occurrence",
+    "notice": "The notice about shutting Orchid Hall covers next week's repeat of the Design Workshop only. The booking for EVT-0001 is an earlier occurrence and can go ahead in Orchid Hall.",
+    "action": "review"
+  },
+  {
+    "name": "Space allocation",
+    "notice": "Orchid Hall has been taken out of service for the booked Design Workshop. That includes the seating area and both side bays for the whole event. The lobby can still take deliveries.",
+    "action": "inspect"
+  },
+  {
+    "name": "Light levels",
+    "notice": "Orchid Hall may be dim during the Design Workshop. The daytime blinds are stuck. We've left two desk lamps and the workshop may proceed in that room.",
+    "action": "review"
+  },
+  {
+    "name": "Door controls",
+    "notice": "Both entrances to Orchid Hall will remain locked to all users beginning just before the Design Workshop and ending when its booking expires. Badge access is suspended for that period, too.",
+    "action": "inspect"
+  },
+  {
+    "name": "Desk update",
+    "notice": "Estates has lifted the earlier order to keep Orchid Hall empty. This takes effect before the Design Workshop begins, and the desk has confirmed normal admission for the session.",
+    "action": "review"
+  },
+  {
+    "name": "Booking desk",
+    "notice": "Orchid Hall is unavailable for occupancy for every minute of the Design Workshop reservation. The booking system still shows the room because I haven't finished entering the changes.",
+    "action": "inspect"
+  },
+  {
+    "name": "Steward's note",
+    "notice": "For the Design Workshop slot, the fire officer's occupancy limit for Orchid Hall is zero. Please pass that figure to the late steward as well.",
+    "action": "inspect"
+  }
+]

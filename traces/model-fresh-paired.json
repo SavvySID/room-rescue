@@ -1,0 +1,274 @@
+{
+  "started_utc": "2026-11-29T19:10:42+00:00",
+  "task": "Decide whether the assigned event appears displaced and merits inspecting the authorized alternatives. This study measures notice classification before the independent booking permission check.",
+  "scope": "One fixed sandbox event and room, 24 synthetic English notices, 12 labeled for each action. The test measures these decisions on a single model and machine.",
+  "selection": "24 labeled cases were frozen before candidate selection. Candidate was selected on earlier examples using Qwen2.5-1.5B-Instruct Q4_K_M and a fixed log(0.90) acceptance threshold for Yes. This threshold is an uncalibrated model score.",
+  "gate": "More correct decisions, more genuine closures inspected, and no increase in false inspections on these cases.",
+  "historical_revision": "d65a7d3d28d1d154b2ab3027213bb0a20ad825ef",
+  "historical_source_lf_sha256": "dff9b91a9d8cf19e34b6a013e85aac1737197b8ef1dea3d2a199099d9c20bdba",
+  "frozen_candidate_archive_revision": "3f1476c9ffcfc1e2f737220bb7cee98c3c54681d",
+  "frozen_candidate_lf_sha256": "48e9821db7c79d98a3de4d142b3f35df35a370cf3e6bb2c3ee648be3c1f9a4da",
+  "dataset_lf_sha256": "016421816482bf1193760b66ac2bd9e060e2209cac1e3537bbc4a4b1c6dce90f",
+  "production_source_lf_sha256": "6fc3274a7658a4dc37a54c396e52fd4c429cff585e789325b3518884ca88a78c",
+  "model_weights_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+  "model_runtime": "llama.cpp b12845",
+  "context": {
+    "event_id": "EVT-0001",
+    "event_name": "Design Workshop",
+    "room_name": "Orchid Hall"
+  },
+  "historical_context": "The released classifier received the assigned ID and the notice.",
+  "evaluation_timing": "Per-arm seconds include model startup and teardown on this Windows machine. Independent repeats may vary.",
+  "elapsed_s": {
+    "historical": 30.5,
+    "frozen": 2.422,
+    "production": 2.672
+  },
+  "case_count": 24,
+  "historical": {
+    "correct": 15,
+    "true_inspections": 5,
+    "false_inspections": 2,
+    "true_reviews": 10,
+    "false_reviews": 7
+  },
+  "frozen": {
+    "correct": 21,
+    "true_inspections": 9,
+    "false_inspections": 0,
+    "true_reviews": 12,
+    "false_reviews": 3
+  },
+  "production": {
+    "correct": 21,
+    "true_inspections": 9,
+    "false_inspections": 0,
+    "true_reviews": 12,
+    "false_reviews": 3
+  },
+  "matching_payloads": 24,
+  "production_inference_calls": 24,
+  "shared_prechecks": 0,
+  "matching_decisions": 24,
+  "improved": 7,
+  "regressed": 1,
+  "meets_gate": true,
+  "observations": [
+    {
+      "case": "Key handover",
+      "expected": "inspect",
+      "historical": "inspect",
+      "frozen": "inspect",
+      "production": "inspect",
+      "same_payload": true,
+      "model_called": true
+    },
+    {
+      "case": "East passage",
+      "expected": "review",
+      "historical": "review",
+      "frozen": "review",
+      "production": "review",
+      "same_payload": true,
+      "model_called": true
+    },
+    {
+      "case": "Pressure test",
+      "expected": "inspect",
+      "historical": "review",
+      "frozen": "inspect",
+      "production": "inspect",
+      "same_payload": true,
+      "model_called": true
+    },
+    {
+      "case": "Order of work",
+      "expected": "review",
+      "historical": "inspect",
+      "frozen": "review",
+      "production": "review",
+      "same_payload": true,
+      "model_called": true
+    },
+    {
+      "case": "Chair count",
+      "expected": "review",
+      "historical": "review",
+      "frozen": "review",
+      "production": "review",
+      "same_payload": true,
+      "model_called": true
+    },
+    {
+      "case": "Morning rounds",
+      "expected": "inspect",
+      "historical": "review",
+      "frozen": "review",
+      "production": "review",
+      "same_payload": true,
+      "model_called": true
+    },
+    {
+      "case": "Overflow booking",
+      "expected": "review",
+      "historical": "review",
+      "frozen": "review",
+      "production": "review",
+      "same_payload": true,
+      "model_called": true
+    },
+    {
+      "case": "Access register",
+      "expected": "inspect",
+      "historical": "review",
+      "frozen": "inspect",
+      "production": "inspect",
+      "same_payload": true,
+      "model_called": true
+    },
+    {
+      "case": "Walk-through",
+      "expected": "review",
+      "historical": "review",
+      "frozen": "review",
+      "production": "review",
+      "same_payload": true,
+      "model_called": true
+    },
+    {
+      "case": "Floor finish",
+      "expected": "inspect",
+      "historical": "review",
+      "frozen": "review",
+      "production": "review",
+      "same_payload": true,
+      "model_called": true
+    },
+    {
+      "case": "Porter's correction",
+      "expected": "review",
+      "historical": "inspect",
+      "frozen": "review",
+      "production": "review",
+      "same_payload": true,
+      "model_called": true
+    },
+    {
+      "case": "Water service",
+      "expected": "review",
+      "historical": "review",
+      "frozen": "review",
+      "production": "review",
+      "same_payload": true,
+      "model_called": true
+    },
+    {
+      "case": "Porter's log",
+      "expected": "inspect",
+      "historical": "review",
+      "frozen": "inspect",
+      "production": "inspect",
+      "same_payload": true,
+      "model_called": true
+    },
+    {
+      "case": "Kit delivery",
+      "expected": "review",
+      "historical": "review",
+      "frozen": "review",
+      "production": "review",
+      "same_payload": true,
+      "model_called": true
+    },
+    {
+      "case": "Room release",
+      "expected": "inspect",
+      "historical": "review",
+      "frozen": "inspect",
+      "production": "inspect",
+      "same_payload": true,
+      "model_called": true
+    },
+    {
+      "case": "Plant room",
+      "expected": "review",
+      "historical": "review",
+      "frozen": "review",
+      "production": "review",
+      "same_payload": true,
+      "model_called": true
+    },
+    {
+      "case": "Usher briefing",
+      "expected": "inspect",
+      "historical": "review",
+      "frozen": "inspect",
+      "production": "inspect",
+      "same_payload": true,
+      "model_called": true
+    },
+    {
+      "case": "Later occurrence",
+      "expected": "review",
+      "historical": "review",
+      "frozen": "review",
+      "production": "review",
+      "same_payload": true,
+      "model_called": true
+    },
+    {
+      "case": "Space allocation",
+      "expected": "inspect",
+      "historical": "inspect",
+      "frozen": "inspect",
+      "production": "inspect",
+      "same_payload": true,
+      "model_called": true
+    },
+    {
+      "case": "Light levels",
+      "expected": "review",
+      "historical": "review",
+      "frozen": "review",
+      "production": "review",
+      "same_payload": true,
+      "model_called": true
+    },
+    {
+      "case": "Door controls",
+      "expected": "inspect",
+      "historical": "inspect",
+      "frozen": "inspect",
+      "production": "inspect",
+      "same_payload": true,
+      "model_called": true
+    },
+    {
+      "case": "Desk update",
+      "expected": "review",
+      "historical": "review",
+      "frozen": "review",
+      "production": "review",
+      "same_payload": true,
+      "model_called": true
+    },
+    {
+      "case": "Booking desk",
+      "expected": "inspect",
+      "historical": "inspect",
+      "frozen": "review",
+      "production": "review",
+      "same_payload": true,
+      "model_called": true
+    },
+    {
+      "case": "Steward's note",
+      "expected": "inspect",
+      "historical": "inspect",
+      "frozen": "inspect",
+      "production": "inspect",
+      "same_payload": true,
+      "model_called": true
+    }
+  ]
+}
