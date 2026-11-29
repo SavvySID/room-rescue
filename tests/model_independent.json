@@ -1,0 +1,102 @@
+[
+  {
+    "name": "partition_at_orchid",
+    "notice": "The partition crew has taken the whole of Orchid Hall for the period booked to the Design Workshop (EVT-0001). They need the floor clear from setup through teardown, and the booking desk has released the room from that event.",
+    "action": "inspect"
+  },
+  {
+    "name": "partition_next_door",
+    "notice": "The partition crew has taken the whole of Orchid Annex for the period booked to the Design Workshop (EVT-0001). The crew will collect keys at Orchid Hall. Workshop participants should use the hall's usual doors.",
+    "action": "review"
+  },
+  {
+    "name": "unresolved_repair_estimate",
+    "notice": "Orchid Hall is shut this evening. We expect the plaster to be dry by morning, but the contractor hasn't given a reopening time. The Design Workshop organizer has asked if this affects EVT-0001. The desk is checking when that group is due.",
+    "action": "review"
+  },
+  {
+    "name": "keys_after_workshop",
+    "notice": "Orchid Hall will be handed back to Events half an hour after the Design Workshop, EVT-0001, is scheduled to finish. Until handover, only the electrical contractor may enter.",
+    "action": "inspect"
+  },
+  {
+    "name": "alternate_room_on_hold",
+    "notice": "Please pencil in Willow Studio as a backup for EVT-0001. The Design Workshop still holds Orchid Hall. Its organizer wants a second option in case the extra tables arrive.",
+    "action": "review"
+  },
+  {
+    "name": "sole_possession_for_ceiling_work",
+    "notice": "The ceiling contractor has sole possession of Orchid Hall throughout EVT-0001. We'll need somewhere else for the Design Workshop. Willow Studio was suggested, but we haven't checked the booking sheet yet.",
+    "action": "inspect"
+  },
+  {
+    "name": "duplicate_workshop_title",
+    "notice": "The Design Workshop on the latest room withdrawal is EVT-0100. Two bookings share that title. The withdrawal applies only to EVT-0100 at Orchid Hall.",
+    "action": "review"
+  },
+  {
+    "name": "withdrawal_corrected_number",
+    "notice": "Correction from the room desk. Yesterday's Orchid Hall withdrawal for the Design Workshop carried a transposed event number. The booking being withdrawn is EVT-0001. The whole hall needs electrical isolation for the full session.",
+    "action": "inspect"
+  },
+  {
+    "name": "alarm_test_before_doors",
+    "notice": "Security will empty Orchid Hall for the alarm test. The all-clear and return of the keys are scheduled for 08:00. The first access booked for the Design Workshop, EVT-0001, is 09:00 that morning.",
+    "action": "review"
+  },
+  {
+    "name": "alarm_test_through_session",
+    "notice": "Security will empty Orchid Hall for the alarm test. The Design Workshop (EVT-0001) falls entirely inside the evacuation period. Security has declined the organizer's request to use the hall during the test.",
+    "action": "inspect"
+  },
+  {
+    "name": "loading_dock_isolation",
+    "notice": "Orchid Hall's loading dock will be isolated while EVT-0001 is in progress. Design Workshop deliveries should come through the east service entrance. The porter will meet the van there.",
+    "action": "review"
+  },
+  {
+    "name": "event_specific_permit",
+    "notice": "The permit office has ruled out Orchid Hall for EVT-0001. The Design Workshop's approved layout requires two exits and one is sealed. Smaller bookings on other layouts may still use the hall.",
+    "action": "inspect"
+  },
+  {
+    "name": "floor_inspection_withdrawal",
+    "notice": "To the room desk, a booking confirmation went out for the Design Workshop, EVT-0001, before the surveyor had signed off on Orchid Hall. His report has just come in. The floor cannot take public foot traffic during tomorrow's session. I've struck the use of Orchid Hall from that booking and left the room field for your team to sort out.",
+    "action": "inspect"
+  },
+  {
+    "name": "room_register_typo",
+    "notice": "EVT-0001 confirmation typo. Orchid House is the wrong building code. The Design Workshop still has Orchid Hall.",
+    "action": "review"
+  },
+  {
+    "name": "request_for_later_date",
+    "notice": "The Design Workshop organizer asked whether Orchid Hall would be free a week later for EVT-0001. The answer for that later date is no. The organizer has kept the original date and room.",
+    "action": "review"
+  },
+  {
+    "name": "return_date_too_late",
+    "notice": "Estates offered the Design Workshop a choice of keeping its date elsewhere or waiting a week for Orchid Hall. The hall remains behind the contractor's hoarding through the date already booked for EVT-0001.",
+    "action": "inspect"
+  },
+  {
+    "name": "caretaker_declines_handover",
+    "notice": "No handover for EVT-0001. Water's coming through Orchid Hall's lighting track. Nobody can use the hall for this session.",
+    "action": "inspect"
+  },
+  {
+    "name": "equipment_handover_declined",
+    "notice": "The caretaker has refused to hand over the portable lighting track requested for the Design Workshop, EVT-0001, at Orchid Hall. The workshop lead has agreed to use the hall lights and run the session as booked.",
+    "action": "review"
+  },
+  {
+    "name": "practice_session_only",
+    "notice": "The Design Workshop team cannot use Orchid Hall for its optional rehearsal on Thursday. That rehearsal has a separate room request. Their public session, EVT-0001, is booked for Friday.",
+    "action": "review"
+  },
+  {
+    "name": "practice_exemption_only",
+    "notice": "Orchid Hall's floor-resealing schedule allows the Design Workshop team in for Thursday's rehearsal. The coating goes down that night. Friday's public session (EVT-0001) is within the curing period, when the hall must remain empty.",
+    "action": "inspect"
+  }
+]
