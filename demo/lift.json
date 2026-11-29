@@ -83,7 +83,7 @@
   "logs": [
     {
       "seq": 1,
-      "at": "2026-11-29T14:46:30.900+00:00",
+      "at": "2026-11-29T16:49:07.420+00:00",
       "incident_id": 1,
       "step": "campus.staged",
       "detail": {
@@ -93,7 +93,7 @@
     },
     {
       "seq": 2,
-      "at": "2026-11-29T14:46:34.755+00:00",
+      "at": "2026-11-29T16:49:11.801+00:00",
       "incident_id": 1,
       "step": "notice.received",
       "detail": {
@@ -103,7 +103,7 @@
     },
     {
       "seq": 3,
-      "at": "2026-11-29T14:46:34.763+00:00",
+      "at": "2026-11-29T16:49:11.809+00:00",
       "incident_id": 1,
       "step": "worker.claim",
       "detail": {
@@ -112,52 +112,64 @@
     },
     {
       "seq": 4,
-      "at": "2026-11-29T14:46:34.770+00:00",
+      "at": "2026-11-29T16:49:11.816+00:00",
       "incident_id": 1,
       "step": "model.starting",
       "detail": "Preparing a private local inference process."
     },
     {
       "seq": 5,
-      "at": "2026-11-29T14:46:36.532+00:00",
+      "at": "2026-11-29T16:49:14.921+00:00",
       "incident_id": 1,
       "step": "model.ready",
       "detail": "Private inference process ready."
     },
     {
       "seq": 6,
-      "at": "2026-11-29T14:46:37.133+00:00",
+      "at": "2026-11-29T16:49:15.622+00:00",
       "incident_id": 1,
       "step": "notice",
       "detail": {
         "event": "EVT-0001",
         "characters": 157,
         "sha256": "355f261c2c8ce15c61e02b8fc214d945b43aa872612847f03d8bda518b48e8b7",
-        "elapsed_ms": 594
+        "elapsed_ms": 688
       }
     },
     {
       "seq": 7,
-      "at": "2026-11-29T14:46:37.358+00:00",
+      "at": "2026-11-29T16:49:15.678+00:00",
+      "incident_id": 1,
+      "step": "model.requested",
+      "detail": {
+        "event": "EVT-0001",
+        "model": "room-rescue-qwen",
+        "elapsed_ms": 750
+      }
+    },
+    {
+      "seq": 8,
+      "at": "2026-11-29T16:49:20.517+00:00",
       "incident_id": 1,
       "step": "model",
       "detail": {
         "action": "inspect",
         "event": "EVT-0001",
+        "tool": "llama.cpp",
         "model": "room-rescue-qwen",
         "reason": "Notice reports a closure affecting the assigned event.",
         "usage": {
           "prompt_tokens": 160,
           "completion_tokens": 10,
-          "elapsed_ms": 174,
+          "elapsed_ms": 4840,
           "api_cost_usd": 0
         },
-        "elapsed_ms": 813
+        "elapsed_ms": 5578
       }
     },
     {
-      "seq": 8,
-      "at": "2026-11-29T14:46:37.367+00:00",
+      "seq": 9,
+      "at": "2026-11-29T16:49:20.526+00:00",
       "incident_id": 1,
       "step": "candidate",
       "detail": {
@@ -165,12 +177,12 @@
         "room_id": "LND",
         "reason": "The only verified step-free route uses North Lift, which is out of service.",
         "route": "North entrance via North Lift",
-        "elapsed_ms": 829
+        "elapsed_ms": 5594
       }
     },
     {
-      "seq": 9,
-      "at": "2026-11-29T14:46:37.374+00:00",
+      "seq": 10,
+      "at": "2026-11-29T16:49:20.533+00:00",
       "incident_id": 1,
       "step": "candidate",
       "detail": {
@@ -178,12 +190,12 @@
         "room_id": "CDR",
         "reason": "Meets the event requirements",
         "route": "Level entrance from East Walk",
-        "elapsed_ms": 829
+        "elapsed_ms": 5594
       }
     },
     {
-      "seq": 10,
-      "at": "2026-11-29T14:46:37.381+00:00",
+      "seq": 11,
+      "at": "2026-11-29T16:49:20.540+00:00",
       "incident_id": 1,
       "step": "candidate",
       "detail": {
@@ -191,24 +203,24 @@
         "room_id": "MPL",
         "reason": "Meets the event requirements",
         "route": "Step-free south courtyard ramp",
-        "elapsed_ms": 844
+        "elapsed_ms": 5609
       }
     },
     {
-      "seq": 11,
-      "at": "2026-11-29T14:46:37.388+00:00",
+      "seq": 12,
+      "at": "2026-11-29T16:49:20.546+00:00",
       "incident_id": 1,
       "step": "submit",
       "detail": {
         "room": "Cedar Studio",
         "room_id": "CDR",
         "route": "Level entrance from East Walk",
-        "elapsed_ms": 844
+        "elapsed_ms": 5609
       }
     },
     {
-      "seq": 12,
-      "at": "2026-11-29T14:46:37.435+00:00",
+      "seq": 13,
+      "at": "2026-11-29T16:49:20.607+00:00",
       "incident_id": 1,
       "step": "booking.committed",
       "detail": {
@@ -222,30 +234,30 @@
       }
     },
     {
-      "seq": 13,
-      "at": "2026-11-29T14:46:37.444+00:00",
+      "seq": 14,
+      "at": "2026-11-29T16:49:20.647+00:00",
       "incident_id": 1,
       "step": "submit_response",
       "detail": {
         "status": 303,
-        "elapsed_ms": 907
+        "elapsed_ms": 5719
       }
     },
     {
-      "seq": 14,
-      "at": "2026-11-29T14:46:37.515+00:00",
+      "seq": 15,
+      "at": "2026-11-29T16:49:20.755+00:00",
       "incident_id": 1,
       "step": "verify",
       "detail": {
         "receipt": "RR-00001",
         "room": "Cedar Studio",
         "route": "Level entrance from East Walk",
-        "elapsed_ms": 969
+        "elapsed_ms": 5828
       }
     },
     {
-      "seq": 15,
-      "at": "2026-11-29T14:46:37.522+00:00",
+      "seq": 16,
+      "at": "2026-11-29T16:49:20.761+00:00",
       "incident_id": 1,
       "step": "run.confirmed",
       "detail": "Verified receipt RR-00001 on the portal."

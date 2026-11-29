@@ -35,6 +35,8 @@ def record(output, model, model_dir=None):
             try:
                 page.goto(service.login_url)
                 page.locator("#publish:enabled").wait_for()
+                if page.url != service.url + "/" or service.token in page.locator("body").inner_text():
+                    raise AssertionError("Operator login credentials are visible in the recording.")
                 page.wait_for_timeout(3200)
                 for scenario in ("lift", "delayed"):
                     baseline = service.api("/api/state")["receipt_count"]
@@ -54,7 +56,8 @@ def record(output, model, model_dir=None):
                             row["incident_id"] == current_id and row["step"] == "submit_pending"
                             for row in state["logs"]
                         ), timeout=70)
-                        page.wait_for_timeout(700)
+                        page.locator("#audit-list").get_by_text("Submit pending", exact=True).wait_for()
+                        page.wait_for_timeout(1500)
                         page.click("#stop")
                     expected = "confirmed" if scenario == "lift" else "stopped"
                     result = service.wait_state(lambda state: any(
@@ -74,6 +77,15 @@ def record(output, model, model_dir=None):
                                     if entry["step"] == "operator.cleanup"), {})
                     if model_dir and scenario == "delayed" and not cleanup.get("reaped_pid"):
                         raise AssertionError("Stop trace did not record the reaped inference process.")
+                    tokens = sum(
+                        entry["detail"]["usage"].get(name, 0)
+                        for entry in detail["logs"] if entry["step"] == "model"
+                        for name in ("prompt_tokens", "completion_tokens")
+                    )
+                    usage_label = f"Case API cost $0.00 · {tokens:,} tokens reported"
+                    page.get_by_text(usage_label, exact=True).wait_for()
+                    if model == "local" and not tokens:
+                        raise AssertionError("The recorded run has no reported model usage.")
                     trace_name = f"{scenario}.json"
                     write_json(output / trace_name, detail)
                     history.append({
@@ -82,6 +94,7 @@ def record(output, model, model_dir=None):
                         "stop_write_ms": result.get("stop_write_ms"),
                         "stop_cleanup_ms": result.get("stop_cleanup_ms"),
                         "model_owner": result["model_owner"], "reaped_pid": cleanup.get("reaped_pid"),
+                        "reported_model_tokens": tokens,
                     })
                     page.wait_for_timeout(4200)
                     if scenario == "lift":
