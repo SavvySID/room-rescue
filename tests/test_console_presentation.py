@@ -60,6 +60,15 @@ async def test_console_reflows_and_shows_only_the_selected_cases_receipt(console
     await expect(page.locator("#incident-reason")).to_contain_text(saved["route"])
     await expect(page.locator("#verification-label")).to_have_text("Independently verified")
     await expect(page.locator("#phase-verify")).to_have_attribute("data-state", "done")
+    async with page.expect_response(lambda r: urlsplit(r.url).path == "/api/preview" and r.status == 200) as loaded:
+        await page.locator("#worker-preview summary").click()
+    frame = await loaded.value
+    assert frame.headers["content-type"] == "image/jpeg"
+    assert re.fullmatch(r"v=\d+&incident=\d+", urlsplit(frame.url).query)
+    image = page.locator("#worker-frame")
+    await expect(image).to_have_attribute("src", re.compile("^blob:"))
+    await expect(image).to_have_js_property("complete", True)
+    assert await image.evaluate("img => img.naturalWidth") > 0
 
     service.api("/api/incidents", {"scenario": "no_route"})
     await expect(page.locator("#incident-status")).to_have_text("Needs review", timeout=20000)

@@ -25,7 +25,7 @@ def test_locked_database_blocks_work_before_persistence_and_recovers(tmp_path, r
             assert busy.value.code == 503
             result = service.api("/api/stop", {})
             assert result["stop_pending"] and not result["armed"]
-            assert "SQLite" in result["stop_error"] and result["stop_write_ms"] is None
+            assert "stop could not be saved" in result["stop_error"] and result["stop_write_ms"] is None
             assert marker.is_file() and result["receipt_count"] == 0
             for path, body in [("/api/arm", {}), ("/api/incidents", {"scenario": "normal"})]:
                 with pytest.raises(HTTPError) as rejected:
@@ -42,7 +42,7 @@ def test_locked_database_blocks_work_before_persistence_and_recovers(tmp_path, r
         else:
             state = service.api("/api/stop", {})
             cleanup = next(row for row in state["logs"] if row["step"] == "operator.cleanup")
-            assert "SQLite" in cleanup["detail"]["previous_stop_error"]
+            assert "stop could not be saved" in cleanup["detail"]["previous_stop_error"]
         assert not state["stop_pending"] and not state["armed"] and not marker.exists()
         assert state["receipt_count"] == 0
         for incident in [active, queued, staged["id"]]:

@@ -22,6 +22,7 @@ from .worker import run_worker
 
 INGRESS_PER_MINUTE = 60
 REARM_PER_MINUTE = 60
+STOP_REPLAYS_PER_MINUTE = 10
 # A busy console polls state and one case every 600 ms, plus occasional preview frames.
 MONITOR_PER_MINUTE = 1800
 
@@ -59,6 +60,7 @@ class Control:
         self.operator_ingress = deque(maxlen=INGRESS_PER_MINUTE)
         self.bulletin_ingress = deque(maxlen=INGRESS_PER_MINUTE)
         self.rearms = deque(maxlen=REARM_PER_MINUTE)
+        self.stop_replays = deque(maxlen=STOP_REPLAYS_PER_MINUTE)
         self.monitor_reads = deque(maxlen=MONITOR_PER_MINUTE)
         self.wake = asyncio.Event()
         self.dispatch_task = None
@@ -66,6 +68,7 @@ class Control:
         self.recovered_stop = self.stop_marker.exists()
         self.store.stop_pending = self.recovered_stop
         self.stop_task = None
+        self.operator_stop_seen = False
         self.stop_origin = None
         self.stop_error = None
         self.active = None
@@ -78,6 +81,7 @@ class Control:
         self.preview = None
         self.preview_seq = 0
         self.preview_incident = None
+        self.preview_nonce = None
         self.runtime = None
         if model_dir is not None:
             from .runtime import OwnedModel
@@ -97,6 +101,7 @@ class Control:
         self.preview = frame
         self.preview_incident = self.incident
         self.preview_seq += 1
+        self.preview_nonce = secrets.token_urlsafe(24)
 
     async def when_writable(self, operation, *args):
         while not self.store.stop_pending:
@@ -143,7 +148,7 @@ class Control:
         result, _ = await self.stop_receipt()
         return result
 
-    async def stop_receipt(self):
+    async def stop_receipt(self, *, operator_request=False):
         if self.stop_task is None or (self.stop_task.done() and self.store.stop_pending):
             if self.stop_origin is None:
                 self.stop_origin = (time.perf_counter(), self.incident, self.runtime.pid if self.runtime else None)
@@ -156,6 +161,13 @@ class Control:
             for task in tasks:
                 task.cancel()
             self.stop_task = asyncio.create_task(self._finish_stop_receipt(tasks))
+        elif operator_request and self.operator_stop_seen and self.stop_task.done():
+            # Only replaying a completed receipt costs budget. In-flight callers share the task.
+            receipt = self.stop_task.result()
+            admit_ingress(self.stop_replays, "Stop is already confirmed. Receipt replay")
+            return receipt
+        if operator_request:
+            self.operator_stop_seen = True
         # Losing the operator HTTP connection must not abandon the stop operation.
         return await asyncio.shield(self.stop_task)
 
@@ -183,10 +195,11 @@ class Control:
             if self.stop_write_ms is None:
                 self.store.stop(timeout=0)
                 self.stop_write_ms = round((time.perf_counter() - start) * 1000, 2)
-        except sqlite3.Error:
-            self.stop_error = ("SQLite could not save the stop. "
-                               + ("Restart marker saved." if marker_saved else "Restart protection could not be saved.")
-                               + " Retry Stop.")
+        except sqlite3.Error as exc:
+            logging.getLogger(__name__).warning("Could not persist operator Stop (%s)", type(exc).__name__)
+            self.stop_error = ("Work is paused. The stop could not be saved. Retry Stop. "
+                               + ("A restart will also retry Stop." if marker_saved else
+                                  "Keep the service running until Stop succeeds."))
         if self.runtime is not None:
             try:
                 await self.runtime.stop()
@@ -290,7 +303,7 @@ async def handle_database_busy(request, handler):
         return await handler(request)
     except sqlite3.OperationalError as exc:
         if database_busy(exc):
-            raise ServiceUnavailable(text="The booking database is busy. Retry the request.") from exc
+            raise ServiceUnavailable(text="The booking service is busy. Retry the request.") from exc
         raise
 
 
@@ -359,18 +372,21 @@ async def state(request):
     if request.method == "HEAD":
         return web.Response(status=204)
     admit_ingress(control.monitor_reads, "Monitoring")
-    return web.json_response(control.state())
+    return web.json_response({**control.state(), "preview_nonce": control.preview_nonce})
 
 
 async def preview(request):
     control = operator(request)
     admit_ingress(control.monitor_reads, "Monitoring")
-    if (request.query.get("v", str(control.preview_seq)) != str(control.preview_seq)
-            or request.query.get("incident", str(control.preview_incident)) != str(control.preview_incident)):
-        raise web.HTTPConflict(text="The browser frame has changed.")
     frame = control.preview
     if not frame:
         raise web.HTTPNotFound()
+    nonces = request.headers.getall("X-Preview-Nonce", [])
+    if (request.query.getall("v", []) != [str(control.preview_seq)]
+            or request.query.getall("incident", []) != [str(control.preview_incident)]
+            or len(nonces) != 1 or not nonces[0].isascii()
+            or not secrets.compare_digest(nonces[0], control.preview_nonce)):
+        return web.Response(status=409)
     return web.Response(body=frame, content_type="image/jpeg")
 
 
@@ -508,7 +524,7 @@ async def deliver(request):
 
 
 async def stop(request):
-    result, body = await operator(request).stop_receipt()
+    result, body = await operator(request).stop_receipt(operator_request=True)
     return web.Response(body=body, content_type="application/json", charset="utf-8",
                         status=202 if result["stop_pending"] else 200)
 
@@ -519,6 +535,7 @@ async def arm(request):
     admit_ingress(control.rearms, "Re-arm")
     control.store.arm()
     control.stop_task = None
+    control.operator_stop_seen = False
     control.stop_write_ms = control.stop_cleanup_ms = None
     control.wake.set()
     return web.json_response(control.state())

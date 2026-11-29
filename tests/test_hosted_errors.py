@@ -3,7 +3,7 @@ import secrets
 import sqlite3
 
 import pytest
-from aiohttp import web
+from aiohttp import ClientSession, web
 from aiohttp.test_utils import TestClient, TestServer
 
 from rescue.hosted import build_hosted_app
@@ -72,13 +72,33 @@ async def test_hosted_stop_preserves_its_pending_status_and_retry(desk):
 async def test_preview_coordinates_do_not_authorize_a_private_frame(desk):
     client, control = desk
     auth = {"X-Operator-Token": control.operator_token}
+    assert (await (await client.get("/api/state", headers=auth)).json())["preview_nonce"] is None
     control.incident = 7
     await control.accept_preview(b"private frame")
     path = "/api/preview?v=1&incident=7"
-    denied = await client.get(path)
+    state = await (await client.get("/api/state", headers=auth)).json()
+    nonce = state["preview_nonce"]
+    frame_auth = {**auth, "X-Preview-Nonce": nonce}
+    denied = await client.get(path, headers={"X-Preview-Nonce": nonce})
     assert denied.status == 403 and b"private frame" not in await denied.read()
-    stale = await client.get("/api/preview?v=0&incident=7", headers=auth)
-    assert stale.status == 409 and b"private frame" not in await stale.read()
-    frame = await client.get(path, headers=auth)
+    async with ClientSession(headers={"Host": "desk.example.test", **auth}) as second_tab:
+        async with second_tab.get(client.make_url("/api/state")) as state_reply:
+            assert (await state_reply.json())["preview_nonce"] == nonce
+        async with second_tab.get(client.make_url(path), headers={"X-Preview-Nonce": nonce}) as same_frame:
+            assert same_frame.status == 200 and await same_frame.read() == b"private frame"
+    for url, headers in ((path, auth), (path, {**auth, "X-Preview-Nonce": "unissued"}),
+                         ("/api/preview", frame_auth), ("/api/preview?v=0&incident=7", frame_auth),
+                         ("/api/preview?v=1&incident=8", frame_auth), (path + "&v=2", frame_auth)):
+        refused = await client.get(url, headers=headers)
+        assert refused.status == 409 and await refused.read() == b""
+    frame = await client.get(path, headers=frame_auth)
     assert frame.status == 200 and await frame.read() == b"private frame"
     assert frame.headers["Cache-Control"] == "no-store" and "Set-Cookie" not in frame.headers
+    await control.accept_preview(b"second private frame")
+    new_path = "/api/preview?v=2&incident=7"
+    stale = await client.get(new_path, headers=frame_auth)
+    assert stale.status == 409 and await stale.read() == b""
+    new_state = await (await client.get("/api/state", headers=auth)).json()
+    assert new_state["preview_seq"] == 2 and new_state["preview_nonce"] != nonce
+    current = await client.get(new_path, headers={**auth, "X-Preview-Nonce": new_state["preview_nonce"]})
+    assert current.status == 200 and await current.read() == b"second private frame"

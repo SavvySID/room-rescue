@@ -426,7 +426,7 @@ async function updatePreview() {
   const preview = byId("worker-preview");
   const state = latestState;
   const id = selection ?? latestCase?.id;
-  const visible = !monitorStale && Boolean(state?.preview_seq && id === latestCase?.id && state.preview_incident === id);
+  const visible = !monitorStale && Boolean(state?.preview_nonce && id === latestCase?.id && state.preview_incident === id);
   preview.hidden = !visible;
   const image = byId("worker-frame");
   const next = visible && preview.open ? "/api/preview?" + new URLSearchParams({v: state.preview_seq, incident: id}) : "";
@@ -443,7 +443,7 @@ async function updatePreview() {
   const controller = new AbortController();
   previewController = controller;
   try {
-    const frame = await request(next, {signal: controller.signal});
+    const frame = await request(next, {signal: controller.signal, headers: {"X-Preview-Nonce": state.preview_nonce}});
     if (controller.signal.aborted) return;
     const previous = previewBlob;
     previewBlob = URL.createObjectURL(frame);

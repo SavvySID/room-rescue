@@ -53,6 +53,7 @@ async def test_intake_budgets_leave_capacity_for_controls(tmp_path, monkeypatch)
 async def test_monitor_and_rearm_budgets_cannot_block_stop_or_pending_retry(tmp_path, monkeypatch):
     monkeypatch.setattr(service, "MONITOR_PER_MINUTE", 3)
     monkeypatch.setattr(service, "REARM_PER_MINUTE", 1)
+    monkeypatch.setattr(service, "STOP_REPLAYS_PER_MINUTE", 1)
     app = service.build_app(tmp_path / "campus.sqlite", "rules", 8765)
     control = app[service.CONTROL]
     store = control.store
@@ -77,6 +78,9 @@ async def test_monitor_and_rearm_budgets_cannot_block_stop_or_pending_retry(tmp_
         probe = await client.head("/api/state", headers=operator)
         assert probe.status == 204 and await probe.read() == b""
         snapshot.assert_not_called()
+        assert (await client.post("/api/stop", headers=operator)).status == 200
+        assert (await client.post("/api/stop", headers=operator)).status == 200
+        assert (await client.post("/api/stop", headers=operator)).status == 429
         assert (await client.post("/api/arm", headers=operator)).status == 200
         arm_denied = await client.post("/api/arm", headers=operator)
         assert arm_denied.status == 429 and int(arm_denied.headers["Retry-After"]) > 0
@@ -84,6 +88,7 @@ async def test_monitor_and_rearm_budgets_cannot_block_stop_or_pending_retry(tmp_
             writer.execute("BEGIN IMMEDIATE")
             pending = await client.post("/api/stop", headers=operator)
             assert pending.status == 202 and (await pending.json())["stop_pending"]
+            assert (await client.post("/api/stop", headers=operator)).status == 202
             writer.rollback()
         saved = await client.post("/api/stop", headers=operator)
         result = await saved.json()
@@ -91,11 +96,16 @@ async def test_monitor_and_rearm_budgets_cannot_block_stop_or_pending_retry(tmp_
         assert result["receipt_count"] == 1 and store.detail(case)["receipt"] == receipt
         snapshot.reset_mock()
         repeated = await client.post("/api/stop", headers=operator)
-        assert await repeated.read() == await saved.read()
+        assert repeated.status == 429
         snapshot.assert_not_called()
 
 
-async def test_concurrent_stops_share_one_receipt_until_rearm(tmp_path, monkeypatch):
+async def test_recovered_stop_replay_limit_checks_auth_and_expires_without_a_db_read(tmp_path, monkeypatch):
+    monkeypatch.setattr(service, "STOP_REPLAYS_PER_MINUTE", 1)
+    clock = Mock(wraps=time)
+    clock.monotonic.return_value = 100.0
+    monkeypatch.setattr(service, "time", clock)
+    (tmp_path / "campus.sqlite.stop-pending").touch()
     app = service.build_app(tmp_path / "campus.sqlite", "rules", 8765)
     control = app[service.CONTROL]
     async with TestClient(TestServer(app, host="127.0.0.1")) as client:
@@ -103,16 +113,63 @@ async def test_concurrent_stops_share_one_receipt_until_rearm(tmp_path, monkeypa
         operator = {"X-Operator-Token": control.operator_token}
         snapshot = Mock(wraps=control.store.snapshot)
         monkeypatch.setattr(control.store, "snapshot", snapshot)
+        assert (await client.post("/api/stop")).status == 403
+        first = await client.post("/api/stop", headers=operator)
+        assert first.status == 200 and (await first.json())["operator_stopped"]
+        assert (await client.post("/api/stop")).status == 403
+        replay = await client.post("/api/stop", headers=operator)
+        assert replay.status == 200 and await replay.read() == await first.read()
+        clock.monotonic.return_value = 145.25
+        limited = await client.post("/api/stop", headers=operator)
+        assert limited.status == 429 and limited.headers["Retry-After"] == "15"
+        assert (await client.post("/api/stop")).status == 403
+        clock.monotonic.return_value = 160.0
+        replay = await client.post("/api/stop", headers=operator)
+        assert replay.status == 200 and await replay.read() == await first.read()
+        snapshot.assert_not_called()
+
+
+async def test_concurrent_stops_share_one_receipt_until_rearm(tmp_path, monkeypatch):
+    monkeypatch.setattr(service, "STOP_REPLAYS_PER_MINUTE", 1)
+    app = service.build_app(tmp_path / "campus.sqlite", "rules", 8765)
+    control = app[service.CONTROL]
+    async with TestClient(TestServer(app, host="127.0.0.1")) as client:
+        control.base_url = str(client.make_url("/")).rstrip("/")
+        operator = {"X-Operator-Token": control.operator_token}
+        initial = await client.post("/api/stop", headers=operator)
+        stopped_epoch = (await initial.json())["epoch"]
+        assert (await client.post("/api/stop", headers=operator)).status == 200
+        assert (await client.post("/api/stop", headers=operator)).status == 429
+        assert (await client.post("/api/arm", headers=operator)).status == 200
+
+        # Hold the real cleanup until every caller has joined the same in-flight Stop.
+        all_joined = asyncio.Event()
+        calls = 0
+        finish, stop_receipt = control._finish_stop, control.stop_receipt
+
+        async def wait_for_callers(tasks):
+            await asyncio.wait_for(all_joined.wait(), 3)
+            await finish(tasks)
+
+        async def record_arrival(*, operator_request=False):
+            nonlocal calls
+            calls += 1
+            if calls == 3:
+                all_joined.set()
+            return await stop_receipt(operator_request=operator_request)
+
+        monkeypatch.setattr(control, "_finish_stop", wait_for_callers)
+        monkeypatch.setattr(control, "stop_receipt", record_arrival)
+        snapshot = Mock(wraps=control.store.snapshot)
+        monkeypatch.setattr(control.store, "snapshot", snapshot)
         replies = await asyncio.gather(*(client.post("/api/stop", headers=operator) for _ in range(3)))
         bodies = [await reply.read() for reply in replies]
         assert all(reply.status == 200 for reply in replies) and len(set(bodies)) == 1
         snapshot.assert_called_once_with()
-        stopped_epoch = (await replies[0].json())["epoch"]
-        assert (await client.post("/api/arm", headers=operator)).status == 200
-        next_stop = await client.post("/api/stop", headers=operator)
-        next_result = await next_stop.json()
-        assert next_stop.status == 200 and next_result["epoch"] > stopped_epoch
+        next_result = await replies[0].json()
+        assert next_result["epoch"] > stopped_epoch
         assert next_result["operator_stopped"] and not next_result["armed"]
+        assert (await client.post("/api/stop", headers=operator)).status == 429
 
 
 @pytest.mark.parametrize("failure", [sqlite3.OperationalError, ValueError, None],

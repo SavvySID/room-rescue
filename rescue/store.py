@@ -202,7 +202,7 @@ class Store:
                                       (source_key,)).fetchone()
                 if previous is not None:
                     if previous["payload_hash"] != payload_hash:
-                        raise SourceKeyConflict("This delivery key belongs to a different incident payload.")
+                        raise SourceKeyConflict("This request conflicts with an earlier one. Check the original event before retrying.")
                     return previous["incident_id"]
             incident_id = db.execute("SELECT COALESCE(MAX(id),0)+1 FROM incident").fetchone()[0]
             event_id = f"EVT-{incident_id:04d}"
