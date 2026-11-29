@@ -1,6 +1,6 @@
 {
   "model": "local",
-  "capture_elapsed_seconds": 28.55,
+  "capture_elapsed_seconds": 30.67,
   "recording": "Continuous muted Chromium operator-console recording",
   "runs": [
     {
@@ -10,7 +10,9 @@
       "receipt_count_before": 0,
       "receipt_count_after": 1,
       "stop_write_ms": null,
-      "stop_cleanup_ms": null
+      "stop_cleanup_ms": null,
+      "model_owner": "service",
+      "reaped_pid": null
     },
     {
       "scenario": "delayed",
@@ -18,8 +20,10 @@
       "trace": "delayed.json",
       "receipt_count_before": 1,
       "receipt_count_after": 1,
-      "stop_write_ms": 5.42,
-      "stop_cleanup_ms": 92.87
+      "stop_write_ms": 8.21,
+      "stop_cleanup_ms": 523.15,
+      "model_owner": "service",
+      "reaped_pid": 2828
     }
   ]
 }

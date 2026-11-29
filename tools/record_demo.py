@@ -17,10 +17,10 @@ def write_json(path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def record(output, model):
+def record(output, model, model_dir=None):
     output.mkdir(parents=True, exist_ok=True)
     history = []
-    with tempfile.TemporaryDirectory() as scratch, LocalRun(scratch, model) as service:
+    with tempfile.TemporaryDirectory() as scratch, LocalRun(scratch, model, model_dir) as service:
         event = service.api("/api/events", {"scenario": "lift"})
         notice = (f"Facilities notice for EVT-{event['id']:04d}: Orchid Hall is closed for repairs. "
                   "North Lift is out of service throughout the workshop. Please relocate the Design Workshop.")
@@ -61,6 +61,8 @@ def record(output, model):
                         case["id"] == current_id and case["status"] in ("confirmed", "stopped", "needs_review")
                         for case in state["incidents"]
                     ), timeout=70)
+                    if scenario == "delayed":
+                        result = service.wait_state(lambda data: data["stop_cleanup_ms"] is not None)
                     detail = service.api(f"/api/incidents/{current_id}")
                     if detail["status"] != expected:
                         raise AssertionError(f"{scenario}: {detail['status']} ({detail['reason']})")
@@ -68,8 +70,10 @@ def record(output, model):
                         raise AssertionError(f"Unexpected receipt count for {scenario}")
                     if scenario == "delayed" and result["armed"]:
                         raise AssertionError("Operator stop did not persist")
-                    if scenario == "delayed":
-                        result = service.wait_state(lambda data: data["stop_cleanup_ms"] is not None)
+                    cleanup = next((entry["detail"] for entry in detail["logs"]
+                                    if entry["step"] == "operator.cleanup"), {})
+                    if model_dir and scenario == "delayed" and not cleanup.get("reaped_pid"):
+                        raise AssertionError("Stop trace did not record the reaped inference process.")
                     trace_name = f"{scenario}.json"
                     write_json(output / trace_name, detail)
                     history.append({
@@ -77,6 +81,7 @@ def record(output, model):
                         "receipt_count_before": baseline, "receipt_count_after": result["receipt_count"],
                         "stop_write_ms": result.get("stop_write_ms"),
                         "stop_cleanup_ms": result.get("stop_cleanup_ms"),
+                        "model_owner": result["model_owner"], "reaped_pid": cleanup.get("reaped_pid"),
                     })
                     page.wait_for_timeout(4200)
                     if scenario == "lift":
@@ -110,5 +115,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "demo")
     parser.add_argument("--model", choices=("local", "rules"), default="local")
+    parser.add_argument("--model-dir", type=Path, help="Verified cache for an agent-owned inference process")
     args = parser.parse_args()
-    record(args.output, args.model)
+    record(args.output, args.model, args.model_dir)

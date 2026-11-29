@@ -21,9 +21,10 @@ class OperatorToken(HTMLParser):
 
 
 class LocalRun:
-    def __init__(self, directory, model="rules"):
+    def __init__(self, directory, model="rules", model_dir=None):
         self.directory = Path(directory)
         self.model = model
+        self.model_dir = Path(model_dir).resolve() if model_dir is not None else None
         self.database = self.directory / "bookings.sqlite"
         self.process = None
         self.token = None
@@ -44,10 +45,13 @@ class LocalRun:
         self.login_url = None
         self.directory.mkdir(parents=True, exist_ok=True)
         log_path = self.directory / "service.log"
+        args = [sys.executable, "-m", "rescue", "--port", str(self.port),
+                "--db", str(self.database), "--model", self.model]
+        if self.model_dir is not None:
+            args.extend(("--model-dir", str(self.model_dir)))
         with log_path.open("wb") as log:
             self.process = subprocess.Popen(
-                [sys.executable, "-m", "rescue", "--port", str(self.port),
-                 "--db", str(self.database), "--model", self.model],
+                args,
                 cwd=Path(__file__).resolve().parents[1],
                 env={**os.environ, "PYTHONUNBUFFERED": "1"},
                 stdout=log, stderr=subprocess.STDOUT,

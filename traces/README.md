@@ -4,7 +4,7 @@ Each timing starts at publication of a notice and ends when the operator API rep
 
 | Local Windows run | Expected outcomes | Median | 95th percentile, nearest rank |
 |---|---:|---:|---:|
-| [Live local model](browser-matrix-local.json) | 30/30 | 1.046 s | 1.547 s |
+| [Live local model, externally managed warm server](browser-matrix-local.json) | 30/30 | 1.046 s | 1.547 s |
 | [Rules baseline](browser-matrix-rules.json) | 30/30 | 0.883 s | 1.031 s |
 
 The six scenarios were normal closure, lift outage, unavailable accessible route, voluntary release, another coordinator taking the first choice, and lost booking confirmation. Each ran five times. The checks compare both final status and the room in the saved receipt. The live runs consumed 4,605 prompt tokens and 389 completion tokens. These runs used a warm inference server on a shared development machine. Repeating the same six inputs measures repeatability on those inputs.

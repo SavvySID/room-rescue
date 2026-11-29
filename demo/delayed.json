@@ -74,8 +74,8 @@
   ],
   "logs": [
     {
-      "seq": 14,
-      "at": "2026-11-29T14:39:19.097+00:00",
+      "seq": 16,
+      "at": "2026-11-29T14:46:51.010+00:00",
       "incident_id": 2,
       "step": "notice.received",
       "detail": {
@@ -84,8 +84,8 @@
       }
     },
     {
-      "seq": 15,
-      "at": "2026-11-29T14:39:19.102+00:00",
+      "seq": 17,
+      "at": "2026-11-29T14:46:51.018+00:00",
       "incident_id": 2,
       "step": "worker.claim",
       "detail": {
@@ -93,20 +93,34 @@
       }
     },
     {
-      "seq": 16,
-      "at": "2026-11-29T14:39:19.644+00:00",
+      "seq": 18,
+      "at": "2026-11-29T14:46:51.026+00:00",
+      "incident_id": 2,
+      "step": "model.starting",
+      "detail": "Preparing a private local inference process."
+    },
+    {
+      "seq": 19,
+      "at": "2026-11-29T14:46:51.033+00:00",
+      "incident_id": 2,
+      "step": "model.ready",
+      "detail": "Private inference process ready."
+    },
+    {
+      "seq": 20,
+      "at": "2026-11-29T14:46:51.608+00:00",
       "incident_id": 2,
       "step": "notice",
       "detail": {
         "event": "EVT-0002",
         "characters": 103,
         "sha256": "09251ec029eb696410d215e294ac786f85e6f01ec9a9b78aa3afe85fda97043f",
-        "elapsed_ms": 531
+        "elapsed_ms": 563
       }
     },
     {
-      "seq": 17,
-      "at": "2026-11-29T14:39:20.077+00:00",
+      "seq": 21,
+      "at": "2026-11-29T14:46:51.877+00:00",
       "incident_id": 2,
       "step": "model",
       "detail": {
@@ -117,15 +131,15 @@
         "usage": {
           "prompt_tokens": 150,
           "completion_tokens": 14,
-          "elapsed_ms": 402,
+          "elapsed_ms": 228,
           "api_cost_usd": 0
         },
-        "elapsed_ms": 969
+        "elapsed_ms": 829
       }
     },
     {
-      "seq": 18,
-      "at": "2026-11-29T14:39:20.086+00:00",
+      "seq": 22,
+      "at": "2026-11-29T14:46:51.886+00:00",
       "incident_id": 2,
       "step": "candidate",
       "detail": {
@@ -133,12 +147,12 @@
         "room_id": "LND",
         "reason": "Meets the event requirements",
         "route": "North entrance via North Lift",
-        "elapsed_ms": 984
+        "elapsed_ms": 844
       }
     },
     {
-      "seq": 19,
-      "at": "2026-11-29T14:39:20.091+00:00",
+      "seq": 23,
+      "at": "2026-11-29T14:46:51.892+00:00",
       "incident_id": 2,
       "step": "candidate",
       "detail": {
@@ -146,12 +160,12 @@
         "room_id": "CDR",
         "reason": "Meets the event requirements",
         "route": "Level entrance from East Walk",
-        "elapsed_ms": 984
+        "elapsed_ms": 844
       }
     },
     {
-      "seq": 20,
-      "at": "2026-11-29T14:39:20.098+00:00",
+      "seq": 24,
+      "at": "2026-11-29T14:46:51.900+00:00",
       "incident_id": 2,
       "step": "candidate",
       "detail": {
@@ -159,34 +173,46 @@
         "room_id": "MPL",
         "reason": "Meets the event requirements",
         "route": "Step-free south courtyard ramp",
-        "elapsed_ms": 984
+        "elapsed_ms": 860
       }
     },
     {
-      "seq": 21,
-      "at": "2026-11-29T14:39:20.105+00:00",
+      "seq": 25,
+      "at": "2026-11-29T14:46:51.907+00:00",
       "incident_id": 2,
       "step": "submit",
       "detail": {
         "room": "Linden Lecture Hall",
         "room_id": "LND",
         "route": "North entrance via North Lift",
-        "elapsed_ms": 1000
+        "elapsed_ms": 860
       }
     },
     {
-      "seq": 22,
-      "at": "2026-11-29T14:39:20.157+00:00",
+      "seq": 26,
+      "at": "2026-11-29T14:46:51.970+00:00",
       "incident_id": 2,
       "step": "submit_pending",
       "detail": "Portal is processing the reservation. Stop can still cancel this request."
     },
     {
-      "seq": 23,
-      "at": "2026-11-29T14:39:20.894+00:00",
+      "seq": 27,
+      "at": "2026-11-29T14:46:52.770+00:00",
       "incident_id": 2,
       "step": "run.stopped",
       "detail": "Operator stopped the run."
+    },
+    {
+      "seq": 29,
+      "at": "2026-11-29T14:46:53.293+00:00",
+      "incident_id": 2,
+      "step": "operator.cleanup",
+      "detail": {
+        "write_barrier_ms": 8.21,
+        "cleanup_ms": 523.15,
+        "model_process": "owned process stopped",
+        "reaped_pid": 2828
+      }
     }
   ]
 }
